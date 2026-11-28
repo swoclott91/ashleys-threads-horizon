@@ -352,7 +352,7 @@
                     %}
 
                     <button
-                      class="button cart-items__remove"
+                      class="button-unstyled cart-items__remove"
                       type="button"
                       aria-label="{{ 'accessibility.remove_item' | t: title: item.title | escape }}"
                       on:click="/onLineItemRemove/{{ item.index | plus: 1 }}"
@@ -682,13 +682,19 @@
   }
 
   .cart-items__remove {
-    background-color: transparent;
-    color: var(--color-foreground);
+    display: inline-grid;
+    place-items: center;
     width: var(--minimum-touch-target);
     height: var(--minimum-touch-target);
-    justify-content: center;
-    box-shadow: none;
-    padding: 0;
+  }
+
+  .cart-items__remove,
+  .cart-items__remove:hover {
+    background-color: transparent;
+  }
+
+  .cart-items__remove[hidden] {
+    display: none;
   }
 
   .cart-items__media {
