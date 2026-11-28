@@ -281,7 +281,7 @@ Compact and horizontal: a small product image, the source ("You've ordered this"
 
 ### Fallbacks
 
-- Route missing, signed out, an error, an 8-second timeout, a currency mismatch or no qualifying variants → the explanation without numbers (checked: the route returns 404 today, so signed-in customers see the explanation).
+- Route missing, signed out, an error, a 15-second timeout, a currency mismatch or no qualifying variants → the explanation without numbers (checked: the route returns 404 today, so signed-in customers see the explanation).
 - No estimates, ratios or guessed prices in any case.
 
 ## Pro Promise

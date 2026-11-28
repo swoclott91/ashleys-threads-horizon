@@ -50,6 +50,7 @@
       data-min-savings="{{ section.settings.min_savings }}"
       {%- if section.settings.curated != blank %} data-curated="{{ section.settings.curated.handle | escape }}"{% endif %}
       data-currency="{{ shop.currency }}"
+      {%- if product %} data-product-id="{{ product.id }}"{% endif %}
       data-locale="{{ request.locale.iso_code }}"
       {%- if preview_cards %} data-preview{% endif %}
       aria-busy="true"

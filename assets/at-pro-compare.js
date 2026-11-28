@@ -19,7 +19,9 @@
  * item) shows the section's non-numeric explanation instead. Never a guessed price.
  */
 
-const TIMEOUT_MS = 8000;
+// Generous: an uncached answer needs several database reads in Wagner. Below the fold, so the
+// shopper rarely sees the wait; past this the section shows its explanation instead.
+const TIMEOUT_MS = 15000;
 const RECENT_KEY = 'viewedProducts'; // assets/recently-viewed-products.js
 
 /** Layout preview for the theme editor only (data-preview). Clearly labeled sample figures. */
@@ -88,7 +90,10 @@ class AtProPriceCompare extends HTMLElement {
   #recentIds() {
     try {
       const ids = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
-      return Array.isArray(ids) ? ids.map(String).filter((id) => /^\d{1,20}$/.test(id)).slice(0, 8) : [];
+      if (!Array.isArray(ids)) return [];
+      // Leave out this page's own product (the Pro membership), which the theme records as viewed.
+      const own = this.dataset.productId || '';
+      return ids.map(String).filter((id) => /^\d{1,20}$/.test(id) && id !== own).slice(0, 8);
     } catch {
       return [];
     }
