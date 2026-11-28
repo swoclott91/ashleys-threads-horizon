@@ -1092,7 +1092,7 @@
           "type": "_at-make-tile",
           "settings": {
             "project": "use:personal",
-            "label": "Me and my family",
+            "label": "Wearing blank",
             "image": "shopify://shop_images/me_and_my_family_800fdfb3-c946-471b-b812-528a73d18cda.jpg",
             "collection": "family-matching-sets"
           },
