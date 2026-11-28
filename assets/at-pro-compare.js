@@ -19,8 +19,9 @@
  * item) shows the section's non-numeric explanation instead. Never a guessed price.
  */
 
+import { RecentlyViewed } from '@theme/recently-viewed-products';
+
 const TIMEOUT_MS = 8000;
-const RECENT_KEY = 'viewedProducts'; // assets/recently-viewed-products.js
 
 /** Layout preview for the theme editor only (data-preview). Clearly labeled sample figures. */
 const SAMPLE = {
@@ -87,8 +88,7 @@ class AtProPriceCompare extends HTMLElement {
   /** Product ids only (digits), from the theme's own recently viewed list. */
   #recentIds() {
     try {
-      const ids = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
-      return Array.isArray(ids) ? ids.map(String).filter((id) => /^\d{1,20}$/.test(id)).slice(0, 8) : [];
+      return RecentlyViewed.getProducts().map(String).filter((id) => /^\d{1,20}$/.test(id)).slice(0, 8);
     } catch {
       return [];
     }
