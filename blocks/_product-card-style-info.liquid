@@ -165,7 +165,7 @@
   }
 
   /* The h4 preset sizes the price's inner wrapper directly; hand it back to product-price. */
-  .product-card:has(.at-style-info) product-price.h4 > * {
+  .product-card:has(.at-style-info) product-price.h4 > :not(.at-price-pill) {
     font-size: inherit;
     line-height: inherit;
   }

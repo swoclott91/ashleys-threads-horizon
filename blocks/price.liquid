@@ -114,7 +114,8 @@
 {% render 'payment-terms-styles' %}
 
 {% stylesheet %}
-  .at-price-pill {
+  /* Beats the heading presets (.text-block.h4 > *), which would size the pill like the price. */
+  product-price.text-block > .at-price-pill {
     display: inline-block;
     padding: 2px 6px;
     border-radius: 4px;
