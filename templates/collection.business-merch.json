@@ -2558,7 +2558,7 @@
             "height_mobile": "fit",
             "custom_height_mobile": 30,
             "background_media": "none",
-            "background_color": "",
+            "background_color": "#ffffff",
             "video_position": "cover",
             "background_image_position": "cover",
             "custom_mobile_media": false,
@@ -2573,14 +2573,14 @@
             "border_width": 1,
             "border_opacity": 100,
             "border_color": "",
-            "border_radius": 0,
+            "border_radius": 16,
             "link": "",
             "open_in_new_tab": false,
             "placeholder": "",
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
+            "padding-block-start": 32,
+            "padding-block-end": 28,
+            "padding-inline-start": 16,
+            "padding-inline-end": 16
           },
           "blocks": {
             "picks": {
@@ -3362,7 +3362,7 @@
             "height_mobile": "fit",
             "custom_height_mobile": 30,
             "background_media": "none",
-            "background_color": "",
+            "background_color": "#EAF0EB",
             "video_position": "cover",
             "background_image_position": "cover",
             "custom_mobile_media": false,
@@ -3377,14 +3377,14 @@
             "border_width": 1,
             "border_opacity": 100,
             "border_color": "",
-            "border_radius": 0,
+            "border_radius": 16,
             "link": "",
             "open_in_new_tab": false,
             "placeholder": "",
-            "padding-block-start": 20,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
+            "padding-block-start": 16,
+            "padding-block-end": 16,
+            "padding-inline-start": 24,
+            "padding-inline-end": 24
           },
           "blocks": {
             "comparisons": {
