@@ -157,7 +157,7 @@
     }
 
     /* Recommendation labels are guidance: show them in full instead of the theme's 3-line title clamp. */
-    .section:has(.at-tier-title) .product-card .text-block:is(h4, .h4) {
+    .section:has(.at-tier-title) .product-card .text-block:is(h4, .h4):not(product-price) {
       display: block;
       overflow: visible;
       -webkit-line-clamp: unset;

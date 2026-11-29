@@ -1578,19 +1578,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -1610,14 +1610,17 @@
                         "padding-block-start": 0,
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
-                    "meta": {
-                      "type": "custom-liquid",
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
                       "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_vendor": true,
+                        "show_specs": true
                       },
                       "blocks": {}
                     }
@@ -1625,9 +1628,9 @@
                   "block_order": [
                     "heading",
                     "description",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info"
                   ]
                 },
                 "gildan_64000": {
@@ -1707,19 +1710,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -1739,14 +1742,17 @@
                         "padding-block-start": 0,
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
-                    "meta": {
-                      "type": "custom-liquid",
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
                       "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_vendor": true,
+                        "show_specs": true
                       },
                       "blocks": {}
                     }
@@ -1754,9 +1760,9 @@
                   "block_order": [
                     "heading",
                     "description",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info"
                   ]
                 },
                 "bella_3001": {
@@ -1836,19 +1842,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -1868,14 +1874,17 @@
                         "padding-block-start": 0,
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
-                    "meta": {
-                      "type": "custom-liquid",
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
                       "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_vendor": true,
+                        "show_specs": true
                       },
                       "blocks": {}
                     }
@@ -1883,9 +1892,9 @@
                   "block_order": [
                     "heading",
                     "description",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info"
                   ]
                 },
                 "next_level_6210": {
@@ -1965,19 +1974,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -1997,14 +2006,17 @@
                         "padding-block-start": 0,
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
-                    "meta": {
-                      "type": "custom-liquid",
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
                       "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_vendor": true,
+                        "show_specs": true
                       },
                       "blocks": {}
                     }
@@ -2012,9 +2024,9 @@
                   "block_order": [
                     "heading",
                     "description",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info"
                   ]
                 },
                 "comfort_colors_1717": {
@@ -2094,19 +2106,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -2126,14 +2138,17 @@
                         "padding-block-start": 0,
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
-                    "meta": {
-                      "type": "custom-liquid",
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
                       "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_vendor": true,
+                        "show_specs": true
                       },
                       "blocks": {}
                     }
@@ -2141,9 +2156,9 @@
                   "block_order": [
                     "heading",
                     "description",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info"
                   ]
                 }
               },
@@ -2697,19 +2712,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -2729,14 +2744,17 @@
                         "padding-block-start": 0,
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
-                    "meta": {
-                      "type": "custom-liquid",
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
                       "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_vendor": true,
+                        "show_specs": true
                       },
                       "blocks": {}
                     }
@@ -2744,10 +2762,10 @@
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 },
                 "gildan_sf500": {
@@ -2834,19 +2852,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -2866,14 +2884,17 @@
                         "padding-block-start": 0,
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
-                    "meta": {
-                      "type": "custom-liquid",
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
                       "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_vendor": true,
+                        "show_specs": true
                       },
                       "blocks": {}
                     }
@@ -2881,10 +2902,10 @@
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 },
                 "bella_3719": {
@@ -2971,19 +2992,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -3003,14 +3024,17 @@
                         "padding-block-start": 0,
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
-                    "meta": {
-                      "type": "custom-liquid",
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
                       "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_vendor": true,
+                        "show_specs": true
                       },
                       "blocks": {}
                     }
@@ -3018,10 +3042,10 @@
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 },
                 "comfort_colors_1566": {
@@ -3108,19 +3132,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -3140,14 +3164,17 @@
                         "padding-block-start": 0,
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
-                    "meta": {
-                      "type": "custom-liquid",
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
                       "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_vendor": true,
+                        "show_specs": true
                       },
                       "blocks": {}
                     }
@@ -3155,10 +3182,10 @@
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 },
                 "independent_ss4500": {
@@ -3245,19 +3272,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -3277,14 +3304,17 @@
                         "padding-block-start": 0,
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
-                    "meta": {
-                      "type": "custom-liquid",
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
                       "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_vendor": true,
+                        "show_specs": true
                       },
                       "blocks": {}
                     }
@@ -3292,10 +3322,10 @@
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 }
               },
@@ -3843,19 +3873,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -3875,14 +3905,17 @@
                         "padding-block-start": 0,
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
-                    "meta": {
-                      "type": "custom-liquid",
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
                       "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_vendor": true,
+                        "show_specs": true
                       },
                       "blocks": {}
                     }
@@ -3890,9 +3923,9 @@
                   "block_order": [
                     "heading",
                     "description",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info"
                   ]
                 },
                 "comfort_colors_6014": {
@@ -3972,19 +4005,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -4004,14 +4037,17 @@
                         "padding-block-start": 0,
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
-                    "meta": {
-                      "type": "custom-liquid",
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
                       "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_vendor": true,
+                        "show_specs": true
                       },
                       "blocks": {}
                     }
@@ -4019,9 +4055,9 @@
                   "block_order": [
                     "heading",
                     "description",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info"
                   ]
                 },
                 "bella_6400": {
@@ -4101,19 +4137,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -4133,14 +4169,17 @@
                         "padding-block-start": 0,
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
-                    "meta": {
-                      "type": "custom-liquid",
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
                       "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_vendor": true,
+                        "show_specs": true
                       },
                       "blocks": {}
                     }
@@ -4148,9 +4187,9 @@
                   "block_order": [
                     "heading",
                     "description",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info"
                   ]
                 },
                 "richardson_112": {
@@ -4230,19 +4269,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -4262,14 +4301,17 @@
                         "padding-block-start": 0,
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
-                    "meta": {
-                      "type": "custom-liquid",
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
                       "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_vendor": true,
+                        "show_specs": true
                       },
                       "blocks": {}
                     }
@@ -4277,9 +4319,9 @@
                   "block_order": [
                     "heading",
                     "description",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info"
                   ]
                 }
               },
