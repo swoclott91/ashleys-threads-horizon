@@ -7,9 +7,14 @@
 
   assign rows = 'top,bottom' | split: ','
   assign search_style = 'none'
+  assign search_display_style = section.settings.actions_display_style
 
   if section.settings.show_search
     assign search_style = 'modal'
+
+    if section.settings.search_display_style == 'field'
+      assign search_display_style = 'field'
+    endif
   endif
 
   if section.settings.show_search
@@ -146,23 +151,31 @@
       endif
     endif
   endif
-  capture search
-    render 'search', style: search_style, class: search_class, display_style: section.settings.actions_display_style
-  endcapture
-
-  # Skip drawer search under specific conditions:
-  # Always render if search_row is bottom
-  # Don't render when shop.customer_accounts_enabled is false and search_position is left and search_style is not none
-  assign skip_drawer_search = false
-  if shop.customer_accounts_enabled == false and section.settings.search_position == 'left' and search_style != 'none'
-    assign skip_drawer_search = true
-  endif
-
-  if section.settings.search_row == 'bottom' or search_style != 'none' and skip_drawer_search == false
-    # Mobile search duplicate for when search is not in the right order for mobile layout
-    capture drawer_search
-      render 'search', class: 'search-action--hidden-on-menu', style: search_style, display_style: section.settings.actions_display_style
+  if search_display_style == 'field'
+    capture search
+      render 'search', style: search_style, display_style: search_display_style
     endcapture
+
+    if section.settings.search_row == 'bottom'
+      capture drawer_search
+        render 'search', style: search_style, class: 'search-action--field-mobile', display_style: search_display_style
+      endcapture
+    endif
+  else
+    capture search
+      render 'search', style: search_style, class: search_class, display_style: search_display_style
+    endcapture
+
+    assign skip_drawer_search = false
+    if shop.customer_accounts_enabled == false and section.settings.search_position == 'left' and search_style != 'none'
+      assign skip_drawer_search = true
+    endif
+
+    if section.settings.search_row == 'bottom' or search_style != 'none' and skip_drawer_search == false
+      capture drawer_search
+        render 'search', class: 'search-action--hidden-on-menu', style: search_style, display_style: search_display_style
+      endcapture
+    endif
   endif
 
   assign show_language = section.settings.show_language
@@ -355,6 +368,10 @@
   class="{{ class }}"
   data-theme-color="rgb({{ section.settings.background_color_top.rgb | default: settings.page_background_color.rgb }})"
   data-bubble-style="{{ section.settings.bubble_style }}"
+  {% if search_display_style == 'field' %}
+    data-search-field
+    data-logo-position="{{ section.settings.logo_position }}"
+  {% endif %}
   {% if transparent %}
     transparent="{{ transparent }}"
   {% endif %}
@@ -1386,8 +1403,25 @@
     {
       "type": "checkbox",
       "id": "show_search",
-      "label": "t:settings.search_icon",
+      "label": "t:settings.show_search",
       "default": true
+    },
+    {
+      "type": "select",
+      "id": "search_display_style",
+      "label": "t:settings.search_display_style",
+      "options": [
+        {
+          "value": "inherit",
+          "label": "t:options.match_header_actions"
+        },
+        {
+          "value": "field",
+          "label": "t:options.search_bar"
+        }
+      ],
+      "default": "inherit",
+      "visible_if": "{{ section.settings.show_search }}"
     },
     {
       "type": "select",
@@ -1397,6 +1431,10 @@
         {
           "value": "left",
           "label": "t:options.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.center"
         },
         {
           "value": "right",

@@ -25,10 +25,15 @@ engine.registerFilter('t', key => ({'actions.close':'Close menu','actions.back':
 
 const link = (title, links = []) => ({title, handle: title.toLowerCase().replace(/\W+/g, '-'), url:`/collections/${title.toLowerCase().replace(/\W+/g, '-')}`, links});
 const category = link('T-Shirts', [link('Cotton'), link('Performance')]);
+const sweatshirts = link('Sweatshirts', [link('Hoodies')]);
 const brands = [link('Bella Canvas'),link('Gildan'),link('Next Level')];
-const menu = [category,link('Sweatshirts'),link('Tank Tops'),link('Polos'),link('Activewear'),link('Hats'),link('Bags'),link('Brands'),link('Sale'), ...Array.from({length:16},(_,i)=>link(`Collection ${i+1}`))];
-const linklists = {'at-categories':{links:[category]}, brands:{links:brands}};
+const menu = [category,sweatshirts,link('Tank Tops'),link('Polos'),link('Activewear'),link('Hats'),link('Bags'),link('Brands'),link('Sale'), ...Array.from({length:16},(_,i)=>link(`Collection ${i+1}`))];
+const linklists = {'at-categories':{links:[category,sweatshirts]}, brands:{links:brands}};
 const settings = {menu:{links:menu}, at_categories_menu:'at-categories', at_brands_menu:'brands', at_mobile_drawer_label:'Shop', at_products_nav_mode:'top_level'};
+const featured = {
+  type: '_at-menu-category',
+  settings: {category_handle: category.handle, featured_collection: link('Heavyweight Tees')}
+};
 const tokens = [...read('snippets/theme-styles-variables.liquid').matchAll(/(--[\w-]+):\s*([^;{}]+);/g)].filter(([,name,value]) => !value.includes('settings.') && !value.includes('}}') && !name.startsWith('--color-')).map(([,name,value]) => `${name}:${value};`).join('\n');
 const fixtureCSS = `:root {${tokens}
  --color-background:white;--color-foreground:#222;--color-foreground-rgb:34 34 34;
@@ -42,7 +47,7 @@ const fixtureCSS = `:root {${tokens}
 .fixture-outside {height:1800px} .fixture-tall .fixture-row {height:92px}`;
 
 async function main() {
-  const markup = await engine.renderFile('_at-menu', {variant:'mobile', block:{id:'test-menu',settings}, linklists});
+  const markup = await engine.renderFile('_at-menu', {variant:'mobile', block:{id:'test-menu',settings,blocks:[featured]}, linklists});
   const data = await engine.renderFile('at-menu-data', {section:{settings:{}},linklists});
   const css = read('assets/base.css') + stylesheet('blocks/_at-menu.liquid') + fixtureCSS;
   const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>${css}</style>
@@ -103,12 +108,20 @@ async function main() {
       await checkAnchor('category');
       if(process.env.SCREENSHOT_DIR && scenario.width===390) await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,'at-menu-category.png')});
       assert.equal(await page.locator('.at-panel__views > [data-view="cat-t-shirts"]').count(),1,'lazy category mounts below toolbar');
+      assert.equal(await view('cat-t-shirts').locator('.at-products__featured-card').getAttribute('href'), featured.settings.featured_collection.url);
+      assert.equal(await view('cat-t-shirts').locator('.at-products__browse').getAttribute('href'), category.url);
       for (const selector of ['.at-products__columns','.at-products__featured']) {
         const padding = await view('cat-t-shirts').locator(selector).evaluate(el=>getComputedStyle(el).paddingInlineStart);
         assert.equal(padding,gutter,'category content uses the page gutter');
       }
       await view('cat-t-shirts').locator('.at-panel__back').click();
       await page.waitForFunction(()=>!document.querySelector('[data-view="main"]').hidden && document.querySelector('[data-view="cat-t-shirts"]').hidden);
+      await page.locator('[data-target="cat-sweatshirts"]').click();
+      await page.waitForFunction(()=>!document.querySelector('[data-view="cat-sweatshirts"]').hidden);
+      assert.equal(await view('cat-sweatshirts').locator('.at-products__featured-card').count(), 0);
+      assert.equal(await view('cat-sweatshirts').locator('.at-products__browse').getAttribute('href'), sweatshirts.url);
+      await view('cat-sweatshirts').locator('.at-panel__back').click();
+      await page.waitForFunction(()=>!document.querySelector('[data-view="main"]').hidden);
       await page.locator('[data-target="brands"]').click();
       await page.waitForFunction(()=>document.querySelector('[data-view="main"]').hidden);
       await checkAnchor('brands');
@@ -135,7 +148,7 @@ async function main() {
       await page.waitForFunction(()=>!document.querySelector('#at-menu-drawer-container').open);
     }
     assert.deepEqual(errors,[],'no browser errors');
-    console.log('PASS: mobile gutters, close-button anchoring, scroll, lazy category navigation, back, brands search, header/viewport resize, close/reopen and Escape in four viewport scenarios.');
+    console.log('PASS: mobile gutters, close-button anchoring, scroll, lazy category navigation, featured collections, back, brands search, header/viewport resize, close/reopen and Escape in four viewport scenarios.');
   } finally {await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
 main().catch(error=>{console.error(error);process.exit(1)});
