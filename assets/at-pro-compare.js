@@ -21,7 +21,9 @@
 
 import { RecentlyViewed } from '@theme/recently-viewed-products';
 
-const TIMEOUT_MS = 8000;
+// Generous: an uncached answer needs several database reads in Wagner. Below the fold, so the
+// shopper rarely sees the wait; past this the section shows its explanation instead.
+const TIMEOUT_MS = 15000;
 
 /** Layout preview for the theme editor only (data-preview). Clearly labeled sample figures. */
 const SAMPLE = {
@@ -88,7 +90,9 @@ class AtProPriceCompare extends HTMLElement {
   /** Product ids only (digits), from the theme's own recently viewed list. */
   #recentIds() {
     try {
-      return RecentlyViewed.getProducts().map(String).filter((id) => /^\d{1,20}$/.test(id)).slice(0, 8);
+      // RecentlyViewed already skips the Pro membership; also leave out this page's own product.
+      const own = this.dataset.productId || '';
+      return RecentlyViewed.getProducts().map(String).filter((id) => /^\d{1,20}$/.test(id) && id !== own).slice(0, 8);
     } catch {
       return [];
     }
