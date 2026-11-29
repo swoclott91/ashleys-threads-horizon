@@ -4,6 +4,7 @@
 
   @param {object} product - Product resource used to determine badge eligibility.
   @param {string} [featured_label] - Editor-chosen badge, such as "Ashley’s Choice". Shown ahead of the sale and tag badges; sold out still wins.
+  @param {boolean} [hide_sale] - Skip the Sale badge (the card shows a discount pill by its price instead). Tag badges can then show.
 {%- enddoc -%}
 
 {%- liquid
@@ -14,21 +15,14 @@
     assign featured_label = featured_label | strip
     assign show_sale_badge = false
 
-    if product.compare_at_price > product.price
-      assign show_sale_badge = true
-
-      if customer.b2b? and customer.current_location != blank
-        unless product.tags contains 'member-sale'
-          capture at_tier
-            render 'at-member-tier'
-          endcapture
-
-          if at_tier != 'guest'
-            assign show_sale_badge = false
-          endif
-        endunless
+    unless hide_sale
+      capture at_on_sale
+        render 'at-sale-eligible', product: product
+      endcapture
+      if at_on_sale == 'true'
+        assign show_sale_badge = true
       endif
-    endif
+    endunless
 
     if product.available == false
       assign badge_label = 'content.product_badge_sold_out' | t

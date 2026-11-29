@@ -387,6 +387,9 @@
       "terms_hold": "Your terms are on hold. Contact us before ordering on terms."
     }
   },
+  "at_price": {
+    "percent_off": "{{ percent }}% off"
+  },
   "at_favorites": {
     "title": "Favorites",
     "intro": "Styles you saved, with the colors you picked.",

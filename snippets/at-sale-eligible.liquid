@@ -1,0 +1,40 @@
+{%- doc -%}
+  Outputs `true` when a product's compare-at price should be presented as a sale to this
+  shopper, and nothing otherwise. Shared by the photo Sale badge (snippets/product-card-badge)
+  and the card discount pill (blocks/price), so the two never disagree.
+
+  Member catalogs (B2B company locations) set compare-at to the guest price, so for a member
+  that gap is their member price, not a sale, unless the product is tagged `member-sale`.
+
+  @param {product} product - Product to check
+  @param {number} [price] - Price to compare (defaults to product.price)
+  @param {number} [compare_at_price] - Compare-at price (defaults to product.compare_at_price)
+
+  @example
+  {%- capture on_sale -%}{% render 'at-sale-eligible', product: product %}{%- endcapture -%}
+{%- enddoc -%}
+{%- liquid
+  assign at_se_price = price | default: product.price
+  assign at_se_compare = compare_at_price | default: product.compare_at_price
+  assign at_se_sale = false
+
+  if product != blank and at_se_compare > at_se_price
+    assign at_se_sale = true
+
+    if customer.b2b? and customer.current_location != blank
+      unless product.tags contains 'member-sale'
+        capture at_se_tier
+          render 'at-member-tier'
+        endcapture
+        assign at_se_tier = at_se_tier | strip
+        if at_se_tier != 'guest'
+          assign at_se_sale = false
+        endif
+      endunless
+    endif
+  endif
+
+  if at_se_sale
+    echo 'true'
+  endif
+-%}

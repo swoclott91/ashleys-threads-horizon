@@ -1,7 +1,13 @@
 {% assign product = closest.product %}
 
 {%- capture product_badge -%}
-  {%- render 'product-card-badge', product: product, featured_label: block.settings.featured_badge_label -%}
+  {%- liquid
+    assign at_hide_sale_badge = false
+    if block.settings.at_sale_badge == false
+      assign at_hide_sale_badge = true
+    endif
+  -%}
+  {%- render 'product-card-badge', product: product, featured_label: block.settings.featured_badge_label, hide_sale: at_hide_sale_badge -%}
 {%- endcapture -%}
 
 {% capture children %}
@@ -100,6 +106,13 @@
       "id": "featured_badge_label",
       "label": "Featured badge",
       "info": "Shown over the media in place of the Sale badge, for example Ashley’s Choice. Sold out still takes priority."
+    },
+    {
+      "type": "checkbox",
+      "id": "at_sale_badge",
+      "label": "Show Sale badge on photo",
+      "info": "Turn off when the card's price shows a discount pill instead.",
+      "default": true
     },
     {
       "type": "select",
