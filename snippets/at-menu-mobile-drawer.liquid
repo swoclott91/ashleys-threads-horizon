@@ -56,10 +56,13 @@
 <at-menu-panel class="at-panel" data-brands-mode="directory">
   {%- for category_block in category_blocks -%}
     {%- assign category_settings = category_block.settings -%}
-    {%- if category_block.type == '_at-menu-category' and category_settings.category_handle != blank and category_settings.featured_collection.url != blank -%}
-      <template data-at-featured-view="cat-{{ category_settings.category_handle | escape }}">
-        {%- render 'at-menu-featured-collection', featured_settings: category_settings -%}
-      </template>
+    {%- if category_block.type == '_at-menu-category' and category_settings.category_handle != blank -%}
+      {%- assign category = categories_linklist.links | where: 'handle', category_settings.category_handle | first -%}
+      {%- if category != blank -%}
+        <template data-at-featured-view="cat-{{ category.handle | escape }}">
+          {%- render 'at-menu-featured-collection', cat_link: category, featured_settings: category_settings -%}
+        </template>
+      {%- endif -%}
     {%- endif -%}
   {%- endfor -%}
   <div class="at-panel__toolbar">

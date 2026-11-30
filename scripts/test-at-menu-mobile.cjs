@@ -21,11 +21,14 @@ for (const name of ['doc', 'schema', 'stylesheet']) {
 engine.registerTag('content_for', { parse() {}, render() { return ''; } });
 engine.registerFilter('asset_url', name => `/assets/${name}`);
 engine.registerFilter('inline_asset_content', name => read(`assets/${name}`));
+engine.registerFilter('image_url', image => image.src);
 engine.registerFilter('t', key => ({'actions.close':'Close menu','actions.back':'Back','accessibility.menu':'Menu'})[key] || key);
 
 const link = (title, links = []) => ({title, handle: title.toLowerCase().replace(/\W+/g, '-'), url:`/collections/${title.toLowerCase().replace(/\W+/g, '-')}`, links});
 const category = link('T-Shirts', [link('Cotton'), link('Performance')]);
 const sweatshirts = link('Sweatshirts', [link('Hoodies')]);
+sweatshirts.type = 'collection_link';
+sweatshirts.object = {url: sweatshirts.url, title: sweatshirts.title, featured_image: {src:'/assets/at-monogram.svg',width:400,height:400}};
 const brands = [link('Bella Canvas'),link('Gildan'),link('Next Level')];
 const menu = [category,sweatshirts,link('Tank Tops'),link('Polos'),link('Activewear'),link('Hats'),link('Bags'),link('Brands'),link('Sale'), ...Array.from({length:16},(_,i)=>link(`Collection ${i+1}`))];
 const linklists = {'at-categories':{links:[category,sweatshirts]}, brands:{links:brands}};
@@ -118,8 +121,10 @@ async function main() {
       await page.waitForFunction(()=>!document.querySelector('[data-view="main"]').hidden && document.querySelector('[data-view="cat-t-shirts"]').hidden);
       await page.locator('[data-target="cat-sweatshirts"]').click();
       await page.waitForFunction(()=>!document.querySelector('[data-view="cat-sweatshirts"]').hidden);
-      assert.equal(await view('cat-sweatshirts').locator('.at-products__featured-card').count(), 0);
-      assert.equal(await view('cat-sweatshirts').locator('.at-products__browse').getAttribute('href'), sweatshirts.url);
+      const defaultCard = view('cat-sweatshirts').locator('.at-products__featured-card');
+      assert.equal(await defaultCard.getAttribute('href'), sweatshirts.url);
+      assert.equal(await defaultCard.locator('img').getAttribute('src'), sweatshirts.object.featured_image.src);
+      assert.equal(await view('cat-sweatshirts').locator('.at-products__browse').count(), 0);
       await view('cat-sweatshirts').locator('.at-panel__back').click();
       await page.waitForFunction(()=>!document.querySelector('[data-view="main"]').hidden);
       await page.locator('[data-target="brands"]').click();

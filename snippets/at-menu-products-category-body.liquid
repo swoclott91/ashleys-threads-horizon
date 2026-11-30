@@ -75,15 +75,5 @@
     </div>
   {%- endif -%}
 
-  <aside class="{{ class_prefix }}__featured">
-    {%- if featured_settings != blank -%}
-      {%- render 'at-menu-featured-collection', featured_settings: featured_settings, is_active: is_active, class_prefix: class_prefix -%}
-    {%- endif -%}
-    {%- if cat_link.url != blank -%}
-      <a href="{{ cat_link.url }}" class="{{ class_prefix }}__browse">
-        {{- 'content.menu_shop_all_category' | t: category: cat_link.title | escape }}
-        <span aria-hidden="true">&rarr;</span>
-      </a>
-    {%- endif -%}
-  </aside>
+  {%- render 'at-menu-featured-collection', cat_link: cat_link, featured_settings: featured_settings, is_active: is_active, class_prefix: class_prefix -%}
 </div>

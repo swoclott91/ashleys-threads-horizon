@@ -1,0 +1,62 @@
+{% doc %}
+  Guest-only Shopify account sheet ("Continue with Shop" / email) opened by any
+  link to /account/login or /account/register, or any [data-at-sign-in] element,
+  instead of leaving the page. See assets/at-sign-in-sheet.js.
+  No `menu`: Orders / Profile / Favorites / Bulk order only make sense once signed in.
+
+  @example
+  {% render 'at-sign-in-sheet' %}
+{% enddoc %}
+
+{% if shop.customer_accounts_enabled and customer == blank %}
+  <div id="at-sign-in-account" class="color-custom-popover"></div>
+  <template id="at-sign-in-account-template">
+    <shopify-account></shopify-account>
+  </template>
+  <script id="at-sign-in-sheet-settings" type="application/json">
+    {{ routes.storefront_login_url | json }}
+  </script>
+  <script src="{{ 'at-sign-in-sheet.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{% endif %}
+
+{% stylesheet %}
+  /* Header account popup, opened from an in-page Sign in / Create account link (see assets/at-sign-in-sheet.js). */
+  header-actions shopify-account.at-anchored::part(dialog) {
+    inset: var(--at-anchor-top) auto var(--at-anchor-bottom) var(--at-anchor-left);
+    width: var(--at-anchor-width);
+    margin: 0;
+  }
+
+  #at-sign-in-account shopify-account {
+    --shopify-account-font-heading: var(--font-heading--family);
+    --shopify-account-font-heading-weight: var(--font-heading--weight);
+    --shopify-account-font-body: var(--font-body--family);
+    --shopify-account-font-body-weight: var(--font-body--weight);
+    --shopify-account-radius-base: var(--style-border-radius-popover);
+    --shopify-account-radius-button: var(--style-border-radius-buttons-primary);
+    --shopify-account-radius-button-small: var(--style-border-radius-buttons-primary);
+    --shopify-account-radius-input: var(--style-border-radius-buttons-primary);
+    --shopify-account-color-background: var(--color-background);
+    --shopify-account-color-text: var(--color-foreground);
+    --shopify-account-color-accent: var(--color-primary-button-background);
+    --shopify-account-color-accent-text: var(--color-primary-button-text);
+    --shopify-account-dialog-position-top: 1rem;
+  }
+
+  #at-sign-in-account shopify-account::part(signed-out-avatar) {
+    display: none;
+  }
+
+  #at-sign-in-account shopify-account::part(dialog) {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(22.5rem, calc(100% - 2rem));
+    max-width: none;
+    height: fit-content;
+    min-height: 0;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    border-radius: var(--shopify-account-radius-dialog);
+  }
+{% endstylesheet %}
