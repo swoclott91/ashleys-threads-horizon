@@ -425,9 +425,10 @@
   line-height: 1.5;
 }
 
+/* The item count sits in the footer's label line, so it takes the label's type. */
 .at-pdp .at-bulk-grid__summary-count {
-  font-size: var(--font-size--sm);
-  font-weight: 500;
+  font-size: inherit;
+  font-weight: inherit;
 }
 
 .at-pdp .at-bulk-grid__summary-subtotal {

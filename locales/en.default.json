@@ -521,6 +521,8 @@
       "view_photos": "View photos",
       "view_photos_of": "View {{ color }} photos",
       "view_all_photos": "View all photos",
+      "you_save": "You save {{ amount }}",
+      "member_savings": "{{ amount }} in member savings",
       "search_colors": "Search colors",
       "no_matching_colors": "No colors match “{{ query }}”.",
       "colors_loading": "Loading colors…",

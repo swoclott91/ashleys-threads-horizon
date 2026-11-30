@@ -1599,3 +1599,21 @@ html.at-msq-scroll-lock {
 .at-msq__table tr.is-previewed > :is(td, th) {
   background-color: rgb(var(--at-bulk-gold-rgb, 187 152 124) / 0.1);
 }
+
+/* Footer: "MEMBER SUBTOTAL · 18 UNITS" over the subtotal and its savings tag. */
+.at-msq__summary-label .at-msq__count {
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+}
+
+.at-msq__summary-label .at-msq__count::before {
+  content: '·';
+  margin-inline: 0.4em;
+}
+
+.at-msq__summary-values {
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 0.25rem;
+}

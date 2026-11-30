@@ -349,6 +349,8 @@ export class QuantityDraft {
     const invalid = [];
     let count = 0;
     let subtotal = 0;
+    // Sale savings against each variant's crossed-out price, so a mixed size run is exact.
+    let savings = 0;
     for (const [variantId, entry] of this.#entries) {
       if (productId !== undefined && entry.productId !== productId) continue;
       const variant = lookup(variantId);
@@ -362,8 +364,9 @@ export class QuantityDraft {
       items.push({ id: variantId, quantity });
       count += quantity;
       subtotal += quantity * variant.price;
+      if (variant.compareAtPrice > variant.price) savings += quantity * (variant.compareAtPrice - variant.price);
     }
-    return { items, invalid, count, subtotal };
+    return { items, invalid, count, subtotal, savings };
   }
 }
 

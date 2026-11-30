@@ -1314,8 +1314,13 @@ class MultiStyleQuantities extends HTMLElement {
   }
 
   #renderSummary() {
-    const { count, subtotal } = this.#selectedSummary();
+    const { count, subtotal, savings } = this.#selectedSummary();
     const countEl = this.querySelector('[data-at-msq-count]');
+    const savingsEl = this.querySelector('[data-at-msq-savings]');
+    if (savingsEl) {
+      savingsEl.textContent = savings > 0 ? fill(this.#strings.you_save || 'You save [amount]', { amount: this.#money(savings) }) : '';
+      savingsEl.hidden = savings <= 0;
+    }
     const subtotalEl = this.querySelector('[data-at-msq-subtotal]');
     const label = this.querySelector('[data-at-msq-add-label]');
     const button = this.#addButton;

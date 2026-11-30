@@ -9,7 +9,13 @@
   @example
     {% render 'at-bulk-grid-config', product_resource: product %}
 {% enddoc %}
+{%- capture at_bulk_tier -%}{%- render 'at-member-tier' -%}{%- endcapture -%}
 {%- liquid
+  assign at_bulk_tier = at_bulk_tier | strip
+  assign at_bulk_member = false
+  if at_bulk_tier != 'guest' and customer.b2b? and customer.current_location != blank
+    assign at_bulk_member = true
+  endif
   assign at_bulk_product_img = product_resource.selected_or_first_available_variant.featured_media.preview_image
   if at_bulk_product_img == blank
     assign at_bulk_product_img = product_resource.featured_media.preview_image
@@ -25,6 +31,8 @@
     "sectionId": {{ section.id | json }},
     "productFeaturedImage": {% if at_bulk_product_img == blank %}null{% else %}{{ at_bulk_product_img | image_url: width: 100 | json }}{% endif %},
     "moneyFormat": {{ shop.money_format | json }},
+    {%- comment -%} Member prices on the page (same rule as the bulk order page's "Member subtotal"). {%- endcomment -%}
+    "member": {{ at_bulk_member }},
     "currency": {{ shop.currency | json }},
     "options": [
       {%- for opt in product_resource.options_with_values -%}

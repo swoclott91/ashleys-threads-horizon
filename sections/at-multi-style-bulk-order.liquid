@@ -344,8 +344,10 @@
         assign at_msq_heading_id = section.id | append: '-msq-heading'
         if at_tier_label != blank
           assign at_msq_subtotal_label = 'at_bulk_order.dialog.member_subtotal' | t
+          assign at_msq_savings_key = 'at_bulk_order.dialog.member_savings'
         else
           assign at_msq_subtotal_label = 'at_bulk_order.dialog.subtotal' | t
+          assign at_msq_savings_key = 'at_bulk_order.dialog.you_save'
         endif
       -%}
       <at-msbo-quantities
@@ -418,6 +420,7 @@
             "view_photos": {{ 'at_bulk_order.dialog.view_photos' | t | json }},
             "view_photos_of": {{ 'at_bulk_order.dialog.view_photos_of' | t: color: '[color]' | json }},
             "view_all_photos": {{ 'at_bulk_order.dialog.view_all_photos' | t | json }},
+            "you_save": {{ at_msq_savings_key | t: amount: '[amount]' | json }},
             "search_colors": {{ 'at_bulk_order.dialog.search_colors' | t | json }},
             "no_matching_colors": {{ 'at_bulk_order.dialog.no_matching_colors' | t: query: '[query]' | json }},
             "colors_loading": {{ 'at_bulk_order.dialog.colors_loading' | t | json }},
@@ -466,10 +469,14 @@
               <div class="at-bulk-grid__actions at-msq__actions">
                 <p class="at-bulk-grid__cart-error at-msq__message" role="alert" data-at-msq-message></p>
                 <div class="at-msq__summary">
-                  <span class="at-msq__summary-label">{{ at_msq_subtotal_label }}</span>
+                  {%- comment -%} "MEMBER SUBTOTAL · 18 UNITS" over "$242.10  [$105.84 in member savings]". {%- endcomment -%}
+                  <span class="at-msq__summary-label">
+                    {{- at_msq_subtotal_label -}}
+                    <span class="at-msq__count" data-at-msq-count></span>
+                  </span>
                   <span class="at-msq__summary-values">
                     <span class="at-msq__subtotal" data-at-msq-subtotal></span>
-                    <span class="at-msq__count" data-at-msq-count></span>
+                    <span class="at-bulk-grid__savings-tag at-msq__savings" data-at-msq-savings hidden></span>
                   </span>
                 </div>
                 <button

@@ -570,24 +570,41 @@
 /* Footer summary: item count • subtotal • projected discount % */
 .at-bulk-grid__summary {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.35rem;
+  flex-direction: column;
+  gap: 2px;
   flex: 1 1 auto;
   min-width: 0;
-  font-size: var(--font-size--sm);
 }
 
-.at-bulk-grid__summary-count {
-  font-weight: var(--font-weight-semibold, 600);
+/* "MEMBER SUBTOTAL · 18 ITEMS" */
+.at-bulk-grid__summary-label {
+  font-size: var(--font-size--xs, 0.75rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.at-bulk-grid__summary-count::before {
+  content: '·';
+  margin-inline: 0.4em;
+}
+
+/* "$242.10  [$105.84 in member savings]  • 10% off" */
+.at-bulk-grid__summary-values {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.at-bulk-grid__summary-subtotal {
+  font-size: var(--font-size--lg, 1.25rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .at-bulk-grid__summary-sep {
   color: rgb(var(--color-foreground-rgb) / var(--opacity-30));
-}
-
-.at-bulk-grid__summary-subtotal {
-  color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text));
 }
 
 .at-bulk-grid__summary-discount {
@@ -596,20 +613,23 @@
 }
 
 .at-bulk-grid__summary-discount[hidden],
-.at-bulk-grid__summary-sep[hidden] {
+.at-bulk-grid__summary-sep[hidden],
+.at-bulk-grid__savings-tag[hidden] {
   display: none;
 }
 
-/* Mobile: stack the count above the subtotal / discount line */
-@media screen and (max-width: 749px) {
-  .at-bulk-grid__summary-count {
-    flex: 1 0 100%;
-    font-size: var(--font-size--md);
-  }
-
-  .at-bulk-grid__summary-sep--count {
-    display: none;
-  }
+/* Savings on what's entered (crossed-out minus paid price), as a green tag beside the
+   subtotal. Shared with the bulk order dialog (.at-msq__savings). */
+.at-bulk-grid__savings-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(47 122 74 / 0.12);
+  color: #2f7a4a;
+  font-size: var(--font-size--sm, 0.875rem);
+  font-weight: 600;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* Match theme buy buttons: same height, no quantity selector in this row */
@@ -1429,8 +1449,4 @@
 }
 
 /* Sale savings on what's entered (compare-at minus price), beside the subtotal. */
-.at-bulk-grid__summary-savings {
-  color: #2f7a4a;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
+

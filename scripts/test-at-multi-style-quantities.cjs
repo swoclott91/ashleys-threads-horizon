@@ -180,8 +180,9 @@ test('two variants with the same labels never share a cell', async () => {
 test('the draft is keyed by variant ID across a third option and follows the selection', async () => {
   const { QuantityDraft } = await core;
   const variants = new Map([
-    ['601', { id: '601', available: true, price: 500, quantityRule: rule() }],
-    ['603', { id: '603', available: true, price: 700, quantityRule: rule() }],
+    ['601', { id: '601', available: true, price: 500, compareAtPrice: 800, quantityRule: rule() }],
+    // A compare-at price at or below the price is not a saving.
+    ['603', { id: '603', available: true, price: 700, compareAtPrice: 600, quantityRule: rule() }],
     ['701', { id: '701', available: true, price: 100, quantityRule: rule() }],
   ]);
   const draft = new QuantityDraft();
@@ -193,7 +194,7 @@ test('the draft is keyed by variant ID across a third option and follows the sel
   assert.equal(draft.get('603'), '3');
   assert.deepEqual(draft.summarize((id) => variants.get(id)), {
     items: [{ id: '601', quantity: 2 }, { id: '603', quantity: 3 }, { id: '701', quantity: 4 }],
-    invalid: [], count: 9, subtotal: 2 * 500 + 3 * 700 + 400,
+    invalid: [], count: 9, subtotal: 2 * 500 + 3 * 700 + 400, savings: 2 * (800 - 500),
   });
   assert.equal(draft.summarize((id) => variants.get(id), { productId: '1' }).count, 5);
 

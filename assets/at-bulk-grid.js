@@ -327,14 +327,16 @@ const BULK_ADD_TO_CART_BUTTON_MARKUP =
 const BULK_GRID_ACTIONS_MARKUP =
   '<div class="at-bulk-grid__actions">' +
   '<span role="alert" class="at-bulk-grid__cart-error" data-at-bulk-cart-error></span>' +
+  // "MEMBER SUBTOTAL · 18 ITEMS" over "$242.10  [$105.84 in member savings]" (same as the bulk order page).
   '<div class="at-bulk-grid__summary" data-at-bulk-summary>' +
-  '<span class="at-bulk-grid__summary-count" data-at-bulk-count>0 items</span>' +
-  '<span class="at-bulk-grid__summary-sep at-bulk-grid__summary-sep--count" aria-hidden="true">•</span>' +
+  '<span class="at-bulk-grid__summary-label"><span data-at-bulk-summary-label>Subtotal</span>' +
+  '<span class="at-bulk-grid__summary-count" data-at-bulk-count>0 items</span></span>' +
+  '<span class="at-bulk-grid__summary-values">' +
   '<span class="at-bulk-grid__summary-subtotal" data-at-bulk-subtotal></span>' +
-  '<span class="at-bulk-grid__summary-sep" aria-hidden="true" data-at-bulk-savings-sep hidden>•</span>' +
-  '<span class="at-bulk-grid__summary-savings" data-at-bulk-savings hidden></span>' +
+  '<span class="at-bulk-grid__savings-tag" data-at-bulk-savings hidden></span>' +
   '<span class="at-bulk-grid__summary-sep at-bulk-grid__summary-sep--discount" aria-hidden="true" data-at-bulk-discount-sep hidden>•</span>' +
   '<span class="at-bulk-grid__summary-discount" data-at-bulk-discount hidden></span>' +
+  '</span>' +
   '</div>' +
   '<button type="button" class="button add-to-cart-button button-primary at-bulk-grid__add" data-at-bulk-add-to-cart disabled>' +
   BULK_ADD_TO_CART_BUTTON_MARKUP +
@@ -704,12 +706,14 @@ function updateBulkSummary(container, config) {
 
   if (countEl) countEl.textContent = count === 1 ? '1 item' : count + ' items';
   if (subtotalEl) subtotalEl.textContent = formatBulkMoney(subtotalCents, config);
+  // Members see their savings as membership savings; everyone else sees a plain sale saving.
+  const labelEl = container.querySelector('[data-at-bulk-summary-label]');
+  if (labelEl) labelEl.textContent = config?.member ? 'Member subtotal' : 'Subtotal';
   const savingsEl = container.querySelector('[data-at-bulk-savings]');
-  const savingsSep = container.querySelector('[data-at-bulk-savings-sep]');
-  if (savingsEl instanceof HTMLElement && savingsSep instanceof HTMLElement) {
-    savingsEl.textContent = savingsCents > 0 ? 'You save ' + formatBulkMoney(savingsCents, config) : '';
+  if (savingsEl instanceof HTMLElement) {
+    const amount = formatBulkMoney(savingsCents, config);
+    savingsEl.textContent = savingsCents > 0 ? (config?.member ? amount + ' in member savings' : 'You save ' + amount) : '';
     savingsEl.hidden = savingsCents <= 0;
-    savingsSep.hidden = savingsCents <= 0;
   }
 
   const bar = findBulkDiscountBar(container);
