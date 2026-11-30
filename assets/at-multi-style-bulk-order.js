@@ -22,6 +22,7 @@
  *       imageUrl: string,             // Shopify CDN URL (may be protocol-relative) or ""
  *       brandImageUrl: string,        // product metafield custom.brand_image (CDN URL) or ""
  *       brandName: string,            // product.vendor, alt text for the brand image, or ""
+ *       specs: string,                // "5.3 oz · S–5XL" (fabric weight · size range) or ""
  *       colorOptionPosition: number,  // 1-based position of the Color/Colour option
  *       colorCount: number,           // every color the product has (0 if unknown), for "More colors"
  *       sources: Array<'purchase' | 'favorite'>,
@@ -138,6 +139,7 @@ export function normalizeStyle(raw) {
     imageUrl: String(raw.imageUrl ?? ''),
     brandImageUrl: String(raw.brandImageUrl ?? ''),
     brandName: String(raw.brandName ?? ''),
+    specs: String(raw.specs ?? ''),
     colorOptionPosition: Number.isInteger(position) && position > 0 ? position : 1,
     colorCount: Number.isSafeInteger(colorCount) && colorCount > 0 ? colorCount : 0,
     sources: rowSources,
@@ -208,6 +210,7 @@ function readStyle(row) {
     imageUrl: row.dataset.imageUrl,
     brandImageUrl: row.dataset.brandImageUrl,
     brandName: row.dataset.brandName,
+    specs: row.dataset.specs,
     colorOptionPosition: row.dataset.colorPosition,
     colorCount: row.dataset.colorCount,
     sources: row.dataset.sources,

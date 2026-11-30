@@ -8,7 +8,16 @@ import { formatMoney } from '@theme/money-formatting';
 import { CartLinesUpdateEvent } from '@shopify/events';
 import { onAnimationEnd, yieldToMainThread, preloadImage } from '@theme/utilities';
 import { fetchBulkVariantBatch, postBulkCartItems } from '@theme/at-bulk-transport';
+import { colorGalleryMarkup, createColorGallery } from '@theme/at-bulk-gallery';
 import '@theme/at-favorite-colors';
+import {
+  DEEP_STOCK_LABEL,
+  stockAriaLabel,
+  stockNoteHtml as sharedStockNoteHtml,
+  stockState,
+  stockSummary,
+  usualPrice,
+} from '@theme/at-bulk-display';
 
 const BULK_GRID_SELECTORS = {
   container: '[data-at-bulk-grid]',
@@ -518,111 +527,46 @@ async function fetchDeferredVariants(config) {
  * @param {string} policy
  * @returns {string}
  */
-function variantStockBand(variant) {
-  return availabilityBand(
-    variant.inventory_quantity,
-    variant.available,
-    variant.inventory_quantity,
-    variant.inventory_policy || ''
-  );
+/** Shared stock state (assets/at-bulk-display.js) for a grid variant. */
+function variantStock(variant) {
+  return stockState({
+    available: variant.available,
+    quantity: variant.inventory_quantity,
+    policy: variant.inventory_policy || '',
+  });
 }
 
-const DEEP_STOCK_LABEL = '1000+ in stock';
-
-/**
- * Stock note for a cell. Deep stock is reassurance (resellers reorder the same colour/size),
- * so it stays visible but quiet: a green dot on desktop cells, short green text on phone rows.
- * Low and out keep words and colour so they read as warnings.
- * @param {'cell' | 'row'} [layout]
- * @returns {string} HTML
- */
+/** Stock note: green dot (desktop cell) or short text (phone row) for deep stock; words for low/out. */
 function stockNoteHtml(variant, layout = 'cell') {
-  const band = variantStockBand(variant);
-  if (band === '1000+' || band === 'In stock') {
-    return layout === 'row'
-      ? '<span class="at-bulk-grid__availability at-bulk-grid__availability--in-stock">' + escapeHtml(band) + '</span>'
-      : '<span class="at-bulk-grid__stock-dot" title="' + escapeAttr(band === '1000+' ? DEEP_STOCK_LABEL : 'In stock') + '" aria-hidden="true"></span>';
-  }
-  if (band === 'Out') return '<span class="at-bulk-grid__availability at-bulk-grid__availability--out">Out</span>';
-  return '<span class="at-bulk-grid__availability at-bulk-grid__availability--low">' + escapeHtml(band) + ' left</span>';
+  return sharedStockNoteHtml(variantStock(variant), layout);
 }
 
 /** Screen-reader stock wording for a quantity input's label. */
 function stockLabel(variant) {
-  const band = variantStockBand(variant);
-  if (band === '1000+') return DEEP_STOCK_LABEL;
-  if (band === 'In stock') return 'in stock';
-  if (band === 'Out') return 'out of stock';
-  return band + ' left';
+  return stockAriaLabel(variantStock(variant));
 }
 
-/**
- * One line of stock for a colour, for the photo panel: "1000+ in every size", or runs such as
- * "1000+ S–2XL · 757 left 3XL · Out 5XL". Consecutive sizes with the same band are merged.
- */
+/** One line of stock for a colour, for the photo panel. */
 function colorStockSummary(color, sizeValues, group, getVariant) {
-  const runs = [];
-  let missingSize = false;
-  sizeValues.forEach((size) => {
-    const v = getVariant(color, size, group);
-    if (!v) {
-      missingSize = true;
-      return;
-    }
-    const band = variantStockBand(v);
-    const label = band === '1000+' ? '1000+' : band === 'In stock' ? 'In stock' : band === 'Out' ? 'Out' : band + ' left';
-    const last = runs[runs.length - 1];
-    if (last && last.label === label) last.to = size;
-    else runs.push({ label, from: size, to: size, deep: band === '1000+' || band === 'In stock' });
-  });
-  if (!runs.length) return { text: '', allDeep: false };
-  // "Every size" only when the colour comes in every size; otherwise name the range it has.
-  if (runs.length === 1 && !missingSize) {
-    const only = runs[0];
-    return {
-      text: only.label === 'Out' ? 'Out of stock' : (only.label === '1000+' ? '1000+' : only.label) + ' in every size',
-      allDeep: only.deep,
-    };
-  }
-  return {
-    text: runs.map(({ label, from, to }) => label + ' ' + (from === to ? from : from + '–' + to)).join(' · '),
-    allDeep: runs.every(({ deep }) => deep),
-  };
+  return stockSummary(
+    sizeValues.map((size) => {
+      const v = getVariant(color, size, group);
+      return v ? { size, state: variantStock(v) } : null;
+    })
+  );
 }
 
-/**
- * The usual price per size column: the most common price (and its compare-at) among that
- * column's variants. Headers carry it; cells only repeat a price when theirs differs.
- */
+/** The usual price (and compare-at) per size column; headers carry it, cells only differences. */
 function columnPrices(sizeValues, colors, group, getVariant) {
   return sizeValues.map((size) => {
-    const counts = new Map();
+    const prices = [];
     colors.forEach((color) => {
       const v = getVariant(color, size, group);
-      if (!v) return;
-      const key = v.price + ':' + (v.compare_at_price || 0);
-      counts.set(key, (counts.get(key) || 0) + 1);
+      if (v) prices.push({ price: v.price, compareAt: v.compare_at_price || 0 });
     });
-    let best = null;
-    let bestCount = 0;
-    counts.forEach((count, key) => {
-      if (count > bestCount) {
-        best = key;
-        bestCount = count;
-      }
-    });
-    if (!best) return null;
-    const [price, compareAt] = best.split(':').map(Number);
-    return { price, compare_at_price: compareAt };
+    const usual = usualPrice(prices);
+    return usual ? { price: usual.price, compare_at_price: usual.compareAt } : null;
   });
-}
-
-function availabilityBand(qty, available, inventory, policy) {
-  if (!available) return 'Out';
-  if (policy !== 'deny' || inventory === null || inventory === undefined) return 'In stock';
-  if (inventory <= 0) return 'Out';
-  if (inventory < 1000) return String(inventory);
-  return '1000+';
 }
 
 /**
@@ -848,33 +792,6 @@ function getGridOptions(config) {
   };
 }
 
-/** Per-colour gallery responses, keyed by product + colour option value id. */
-const colorGalleryCache = new Map();
-
-async function fetchColorGallery(config, colorId, colorName, fallbackImage) {
-  const key = config.productId + ':' + colorId;
-  if (colorGalleryCache.has(key)) return colorGalleryCache.get(key);
-  const fallback = fallbackImage ? [{ src: fallbackImage, thumb: fallbackImage, alt: colorName }] : [];
-  let images = fallback;
-  try {
-    const url = new URL(config.productUrl, window.location.origin);
-    url.searchParams.set('sections', 'at-bulk-color-gallery');
-    url.searchParams.set('option_values', colorId);
-    const response = await fetch(url);
-    if (response.ok) {
-      const html = (await response.json())['at-bulk-color-gallery'] || '';
-      const script = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-at-bulk-color-gallery]');
-      const data = script ? JSON.parse(script.textContent) : null;
-      // Shopify falls back to another colour when the requested one is gone; only trust a match.
-      if (data && data.color === colorName && Array.isArray(data.images) && data.images.length) images = data.images;
-    }
-  } catch (error) {
-    console.warn('[at-bulk-grid] colour gallery failed', error);
-  }
-  colorGalleryCache.set(key, images);
-  return images;
-}
-
 const PREVIEW_HINT = 'View all photos';
 
 /**
@@ -933,139 +850,19 @@ function wireColorPreview(container, config, { colorIds, getColorImage, selected
   }
 
   if (!gallery) return;
-  const main = gallery.querySelector('[data-at-bulk-gallery-main]');
-  const thumbs = gallery.querySelector('[data-at-bulk-gallery-thumbs]');
-  const title = gallery.querySelector('[data-at-bulk-gallery-title]');
-  const counter = gallery.querySelector('[data-at-bulk-gallery-count]');
-  let images = [];
-  let index = 0;
-  let returnFocus = null;
-
-  const stage = gallery.querySelector('.at-bulk-grid__gallery-stage');
-
-  /** 3D items use Shopify's model-viewer (same loader as the product page gallery). */
-  const showModel = (item) => {
-    let viewer = stage.querySelector('model-viewer');
-    if (!viewer) {
-      viewer = document.createElement('model-viewer');
-      viewer.className = 'at-bulk-grid__gallery-model';
-      viewer.setAttribute('camera-controls', '');
-      viewer.setAttribute('auto-rotate', '');
-      viewer.setAttribute('interaction-prompt', 'none');
-      // Same feature version as Shopify's model_viewer_tag on the product gallery.
-      viewer.setAttribute('data-shopify-feature', '1.12');
-      main.after(viewer);
-    }
-    if (!customElements.get('model-viewer')) {
-      window.Shopify?.loadFeatures?.([{ name: 'model-viewer', version: '1.12', onLoad: () => {} }]);
-    }
-    viewer.setAttribute('poster', item.src);
-    viewer.setAttribute('src', item.model);
-    viewer.setAttribute('alt', item.alt || title.textContent);
-    // Shopify's ModelViewerUI brings in the model-viewer element itself when attached (as media.js does).
-    const attach = () => {
-      if (!viewer.isConnected || viewer.dataset.atUi || !window.Shopify?.ModelViewerUI) return;
-      viewer.dataset.atUi = 'true';
-      try {
-        new window.Shopify.ModelViewerUI(viewer);
-      } catch (error) {
-        console.warn('[at-bulk-grid] 3D viewer failed', error);
-      }
-    };
-    if (window.Shopify?.ModelViewerUI) attach();
-    else window.Shopify?.loadFeatures?.([{ name: 'model-viewer-ui', version: '1.0', onLoad: (errors) => !errors && attach() }]);
-  };
-
-  const show = (next) => {
-    if (!images.length) return;
-    index = (next + images.length) % images.length;
-    const item = images[index];
-    const isModel = item.type === 'model' && item.model;
-    stage.classList.toggle('is-model', !!isModel);
-    if (isModel) showModel(item);
-    else stage.querySelector('model-viewer')?.remove();
-    main.src = item.src;
-    main.alt = item.alt || title.textContent;
-    counter.textContent = images.length > 1 ? `${index + 1} / ${images.length}` : '';
-    thumbs.querySelectorAll('button').forEach((button, i) => button.setAttribute('aria-current', String(i === index)));
-  };
-
-  const close = () => {
-    gallery.hidden = true;
-    gallery.querySelector('model-viewer')?.remove();
-    gallery.querySelector('.at-bulk-grid__gallery-stage')?.classList.remove('is-model');
-    returnFocus?.focus();
-  };
-
-  const open = async (color, trigger) => {
-    returnFocus = trigger;
-    title.textContent = color;
-    images = [];
-    thumbs.innerHTML = '';
-    main.removeAttribute('src');
-    gallery.hidden = false;
-    gallery.querySelector('[data-at-bulk-gallery-close]').focus();
-    gallery.classList.add('is-loading');
-    const fallback = getColorImage(color);
-    if (fallback) main.src = fallback;
-    images = await fetchColorGallery(config, colorIds.get(color), color, fallback);
-    if (gallery.hidden || title.textContent !== color) return;
-    gallery.classList.remove('is-loading');
-    thumbs.innerHTML = images.length > 1
-      ? images
-          .map(
-            (image, i) =>
-              `<button type="button" class="at-bulk-grid__gallery-thumb" data-at-bulk-gallery-index="${i}" aria-label="${image.type === 'model' ? '3D view' : 'Photo'} ${i + 1} of ${images.length}"><img src="${escapeAttr(image.thumb || image.src)}" alt="" loading="lazy">${image.type === 'model' ? '<span class="at-bulk-grid__gallery-3d" aria-hidden="true">3D</span>' : ''}</button>`
-          )
-          .join('')
-      : '';
-    show(0);
-  };
-
+  const photos = createColorGallery(gallery);
   container.addEventListener('click', (event) => {
     const opener = event.target.closest('[data-at-bulk-gallery-open]');
-    if (opener && opener.dataset.color) {
-      event.preventDefault();
-      open(opener.dataset.color, opener);
-      return;
-    }
-    if (!gallery.contains(event.target)) return;
-    if (event.target.closest('[data-at-bulk-gallery-close]') || event.target === gallery) close();
-    else if (event.target.closest('[data-at-bulk-gallery-prev]')) show(index - 1);
-    else if (event.target.closest('[data-at-bulk-gallery-next]')) show(index + 1);
-    else {
-      const thumb = event.target.closest('[data-at-bulk-gallery-index]');
-      if (thumb) show(Number(thumb.dataset.atBulkGalleryIndex));
-    }
-  });
-
-  gallery.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      // Close the gallery only; keep the bulk dialog (and the quantities in it) open.
-      event.preventDefault();
-      event.stopPropagation();
-      close();
-    } else if (event.key === 'ArrowLeft') show(index - 1);
-    else if (event.key === 'ArrowRight') show(index + 1);
+    if (!opener || !opener.dataset.color) return;
+    event.preventDefault();
+    const color = opener.dataset.color;
+    photos.open(
+      { title: color, productId: config.productId, productUrl: config.productUrl, colorId: colorIds.get(color), colorName: color, fallback: getColorImage(color) },
+      opener
+    );
   });
 }
 
-const COLOR_GALLERY_MARKUP = `
-  <div class="at-bulk-grid__gallery" data-at-bulk-gallery role="dialog" aria-modal="true" aria-labelledby="at-bulk-gallery-title" hidden>
-    <div class="at-bulk-grid__gallery-panel">
-      <div class="at-bulk-grid__gallery-head">
-        <p class="at-bulk-grid__gallery-title" id="at-bulk-gallery-title" data-at-bulk-gallery-title></p>
-        <span class="at-bulk-grid__gallery-count" data-at-bulk-gallery-count></span>
-        <button type="button" class="at-bulk-grid__gallery-close" data-at-bulk-gallery-close aria-label="Close photos">&times;</button>
-      </div>
-      <div class="at-bulk-grid__gallery-stage">
-        <button type="button" class="at-bulk-grid__gallery-nav" data-at-bulk-gallery-prev aria-label="Previous photo">&larr;</button>
-        <img class="at-bulk-grid__gallery-main" data-at-bulk-gallery-main alt="">
-        <button type="button" class="at-bulk-grid__gallery-nav" data-at-bulk-gallery-next aria-label="Next photo">&rarr;</button>
-      </div>
-      <div class="at-bulk-grid__gallery-thumbs" data-at-bulk-gallery-thumbs></div>
-    </div>
-  </div>`;
 
 /**
  * @param {HTMLElement} container
@@ -1174,7 +971,7 @@ function renderDesktopGrid(container, config, sectionId) {
   html += '</div>';
   html += '</div>';
   html += BULK_GRID_ACTIONS_MARKUP;
-  html += COLOR_GALLERY_MARKUP;
+  html += colorGalleryMarkup();
 
   container.innerHTML = html;
   container.dataset.atBulkGridSectionId = sectionId;
@@ -1337,7 +1134,7 @@ function renderMobileGrid(container, config, sectionId) {
   html += '</div>';
   html += '</div>';
   html += BULK_GRID_ACTIONS_MARKUP;
-  html += COLOR_GALLERY_MARKUP;
+  html += colorGalleryMarkup();
 
   container.innerHTML = html;
   container.dataset.atBulkGridSectionId = sectionId;

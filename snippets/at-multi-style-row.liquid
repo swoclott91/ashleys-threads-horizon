@@ -122,6 +122,28 @@
       if at_brand_image != blank
         assign at_brand_image_url = at_brand_image | image_url: height: 48
       endif
+      # Specs line for the quantities dialog, same fields as the product cards' Style info block.
+      assign at_specs = ''
+      assign at_weight_field = product.metafields.custom.fabric_oz
+      if at_weight_field.type == 'weight'
+        assign at_weight = at_weight_field.value.value | plus: 0
+        if at_weight > 0
+          assign at_specs = at_weight_field | metafield_text
+        endif
+      else
+        assign at_weight = at_weight_field.value | plus: 0
+        if at_weight > 0
+          assign at_specs = 'products.feature_badges.fabric_weight' | t: weight: at_weight
+        endif
+      endif
+      assign at_sizes = product.metafields.custom.size_range_display.value | strip
+      if at_sizes != blank
+        if at_specs != blank
+          assign at_specs = at_specs | append: ' · '
+        endif
+        assign at_specs = at_specs | append: at_sizes
+      endif
+
       assign at_row_sources = ''
       if at_is_purchase
         assign at_row_sources = 'purchase'
@@ -139,6 +161,7 @@
       data-image-url="{{ at_image_url | escape }}"
       data-brand-image-url="{{ at_brand_image_url | escape }}"
       data-brand-name="{{ at_brand_name | escape }}"
+      data-specs="{{ at_specs | escape }}"
       data-color-position="{{ at_color_option.position }}"
       data-color-count="{{ at_color_option.values.size }}"
       data-sources="{{ at_row_sources }}"

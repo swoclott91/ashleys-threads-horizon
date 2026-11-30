@@ -35,11 +35,19 @@ import { formatMoney } from '@theme/money-formatting';
 import { CartLinesUpdateEvent } from '@shopify/events';
 import { fetchBulkColorBatch, fetchReorderData, postBulkCartItems, readBulkCart } from '@theme/at-bulk-transport';
 import {
+  splitStyleTitle,
+  stockAriaLabel,
+  stockLegendHtml,
+  stockNoteHtml,
+  stockState,
+  usualPrice,
+} from '@theme/at-bulk-display';
+import { colorGalleryMarkup, createColorGallery } from '@theme/at-bulk-gallery';
+import {
   QuantityDraft,
   SubmitGuard,
   addableColors,
   applyReconciliation,
-  availabilityBand,
   buildReorderPrefill,
   buildStyleGrid,
   cartQuantities,
@@ -62,6 +70,7 @@ const STYLE_CONCURRENCY = 3;
 const ADD_TIMEOUT_MS = 45000;
 const DESKTOP_QUERY = '(min-width: 750px)';
 
+const ICON_PHOTO = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false"><rect x="1.75" y="2.75" width="10.5" height="8.5" rx="1.5" stroke="currentColor" stroke-width="var(--icon-stroke-width)"/><path d="M1.75 9.25L4.75 6.5L7.25 8.75L9 7.25L12.25 10" stroke="currentColor" stroke-width="var(--icon-stroke-width)" stroke-linejoin="round"/><circle cx="9.25" cy="5.25" r="1" fill="currentColor"/></svg>';
 const ICON_CARET = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false"><path d="M11 5.5L7 9.5L3 5.5" stroke="currentColor" stroke-width="var(--icon-stroke-width)" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_MINUS = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false"><path d="M2.75 7H11.25" stroke="currentColor" stroke-width="var(--icon-stroke-width)" stroke-linecap="round"/></svg>';
 const ICON_PLUS = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false"><path d="M2.75 7H11.25" stroke="currentColor" stroke-width="var(--icon-stroke-width)" stroke-linecap="round"/><path d="M7 2.75L7 11.25" stroke="currentColor" stroke-width="var(--icon-stroke-width)" stroke-linecap="round"/></svg>';
@@ -160,6 +169,8 @@ class MultiStyleQuantities extends HTMLElement {
   /** Colors just added: expand their first row on mobile once it loads. */
   #expandOnLoad = new Set();
   #media;
+  /** Colour photos (assets/at-bulk-gallery.js), layered over the dialog. */
+  #photos = null;
   /** Review & reorder: { name, pending: Map<productId, entries>, soldOut: Set, unavailable: string[] } */
   #prefill = null;
   /** Measures each sticky style header so an open color's header can stick just below it. */
@@ -183,6 +194,11 @@ class MultiStyleQuantities extends HTMLElement {
     this.#dialog = this.querySelector('dialog[data-at-msq-dialog]');
     this.#body = this.querySelector('[data-at-msq-body]');
     if (!this.#dialog || !this.#body) return;
+    if (!this.#photos) {
+      this.#dialog.insertAdjacentHTML('beforeend', colorGalleryMarkup());
+      const gallery = this.#dialog.querySelector('[data-at-bulk-gallery]');
+      if (gallery) this.#photos = createColorGallery(gallery);
+    }
 
     document.addEventListener(CHOOSE_QUANTITIES_EVENT, this.#onChoose, { signal });
     this.#dialog.addEventListener('click', this.#onDialogClick, { signal });
@@ -368,6 +384,7 @@ class MultiStyleQuantities extends HTMLElement {
   }
 
   #onClose = () => {
+    this.#photos?.close();
     document.documentElement.classList.remove('at-msq-scroll-lock');
     this.#pruneExtras();
     this.#pickers.clear();
@@ -392,6 +409,11 @@ class MultiStyleQuantities extends HTMLElement {
     }
     if (target?.closest('[data-at-msq-add]')) {
       this.#submit();
+      return;
+    }
+    const photos = target?.closest('[data-at-msq-photos]');
+    if (photos) {
+      this.#openPhotos(photos);
       return;
     }
     const retry = target?.closest('[data-at-msq-retry]');
@@ -490,6 +512,10 @@ class MultiStyleQuantities extends HTMLElement {
   #renderAll() {
     const subtitle = this.querySelector('[data-at-msq-subtitle]');
     if (subtitle) subtitle.textContent = plural(this.#strings, 'subtitle', this.#styles.length);
+    // One legend for the deep-stock dot used in every style's table.
+    if (subtitle && !this.querySelector('[data-at-msq-legend]')) {
+      subtitle.insertAdjacentHTML('afterend', `<div class="at-msq__legend" data-at-msq-legend>${stockLegendHtml()}</div>`);
+    }
     this.#headObserver?.disconnect();
     this.#body.replaceChildren(...this.#styles.map((style) => {
       const section = document.createElement('section');
@@ -549,11 +575,13 @@ class MultiStyleQuantities extends HTMLElement {
     const image = style.imageUrl
       ? `<a class="at-msq__style-link" href="${href}" tabindex="-1" aria-hidden="true"><img class="at-msq__style-image" src="${escapeHtml(style.imageUrl)}" alt="" width="56" height="56" loading="lazy"></a>`
       : '<span class="at-msq__style-image" aria-hidden="true"></span>';
-    const brand = style.brandImageUrl
-      ? `<img class="at-msq__style-brand" src="${escapeHtml(style.brandImageUrl)}" alt="${escapeHtml(style.brandName ?? '')}" height="16" loading="lazy">`
-      : style.brandName
-        ? `<span class="at-msq__style-brand-name">${escapeHtml(style.brandName)}</span>`
-        : '';
+    // Same identity block as the product cards: "BRAND · STYLE" over a short name, then specs.
+    const { style: styleNumber, name: shortName } = splitStyleTitle(style.title, style.brandName);
+    const eyebrowParts = [style.brandName, styleNumber].filter(Boolean).map(escapeHtml);
+    const brand = eyebrowParts.length
+      ? `<p class="at-msq__style-eyebrow">${eyebrowParts.join('<span aria-hidden="true"> · </span>')}</p>`
+      : '';
+    const meta = [style.specs, plural(strings, 'colors', view.colors.length)].filter(Boolean).join(' · ');
     const oldHead = section.querySelector('.at-msq__style-head');
     if (oldHead) this.#headObserver?.unobserve(oldHead);
     // The More colors picker is moved across re-renders, so its search, picks and scroll stay put.
@@ -561,8 +589,8 @@ class MultiStyleQuantities extends HTMLElement {
     const pickerFocus = more?.contains(active) ? active : null;
     for (const node of [...section.children]) if (node !== more) node.remove();
     section.insertAdjacentHTML('afterbegin', `<header class="at-msq__style-head">${image}`
-      + `<div class="at-msq__style-text">${brand}<h3 class="at-msq__style-title" id="${this.#id(style.productId, 'title')}"><a class="at-msq__style-title-link" href="${href}">${escapeHtml(style.title)}</a></h3>`
-      + `<p class="at-msq__style-meta">${escapeHtml(plural(strings, 'colors', view.colors.length))}</p></div>`
+      + `<div class="at-msq__style-text">${brand}<h3 class="at-msq__style-title" id="${this.#id(style.productId, 'title')}"><a class="at-msq__style-title-link" href="${href}">${escapeHtml(shortName || style.title)}</a></h3>`
+      + `<p class="at-msq__style-meta">${escapeHtml(meta)}</p></div>`
       + `<p class="at-msq__style-total" data-at-msq-style-total></p></header>`
       + `<div class="at-msq__style-content">${content}</div>`);
     const head = section.querySelector('.at-msq__style-head');
@@ -907,13 +935,44 @@ class MultiStyleQuantities extends HTMLElement {
     return parts.join(', ');
   }
 
-  #rowLabel(row) {
+  /**
+   * Swatch and colour name. With `photos`, the swatch and name become the button that opens the
+   * colour's photos (desktop table); phone rows get a separate button inside the open colour.
+   */
+  #rowLabel(row, { photos = null } = {}) {
     const extra = row.extra ? fill(this.#strings.extra_option, { name: row.extra.name, value: row.extra.value }) : '';
     const swatch = row.swatchBackground
       ? `<span class="at-bulk-grid__swatch swatch" style="--swatch-background: ${escapeHtml(row.swatchBackground)}" aria-hidden="true"></span>`
       : '<span class="at-bulk-grid__swatch swatch" aria-hidden="true"></span>';
-    return `${swatch}<span class="at-msq__row-name"><span class="at-bulk-grid__color-name">${escapeHtml(row.colorName)}</span>`
-      + (extra ? `<span class="at-msq__row-extra">${escapeHtml(extra)}</span>` : '') + '</span>';
+    const name = `<span class="at-bulk-grid__color-name">${escapeHtml(row.colorName)}</span>`;
+    const extraHtml = extra ? `<span class="at-msq__row-extra">${escapeHtml(extra)}</span>` : '';
+    if (photos) {
+      return `<button type="button" class="at-bulk-grid__color-button at-msq__photos-link"${this.#photosAttrs(photos, row)}`
+        + ` title="${escapeHtml(this.#strings.view_photos || 'View photos')}">${swatch}<span class="at-msq__row-name">${name}`
+        + `<span class="visually-hidden">, ${escapeHtml(this.#strings.view_photos || 'View photos')}</span></span>`
+        + `<span class="svg-wrapper at-msq__photos-icon">${ICON_PHOTO}</span></button>`
+        + (extraHtml ? `<span class="at-msq__row-name">${extraHtml}</span>` : '');
+    }
+    return `${swatch}<span class="at-msq__row-name">${name}${extraHtml}</span>`;
+  }
+
+  #photosAttrs(style, row) {
+    return ` data-at-msq-photos data-product-id="${escapeHtml(style.productId)}" data-color-id="${escapeHtml(row.colorId)}"`
+      + ` data-color-name="${escapeHtml(row.colorName)}"`;
+  }
+
+  #openPhotos(button) {
+    const style = this.#styleById(button.dataset.productId);
+    if (!style || !this.#photos) return;
+    const { style: styleNumber } = splitStyleTitle(style.title, style.brandName);
+    const colorName = button.dataset.colorName || '';
+    this.#photos.open({
+      title: [colorName, styleNumber || style.title].filter(Boolean).join(' · '),
+      productId: style.productId,
+      productUrl: style.productUrl,
+      colorId: button.dataset.colorId,
+      colorName,
+    }, button);
   }
 
   #rowMessage(row) {
@@ -930,26 +989,23 @@ class MultiStyleQuantities extends HTMLElement {
     return `<span class="at-bulk-grid__price">${compare}${price}</span>`;
   }
 
-  #availabilityHtml(variant) {
-    const band = availabilityBand(variant);
-    let text = this.#strings.in_stock;
-    let modifier = 'in-stock';
-    if (band === 'out') {
-      text = this.#strings.sold_out;
-      modifier = 'out';
-    } else if (band === 'many') {
-      text = fill(this.#strings.stock_count, { count: '1000+' });
-    } else if (typeof band === 'number') {
-      text = fill(this.#strings.stock_count, { count: band });
-      modifier = 'low';
-    }
-    return `<span class="at-bulk-grid__availability at-bulk-grid__availability--${modifier}">${escapeHtml(text)}</span>`;
+  #stock(variant) {
+    return stockState({ available: variant.available, quantity: variant.inventoryQuantity, policy: variant.inventoryPolicy });
+  }
+
+  /**
+   * Stock note (assets/at-bulk-display.js): deep stock is a green dot in desktop cells and short
+   * green text on phone rows; low and out keep words so they read as warnings.
+   * @param {'cell' | 'row'} layout
+   */
+  #availabilityHtml(variant, layout) {
+    return stockNoteHtml(this.#stock(variant), layout);
   }
 
   #inputHtml(variant, label) {
     const value = this.#draft.get(variant.id);
     const soldOut = !variant.available;
-    const aria = soldOut ? `${label} (${this.#strings.sold_out})` : label;
+    const aria = soldOut ? `${label} (${this.#strings.sold_out})` : `${label}, ${stockAriaLabel(this.#stock(variant))}`;
     const { min, increment, max } = variant.quantityRule;
     return `<input type="number" inputmode="numeric" min="0" step="${increment}" autocomplete="off" class="at-bulk-grid__qty-input at-msq__qty"`
       + ` data-at-msq-qty data-variant-id="${variant.id}" value="${escapeHtml(value)}" placeholder="0"`
@@ -979,8 +1035,17 @@ class MultiStyleQuantities extends HTMLElement {
     const columns = grid.columns;
     let html = '<div class="at-bulk-grid__table-wrapper at-msq__table-wrapper"><table class="at-bulk-grid__table at-msq__table">';
     html += `<caption class="visually-hidden">${escapeHtml(style.title)}</caption>`;
+    // Usual price per size column (header); cells repeat a price only when a colour differs.
+    const usual = columns.map((column) => usualPrice(grid.rows
+      .filter((row) => row.status === 'ok' && row.cells.has(column.id))
+      .map((row) => ({ price: row.cells.get(column.id).price, compareAt: row.cells.get(column.id).compareAtPrice || 0 }))));
     html += `<thead><tr><th scope="col">${escapeHtml(strings.color_column)}</th>`;
-    for (const column of columns) html += `<th scope="col">${escapeHtml(column.label ?? strings.quantity_column)}</th>`;
+    columns.forEach((column, index) => {
+      const price = usual[index]
+        ? this.#priceHtml({ price: usual[index].price, compareAtPrice: usual[index].compareAt }).replace('at-bulk-grid__price', 'at-bulk-grid__price at-bulk-grid__col-price')
+        : '';
+      html += `<th scope="col"><span class="at-bulk-grid__col-size">${escapeHtml(column.label ?? strings.quantity_column)}</span>${price}</th>`;
+    });
     html += '</tr></thead><tbody>';
     const seen = new Set();
     for (const row of grid.rows) {
@@ -989,7 +1054,7 @@ class MultiStyleQuantities extends HTMLElement {
       const { heart, remove } = this.#extraControls(style, row, first);
       const focusKey = first ? ` tabindex="-1" data-focus-key="color:${escapeHtml(row.colorId)}"` : '';
       html += `<tr data-row-key="${escapeHtml(row.key)}"><th scope="row" class="at-bulk-grid__color-cell at-msq__row-head"${focusKey}>`
-        + `<div class="at-bulk-grid__color-cell-inner">${this.#rowLabel(row)}${heart}</div>`
+        + `<div class="at-bulk-grid__color-cell-inner">${this.#rowLabel(row, { photos: row.status === 'ok' && first ? style : null })}${heart}</div>`
         + (remove ? `<div class="at-msq__row-actions">${remove}</div>` : '') + '</th>';
       if (row.status !== 'ok') {
         html += `<td colspan="${columns.length}" class="at-msq__row-message">${escapeHtml(this.#rowMessage(row))}</td></tr>`;
@@ -1002,9 +1067,13 @@ class MultiStyleQuantities extends HTMLElement {
           continue;
         }
         const label = this.#variants.get(variant.id)?.label ?? row.colorName;
+        const columnIndex = columns.indexOf(column);
+        const exception = usual[columnIndex] && usual[columnIndex].price === variant.price
+          ? ''
+          : `<span class="at-bulk-grid__price at-bulk-grid__price--exception"><span class="price">${escapeHtml(this.#money(variant.price))}</span></span>`;
         html += `<td data-at-msq-cell data-variant-id="${variant.id}"${variant.available ? '' : ' class="at-msq__cell--sold-out"'}>`
-          + `<div class="at-bulk-grid__cell-inner">${this.#inputHtml(variant, label)}${this.#priceHtml(variant)}`
-          + `${this.#availabilityHtml(variant)}${this.#ruleHint(variant)}${this.#noteHtml(variant)}</div></td>`;
+          + `<div class="at-bulk-grid__cell-inner">${this.#inputHtml(variant, label)}${exception}`
+          + `${this.#availabilityHtml(variant, 'cell')}${this.#ruleHint(variant)}${this.#noteHtml(variant)}</div></td>`;
       }
       html += '</tr>';
     }
@@ -1036,7 +1105,11 @@ class MultiStyleQuantities extends HTMLElement {
         + ` data-focus-key="${escapeHtml(focusKey)}" aria-expanded="${open}" aria-controls="${panelId}">${this.#rowLabel(row)}`
         + `<span class="at-msq__row-count" data-at-msq-row-count="${escapeHtml(row.key)}"></span>`
         + `<span class="svg-wrapper at-msq__caret">${ICON_CARET}</span></button>${heart}</div>`
-        + `<div class="at-msq__accordion-content" id="${panelId}"${open ? '' : ' hidden'}>`;
+        + `<div class="at-msq__accordion-content" id="${panelId}"${open ? '' : ' hidden'}>`
+        + (first
+          ? `<button type="button" class="at-msq__photos-button"${this.#photosAttrs(style, row)}>`
+            + `<span class="svg-wrapper">${ICON_PHOTO}</span>${escapeHtml(fill(strings.view_photos_of || 'View [color] photos', { color: row.colorName }))}</button>`
+          : '');
       for (const column of grid.columns) {
         const variant = row.cells.get(column.id);
         if (!variant) continue;
@@ -1044,7 +1117,7 @@ class MultiStyleQuantities extends HTMLElement {
         const disabled = variant.available ? '' : ' disabled';
         html += `<div class="at-msq__size-row${variant.available ? '' : ' at-msq__size-row--sold-out'}" data-at-msq-cell data-variant-id="${variant.id}">`
           + `<div class="at-msq__size-info"><span class="at-msq__size-label">${escapeHtml(column.label ?? strings.quantity_column)}</span>`
-          + `${this.#priceHtml(variant)}${this.#availabilityHtml(variant)}${this.#ruleHint(variant)}${this.#noteHtml(variant)}</div>`
+          + `${this.#priceHtml(variant)}${this.#availabilityHtml(variant, 'row')}${this.#ruleHint(variant)}${this.#noteHtml(variant)}</div>`
           + '<div class="quantity-selector at-bulk-grid__qty-selector at-msq__stepper">'
           + `<button type="button" class="button quantity-minus button-unstyled" data-at-msq-step="-1"${disabled}`
           + ` aria-label="${escapeHtml(fill(strings.decrease, { variant: label }))}"><span class="svg-wrapper">${ICON_MINUS}</span></button>`
