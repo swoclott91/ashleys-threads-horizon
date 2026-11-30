@@ -519,6 +519,8 @@
     "carrot": "Carrot",
     // Alignment option to center content horizontally or vertically
     "center": "Center",
+    "match_header_actions": "Match header actions",
+    "search_bar": "Search bar",
     "chat_bubble": "Chat bubble",
     "check_box": "Check box",
     "chevron": "Chevron",
@@ -1167,6 +1169,7 @@
     "scroll_speed": "Time to next announcement",
     "search": "Search",
     "search_icon": "Search icon",
+    "search_display_style": "Search display",
     // Setting for search bar placement in header
     "search_position": "Position",
     "search_row": "Row",

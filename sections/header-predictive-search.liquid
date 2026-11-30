@@ -1,0 +1,26 @@
+{%- if predictive_search.performed -%}
+  {%- assign resource_types = 'queries,products,collections,pages,articles' | split: ',' -%}
+  {%- capture suggestions -%}
+    {%- for resource_type in resource_types -%}
+      {%- for item in predictive_search.resources[resource_type] limit: 4 -%}
+        <div class="header-search__option" role="option" ref="resultsItems[]">
+          <a href="{{ item.url }}" tabindex="-1">{{ item.text | default: item.title | escape }}</a>
+        </div>
+      {%- endfor -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if suggestions != blank -%}
+    {{- suggestions -}}
+  {%- else -%}
+    <p class="header-search__empty" role="status">
+      {{ 'content.search_results_no_results' | t: terms: predictive_search.terms }}
+    </p>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Header search suggestions",
+  "settings": []
+}
+{% endschema %}
