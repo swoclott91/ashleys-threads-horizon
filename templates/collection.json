@@ -163,7 +163,7 @@
                 "show_favorite": true,
                 "featured_badge_label": "",
                 "at_sale_badge": false,
-                "image_ratio": "square",
+                "image_ratio": "portrait",
                 "border": "none",
                 "border_width": 1,
                 "border_opacity": 100,
