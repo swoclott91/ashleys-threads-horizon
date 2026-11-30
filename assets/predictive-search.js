@@ -13,6 +13,7 @@ import { SearchUpdateEvent } from '@shopify/events';
  * @property {HTMLInputElement} searchInput - The search input element.
  * @property {HTMLElement} predictiveSearchResults - The predictive search results container.
  * @property {HTMLElement} resetButton - The reset button element.
+ * @property {HTMLElement} [inlinePopover] - The inline header results and submit action.
  * @property {HTMLElement[]} [resultsItems] - The search results items elements.
  * @property {HTMLElement} [recentlyViewedWrapper] - The recently viewed products wrapper.
  * @property {HTMLElement[]} [recentlyViewedTitle] - The recently viewed title elements.
@@ -42,8 +43,21 @@ class PredictiveSearchComponent extends Component {
   connectedCallback() {
     super.connectedCallback();
 
+    if (this.#controller.signal.aborted) this.#controller = new AbortController();
     const { dialog } = this;
     const { signal } = this.#controller;
+
+    if (this.refs.inlinePopover) {
+      const { searchInput, predictiveSearchResults } = this.refs;
+      searchInput.setAttribute('role', 'combobox');
+      searchInput.setAttribute('aria-expanded', 'false');
+      searchInput.setAttribute('aria-autocomplete', 'list');
+      searchInput.setAttribute('aria-controls', predictiveSearchResults.id);
+      this.addEventListener('input', this.search, { signal });
+      this.addEventListener('focusout', this.#onInlineFocusOut, { signal });
+      this.addEventListener('keydown', this.#onInlineKeyDown, { signal });
+      return;
+    }
 
     if (this.refs.searchInput.value.length > 0) {
       this.#showResetButton();
@@ -118,6 +132,10 @@ class PredictiveSearchComponent extends Component {
   }
 
   get #allResultsItems() {
+    if (this.refs.inlinePopover) {
+      return Array.from(this.refs.predictiveSearchResults.querySelectorAll('.header-search__option'));
+    }
+
     const containers = Array.from(
       this.querySelectorAll(
         '.predictive-search-results__wrapper-queries, ' +
@@ -169,8 +187,14 @@ class PredictiveSearchComponent extends Component {
       }
     }
 
+    const { searchInput, inlinePopover } = this.refs;
+    if (inlinePopover) {
+      if (activeItem) searchInput.setAttribute('aria-activedescendant', activeItem.id);
+      else searchInput.removeAttribute('aria-activedescendant');
+    }
+
     activeItem?.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth', block: 'nearest' });
-    this.refs.searchInput.focus();
+    if (activeItem || !inlinePopover) searchInput.focus();
   }
 
   get #currentItem() {
@@ -182,7 +206,10 @@ class PredictiveSearchComponent extends Component {
    * @param {KeyboardEvent} event - The keyboard event.
    */
   onSearchKeyDown = (event) => {
+    if (this.refs.inlinePopover?.hidden) return;
+
     if (event.key === 'Escape') {
+      if (this.refs.inlinePopover) return;
       this.#resetSearch();
       return;
     }
@@ -202,6 +229,7 @@ class PredictiveSearchComponent extends Component {
         break;
 
       case 'Tab':
+        if (this.refs.inlinePopover) return;
         if (event.shiftKey) {
           this.#isKeyboardNavigation = true;
           event.preventDefault();
@@ -220,6 +248,15 @@ class PredictiveSearchComponent extends Component {
         break;
 
       case 'Enter': {
+        if (this.refs.inlinePopover) {
+          const activeLink = this.#currentItem?.querySelector('a');
+          if (activeLink) {
+            event.preventDefault();
+            activeLink.click();
+          }
+          return;
+        }
+
         const singleResultContainer = this.refs.predictiveSearchResults.querySelector('[data-single-result-url]');
         if (singleResultContainer instanceof HTMLElement && singleResultContainer.dataset.singleResultUrl) {
           event.preventDefault();
@@ -277,13 +314,38 @@ class PredictiveSearchComponent extends Component {
     this.#resetSearch();
   }, 100);
 
+  #onInlineFocusOut = (event) => {
+    if (!(event.relatedTarget instanceof Node) || !this.contains(event.relatedTarget)) {
+      this.#closeInlineResults();
+    }
+  };
+
+  #onInlineKeyDown = (event) => {
+    if (event.key === 'Escape' && !this.refs.inlinePopover?.hidden) {
+      event.preventDefault();
+      this.#closeInlineResults();
+      this.refs.searchInput.focus();
+    } else if (event.target === this.refs.searchInput) {
+      this.onSearchKeyDown(event);
+    }
+  };
+
+  #closeInlineResults() {
+    const { inlinePopover, searchInput } = this.refs;
+    if (!inlinePopover) return;
+    this.#activeFetch?.abort();
+    inlinePopover.hidden = true;
+    searchInput.setAttribute('aria-expanded', 'false');
+    this.#currentIndex = -1;
+  }
+
   /**
    * Debounce the search handler to fetch and display search results based on the input value.
    * Reset the current selection index and close results if the search term is empty.
    */
   search = debounce((event) => {
     // If the input is not a text input (like using the Escape key), don't search
-    if (!event.inputType) return;
+    if (this.refs.inlinePopover ? !this.matches(':focus-within') : !event.inputType) return;
 
     const searchTerm = this.refs.searchInput.value.trim();
     this.#currentIndex = -1;
@@ -302,7 +364,12 @@ class PredictiveSearchComponent extends Component {
    */
   #resetScrollPositions() {
     requestAnimationFrame(() => {
-      this.refs.predictiveSearchResults.querySelector('.predictive-search-results__inner')?.scrollTo(0, 0);
+      const { inlinePopover, predictiveSearchResults } = this.refs;
+      if (inlinePopover) {
+        predictiveSearchResults?.scrollTo(0, 0);
+        return;
+      }
+      predictiveSearchResults?.querySelector('.predictive-search-results__inner')?.scrollTo(0, 0);
       this.querySelector('.predictive-search-form__content')?.scrollTo(0, 0);
     });
   }
@@ -318,7 +385,7 @@ class PredictiveSearchComponent extends Component {
     url.searchParams.set('q', searchTerm);
     url.searchParams.set('resources[limit_scope]', 'each');
 
-    const { predictiveSearchResults } = this.refs;
+    const { predictiveSearchResults, searchInput, inlinePopover } = this.refs;
 
     const abortController = this.#createAbortController();
 
@@ -334,7 +401,7 @@ class PredictiveSearchComponent extends Component {
     );
 
     sectionRenderer
-      .getSectionHTML(this.dataset.sectionId, false, url)
+      .getSectionHTML(this.dataset.sectionId, false, url, inlinePopover ? abortController.signal : undefined)
       .then((resultsMarkup) => {
         if (!resultsMarkup) {
           deferredPromise.resolve({ totalCount: 0 });
@@ -342,11 +409,25 @@ class PredictiveSearchComponent extends Component {
         }
 
         if (abortController.signal.aborted) {
-          deferredPromise.reject(new Error('Fetch aborted by user'));
+          if (inlinePopover) deferredPromise.resolve({ totalCount: 0 });
+          else deferredPromise.reject(new Error('Fetch aborted by user'));
+          return;
+        }
+
+        if (inlinePopover && searchInput.value.trim() !== searchTerm) {
+          deferredPromise.resolve({ totalCount: 0 });
           return;
         }
 
         morph(predictiveSearchResults, resultsMarkup);
+
+        if (inlinePopover) {
+          this.#allResultsItems.forEach((item, index) => {
+            item.id = `${predictiveSearchResults.id}-option-${index + 1}`;
+          });
+          inlinePopover.hidden = false;
+          searchInput.setAttribute('aria-expanded', 'true');
+        }
 
         this.#resetScrollPositions();
 
@@ -355,6 +436,11 @@ class PredictiveSearchComponent extends Component {
         deferredPromise.resolve({ totalCount: resultCount });
       })
       .catch((error) => {
+        if (inlinePopover) {
+          if (!abortController.signal.aborted) this.#closeInlineResults();
+          deferredPromise.resolve({ totalCount: 0 });
+          return;
+        }
         deferredPromise.reject(error);
         if (abortController.signal.aborted) return;
         throw error;
@@ -401,6 +487,13 @@ class PredictiveSearchComponent extends Component {
 
   #resetSearch = async () => {
     const { predictiveSearchResults, searchInput } = this.refs;
+    if (this.refs.inlinePopover) {
+      searchInput.value = '';
+      this.#hideResetButton();
+      this.#closeInlineResults();
+      return;
+    }
+
     const emptySectionId = 'predictive-search-empty';
 
     this.#currentIndex = -1;

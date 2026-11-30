@@ -32,13 +32,18 @@
   margin-inline: 0;
 }
 
-#header-component .search-action--field .header-actions__action {
-  display: flex;
-  justify-content: flex-start;
-  gap: var(--gap-xs);
+#header-component .header-search__form {
+  position: relative;
+  width: 100%;
+}
+
+#header-component .header-search__input {
+  display: block;
   width: 100%;
   min-width: 0;
-  padding-inline: var(--padding-md);
+  min-height: var(--minimum-touch-target);
+  padding-block: var(--padding-xs);
+  padding-inline: var(--minimum-touch-target);
   border: max(1px, var(--style-border-width-inputs)) solid
     color-mix(in srgb, var(--color-input-border), var(--color-input-text) 42%);
   border-radius: max(var(--style-border-radius-inputs), var(--style-border-radius-buttons-primary));
@@ -51,9 +56,36 @@
   text-align: start;
 }
 
-#header-component .search-action--field .header-actions__action:focus-visible {
+#header-component .header-search__input:focus-visible {
   outline: 2px solid var(--at-header-accent);
   outline-offset: 2px;
+}
+
+#header-component .header-search__input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+#header-component .header-search__input::placeholder {
+  color: color-mix(in srgb, var(--color-input-text) 80%, var(--color-input-background));
+  opacity: 1;
+}
+
+#header-component :is(.header-search__submit, .header-search__clear) {
+  position: absolute;
+  inset-block-start: 0;
+  display: grid;
+  place-items: center;
+  width: var(--minimum-touch-target);
+  height: var(--minimum-touch-target);
+  color: var(--color-input-text);
+}
+
+#header-component .header-search__submit {
+  inset-inline-start: 0;
+}
+
+#header-component .header-search__clear {
+  inset-inline-end: 0;
 }
 
 #header-component .search-action--field .svg-wrapper {
@@ -62,10 +94,56 @@
   flex-shrink: 0;
 }
 
-#header-component .search-action__label {
+#header-component .header__row:has(.header-search__popover:not([hidden])) {
+  z-index: calc(var(--layer-heightened) + 1);
+}
+
+#header-component .header-search__popover {
+  position: absolute;
+  z-index: var(--layer-header-menu);
+  inset: calc(100% + var(--gap-2xs)) 0 auto;
+  display: flex;
+  flex-direction: column;
+  max-height: min(24rem, calc(100dvh - var(--header-group-height, 12rem) - var(--padding-lg)));
+  border: var(--style-border-width) solid var(--color-input-border);
+  border-radius: var(--style-border-radius-buttons-primary);
+  background: var(--color-input-background);
+  box-shadow: var(--shadow-popover);
+  color: var(--color-input-text);
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+#header-component :is(.header-search__popover, .header-search__clear)[hidden] {
+  display: none;
+}
+
+#header-component .header-search__popover [role='listbox'] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#header-component :is(.header-search__option a, .header-search__all) {
+  display: flex;
+  align-items: center;
+  min-height: var(--minimum-touch-target);
+  padding-inline: var(--padding-lg);
+  color: inherit;
+  font-family: var(--font-body--family);
+}
+
+#header-component :is(.header-search__option a:hover, .header-search__option[aria-selected='true'] a, .header-search__all:hover) {
+  background: color-mix(in srgb, var(--color-input-text) 7%, var(--color-input-background));
+}
+
+#header-component .header-search__empty {
+  margin: 0;
+  padding: var(--padding-lg);
+}
+
+#header-component .header-search__all {
+  border-top: var(--style-border-width) solid var(--color-input-border);
+  font-weight: 600;
+  flex-shrink: 0;
 }
 
 #header-component[data-search-field] .header__row--top .header__columns {
@@ -147,7 +225,15 @@
 
 #header-component .at-products-panel--flat {
   height: auto;
-  contain-intrinsic-size: none;
+  content-visibility: visible;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#header-component .at-products-panel--flat :is(.at-products-panel__content, .at-products-panel__cat-content:not([hidden])) {
+  display: block;
+  content-visibility: visible;
+  overflow: visible;
 }
 
 #header-component :is(.at-products__column-heading, .at-brands-dir__column-heading) {
@@ -309,29 +395,34 @@
     display: none;
   }
 
-  #header-component .header__row--bottom .header__column--center:only-child:has(> .header-menu:only-child .at-menu__nav) {
+  #header-component .header__row--bottom .header__columns:not(:has(> .header__column--left, > .header__column--right))
+    > .header__column--center:has(> .header-menu .at-menu__nav):not(:has(> .search-action, > .dropdown-localization)) {
     grid-column: 1 / -1;
-  }
 
-  #header-component .header__row--bottom .header__column--center:only-child > .header-menu:only-child:has(.at-menu__nav) {
-    width: 100%;
-  }
+    .header-menu:has(.at-menu__nav) {
+      width: 100%;
+    }
 
-  #header-component .header__row--bottom .header__column--center:only-child > .header-menu:only-child .at-menu__nav {
-    flex-wrap: wrap;
-    justify-content: space-between;
-    height: auto;
-    min-height: var(--minimum-touch-target);
-  }
+    .at-menu__nav {
+      flex-wrap: wrap;
+      justify-content: space-between;
+      height: auto;
+      min-height: var(--minimum-touch-target);
+    }
 
-  #header-component .header__row--bottom .header__column--center:only-child > .header-menu:only-child .at-menu__nav > :first-child > .at-menu__nav-link,
-  #header-component .header__row--bottom .header__column--center:only-child > .header-menu:only-child .at-menu__nav > .at-menu__nav-link:first-child {
-    padding-inline-start: 0;
-  }
+    .at-menu__nav > :first-child {
+      &.at-menu__nav-link,
+      > .at-menu__nav-link {
+        padding-inline-start: 0;
+      }
+    }
 
-  #header-component .header__row--bottom .header__column--center:only-child > .header-menu:only-child .at-menu__nav > :last-child > .at-menu__nav-link,
-  #header-component .header__row--bottom .header__column--center:only-child > .header-menu:only-child .at-menu__nav > .at-menu__nav-link:last-child {
-    padding-inline-end: 0;
+    .at-menu__nav > :last-child {
+      &.at-menu__nav-link,
+      > .at-menu__nav-link {
+        padding-inline-end: 0;
+      }
+    }
   }
 
   #header-component .header__row--bottom .header__columns {

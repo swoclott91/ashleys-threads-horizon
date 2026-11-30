@@ -12,7 +12,8 @@
   if section.settings.show_search
     assign search_style = 'modal'
 
-    if section.settings.search_display_style == 'field'
+    assign search_display_setting = section.settings.search_display_style | default: 'auto'
+    if search_display_setting == 'field' or search_display_setting == 'auto' and section.settings.search_position == 'center'
       assign search_display_style = 'field'
     endif
   endif
@@ -152,13 +153,15 @@
     endif
   endif
   if search_display_style == 'field'
+    assign search_form_id = 'HeaderSearch-' | append: section.id
     capture search
-      render 'search', style: search_style, display_style: search_display_style
+      render 'header-search-form', id: search_form_id
     endcapture
 
     if section.settings.search_row == 'bottom'
+      assign mobile_search_form_id = search_form_id | append: '-mobile'
       capture drawer_search
-        render 'search', style: search_style, class: 'search-action--field-mobile', display_style: search_display_style
+        render 'header-search-form', id: mobile_search_form_id, mobile_only: true
       endcapture
     endif
   else
@@ -1412,6 +1415,10 @@
       "label": "t:settings.search_display_style",
       "options": [
         {
+          "value": "auto",
+          "label": "t:options.auto"
+        },
+        {
           "value": "inherit",
           "label": "t:options.match_header_actions"
         },
@@ -1420,7 +1427,7 @@
           "label": "t:options.search_bar"
         }
       ],
-      "default": "inherit",
+      "default": "auto",
       "visible_if": "{{ section.settings.show_search }}"
     },
     {
