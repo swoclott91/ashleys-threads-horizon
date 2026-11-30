@@ -1299,9 +1299,12 @@
   flex: 1 1 auto;
 }
 
+/* Room for the current thumbnail's outline (2px + 1px offset), which the scrolling strip would
+   otherwise clip; the negative inline margin keeps the thumbnails lined up with the photo. */
 .at-bulk-grid__gallery-thumbs {
   flex-shrink: 0;
-  padding-block: 2px;
+  padding: 4px;
+  margin-inline: -4px;
 }
 
 /* ------------------------------------------------------------------
