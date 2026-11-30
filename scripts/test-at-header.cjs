@@ -27,6 +27,7 @@ liquid.registerFilter('image_url', image => image.src);
 liquid.registerFilter('image_tag', (url, ...args) => '<img src="' + url + '" class="' + Object.fromEntries(args).class + '">');
 
 const stylesheet = filename => read(filename).match(/{% stylesheet %}([\s\S]*?){% endstylesheet %}/)[1];
+const accountAction = '<shopify-account><button class="header-actions__action">Account</button></shopify-account>';
 const tokens = [...read('snippets/theme-styles-variables.liquid').matchAll(/(--[\w-]+):\s*([^;{}]+);/g)]
   .filter(([, key, value]) => !value.includes('settings.') && !key.startsWith('--color-'))
   .map(([, key, value]) => key + ':' + value + ';').join('\n');
@@ -63,7 +64,7 @@ async function main() {
     row:'top', order:'logo,menu,search,actions', settings, search, menu,
     first:'<div class="header__drawer desktop:hidden"><button>Menu</button></div>',
     logo:'<a href="/" class="header-logo"><img class="fixture-logo" src="/assets/at-monogram.svg" alt="Ashley’s Threads"></a>',
-    actions:'<header-actions class="fixture-actions"><button class="header-actions__action">A</button><button class="header-actions__action">Cart</button></header-actions>'
+    actions:'<header-actions class="fixture-actions">' + accountAction + '<button class="header-actions__action">Cart</button></header-actions>'
   });
   const bottom = await liquid.renderFile('header-row', { row:'bottom', order:'logo,menu,search,actions', settings, search, menu });
   const popular = '<div id="predictive-search-results" class="predictive-search-dropdown"><div id="predictive-search-products"><h3>Popular</h3><a href="/products/popular">Popular Tee</a></div></div>';
@@ -98,7 +99,10 @@ async function main() {
     }
     if (!pathname.startsWith('/assets/')) {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return res.end(html);
+      let pageHtml = html;
+      if (url.searchParams.has('drawer')) pageHtml = pageHtml.replace('data-menu-style="menu"', 'data-menu-style="drawer"');
+      if (url.searchParams.has('noAccount')) pageHtml = pageHtml.replace(accountAction, '');
+      return res.end(pageHtml);
     }
     const file = 'assets/' + path.basename(pathname);
     if (!fs.existsSync(path.join(themeRoot, file))) { res.writeHead(404); return res.end(); }
@@ -113,9 +117,12 @@ async function main() {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     const closeEnough = (a, b) => Math.abs(a - b) < 2;
-    for (const width of [1440, 1024, 800, 390, 320]) {
+    for (const width of [1440, 1024, 800, 390, 375, 320]) {
       await page.setViewportSize({width,height:800});
-      await page.goto('http://127.0.0.1:' + server.address().port);
+      const url = new URL('http://127.0.0.1:' + server.address().port);
+      if (width < 750) url.searchParams.set('drawer', '1');
+      if (width === 320) url.searchParams.set('noAccount', '1');
+      await page.goto(url.toString());
       await page.evaluate(async () => {
         await customElements.whenDefined('header-search-form');
         await customElements.whenDefined('at-brands-panel');
@@ -139,8 +146,21 @@ async function main() {
           assert.equal(await page.locator('.at-menu__nav-link').first().evaluate(el => getComputedStyle(el).fontSize), '14px');
         }
       } else {
+        assert.equal(await page.locator('#header-component').getAttribute('data-menu-style'), 'drawer');
+        assert.equal(await page.locator('.search-action--field').evaluate(el => getComputedStyle(el).gridArea), 'search');
         assert(closeEnough(searchBounds.x,16),width + 'px search gutter');
+        assert(closeEnough(searchBounds.width, width - 32), width + 'px full-width search');
+        assert(logoBounds.width >= 32, width + 'px logo width');
         assert(searchBounds.y > logoBounds.y + logoBounds.height, width + 'px search on second row');
+        const placeholderFits = await searchInput.evaluate(input => {
+          const style = getComputedStyle(input);
+          const canvas = document.createElement('canvas');
+          const context = canvas.getContext('2d');
+          context.font = style.font;
+          const available = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+          return context.measureText(input.placeholder).width <= available;
+        });
+        assert(placeholderFits, width + 'px full search prompt');
       }
       if (width === 1440) {
         const navBounds = await page.locator('.at-menu__nav').boundingBox();
