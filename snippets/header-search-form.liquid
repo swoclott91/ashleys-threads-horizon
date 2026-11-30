@@ -1,0 +1,43 @@
+{%- doc -%}
+  Renders the editable storefront search bar and its inline suggestions.
+
+  @param {string} id - Unique ID for the search input.
+  @param {boolean} [mobile_only] - Show in the drawer layout when the desktop search is in the bottom header row.
+{%- enddoc -%}
+
+<predictive-search-component
+  class="search-action search-action--field{% if mobile_only %} search-action--field-mobile{% endif %}"
+  data-section-id="header-predictive-search"
+>
+  <form action="{{ routes.search_url }}" method="get" role="search" class="header-search__form">
+    <label for="{{ id }}" class="visually-hidden">{{ 'content.search_input_label' | t }}</label>
+    <input
+      class="header-search__input"
+      id="{{ id }}"
+      type="search"
+      name="q"
+      placeholder="{{ 'content.header_search_prompt' | t }}"
+      autocomplete="off"
+      enterkeyhint="search"
+      ref="searchInput"
+    >
+    <input type="hidden" name="options[prefix]" value="last">
+    <button type="submit" class="button-unstyled header-search__submit" aria-label="{{ 'content.search' | t }}">
+      <span class="svg-wrapper" aria-hidden="true">{{ 'icon-search.svg' | inline_asset_content }}</span>
+    </button>
+    <button
+      type="button"
+      class="button-unstyled header-search__clear"
+      aria-label="{{ 'actions.clear' | t }}"
+      ref="resetButton"
+      on:click="/resetSearch"
+      hidden
+    >
+      <span class="svg-wrapper" aria-hidden="true">{{ 'icon-close.svg' | inline_asset_content }}</span>
+    </button>
+    <div class="header-search__popover" ref="inlinePopover" hidden>
+      <div id="{{ id }}-results" ref="predictiveSearchResults" role="listbox" aria-label="{{ 'content.search_results_label' | t }}"></div>
+      <button type="submit" class="button-unstyled header-search__all">{{ 'content.search_results_view_all' | t }}</button>
+    </div>
+  </form>
+</predictive-search-component>

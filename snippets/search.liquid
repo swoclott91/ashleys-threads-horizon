@@ -3,7 +3,7 @@
 
   @param {string} [style] - The style of the search action.
   @param {string} [class] - Additional classes for the search action.
-  @param {string} [display_style] - The display style ('icon', 'text', or 'field').
+  @param {string} [display_style] - The display style ('icon' or 'text').
 
   @example
   {% render 'search', style: 'default', class: 'custom-class', display_style: 'icon' %}
@@ -11,28 +11,21 @@
 
 {% unless style == 'none' %}
   <search-button
-    class="search-action{% if display_style == 'field' %} search-action--field{% elsif display_style == 'text' %} search-action--text{% endif %}{% if class != blank %} {{ class | strip }}{% endif %}"
+    class="search-action{% if display_style == 'text' %} search-action--text{% endif %}{% if class != blank %} {{ class | strip }}{% endif %}"
   >
     <button
       on:click="#search-modal/showDialog"
       class="button-unstyled header-actions__action{% if display_style == 'text' %} header-actions__text-style{% endif %}"
-      {% unless display_style == 'field' %}aria-label="{{ 'content.search_input_label' | t }}"{% endunless %}
+      aria-label="{{ 'content.search_input_label' | t }}"
       aria-haspopup="dialog"
     >
-      {%- if display_style == 'field' -%}
-        <span class="svg-wrapper" aria-hidden="true">
-          {{ 'icon-search.svg' | inline_asset_content }}
-        </span>
-        <span class="search-action__label">{{ 'content.header_search_prompt' | t }}</span>
-      {%- else -%}
-        <span class="{% if display_style == 'icon' %}hidden{% else %}mobile:hidden{% endif %}">
-          {{ 'content.search' | t }}
-        </span>
+      <span class="{% if display_style == 'icon' %}hidden{% else %}mobile:hidden{% endif %}">
+        {{ 'content.search' | t }}
+      </span>
 
-        <span class="svg-wrapper {% if display_style != 'icon' %}desktop:hidden{% endif %}">
-          {{ 'icon-search.svg' | inline_asset_content }}
-        </span>
-      {%- endif -%}
+      <span class="svg-wrapper {% if display_style != 'icon' %}desktop:hidden{% endif %}">
+        {{ 'icon-search.svg' | inline_asset_content }}
+      </span>
     </button>
   </search-button>
 {% endunless %}
