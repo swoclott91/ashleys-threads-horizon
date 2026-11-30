@@ -732,3 +732,28 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/*
+  Colour-true gallery: the page sits on the warm surface, but product photos stay on a plain white
+  panel with no blend so garment colours read as photographed.
+*/
+.product-information media-gallery :is(slideshow-container, .product-media__image) {
+  background-color: #fff;
+}
+
+.product-information media-gallery slideshow-container {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/*
+  Complementary styles are picked to match the product above, so their photos get the same
+  colour-true treatment as the gallery: white well, no blend. "You may also like" keeps the warm tile.
+*/
+product-recommendations[data-intent='complementary'] .product-card:has(.at-style-info--tile) :is(.card-gallery, .card-gallery slideshow-container) {
+  background: #fff;
+}
+
+product-recommendations[data-intent='complementary'] .product-card:has(.at-style-info--tile) .card-gallery :is(img, video) {
+  mix-blend-mode: normal;
+}
