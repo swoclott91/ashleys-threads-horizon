@@ -115,30 +115,14 @@
             assign is_active = true
           endif
 
-          assign featured_image = blank
-          assign featured_collection = blank
-          assign featured_eyebrow = 'Featured Collection'
-          assign featured_title = 'Best Sellers'
-          assign featured_cta_label = 'Shop'
+          assign featured_settings = blank
 
-          if menu_block.blocks != blank
-            for chrome in menu_block.blocks
-              if chrome.type == '_at-menu-category' and chrome.settings.category_handle == cat_link.handle
-                assign featured_image = chrome.settings.featured_image
-                assign featured_collection = chrome.settings.featured_collection
-                if chrome.settings.featured_eyebrow != blank
-                  assign featured_eyebrow = chrome.settings.featured_eyebrow
-                endif
-                if chrome.settings.featured_title != blank
-                  assign featured_title = chrome.settings.featured_title
-                endif
-                if chrome.settings.featured_cta_label != blank
-                  assign featured_cta_label = chrome.settings.featured_cta_label
-                endif
-                break
-              endif
-            endfor
-          endif
+          for chrome in menu_block.blocks
+            if chrome.type == '_at-menu-category' and chrome.settings.category_handle == cat_link.handle
+              assign featured_settings = chrome.settings
+              break
+            endif
+          endfor
         -%}
 
         <div
@@ -149,11 +133,7 @@
           {%- render 'at-menu-products-category-body',
             cat_link: cat_link,
             is_active: is_active,
-            featured_image: featured_image,
-            featured_collection: featured_collection,
-            featured_eyebrow: featured_eyebrow,
-            featured_title: featured_title,
-            featured_cta_label: featured_cta_label,
+            featured_settings: featured_settings,
             class_prefix: 'at-products'
           -%}
         </div>
