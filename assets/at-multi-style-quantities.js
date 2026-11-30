@@ -40,6 +40,7 @@ import {
   stockLegendHtml,
   stockNoteHtml,
   stockState,
+  stockSummary,
   usualPrice,
 } from '@theme/at-bulk-display';
 import { colorGalleryMarkup, createColorGallery } from '@theme/at-bulk-gallery';
@@ -171,6 +172,11 @@ class MultiStyleQuantities extends HTMLElement {
   #media;
   /** Colour photos (assets/at-bulk-gallery.js), layered over the dialog. */
   #photos = null;
+  /** productId → the grid last rendered for that style (rows and size columns). */
+  #grids = new Map();
+  /** Desktop photo panel ([data-at-msq-preview]) and the colour it shows: { productId, colorId }. */
+  #preview = null;
+  #previewKey = null;
   /** Review & reorder: { name, pending: Map<productId, entries>, soldOut: Set, unavailable: string[] } */
   #prefill = null;
   /** Measures each sticky style header so an open color's header can stick just below it. */
@@ -193,6 +199,7 @@ class MultiStyleQuantities extends HTMLElement {
     }
     this.#dialog = this.querySelector('dialog[data-at-msq-dialog]');
     this.#body = this.querySelector('[data-at-msq-body]');
+    this.#preview = this.querySelector('[data-at-msq-preview]');
     if (!this.#dialog || !this.#body) return;
     if (!this.#photos) {
       this.#dialog.insertAdjacentHTML('beforeend', colorGalleryMarkup());
@@ -206,6 +213,9 @@ class MultiStyleQuantities extends HTMLElement {
     this.#body.addEventListener('input', this.#onInput, { signal });
     this.#body.addEventListener('change', this.#onChange, { signal });
     this.#body.addEventListener('keydown', this.#onKeydown, { signal });
+    // The photo panel follows the colour under the pointer or holding keyboard focus.
+    this.#body.addEventListener('pointerover', this.#onPreviewTarget, { signal });
+    this.#body.addEventListener('focusin', this.#onPreviewTarget, { signal });
     this.#media = window.matchMedia(DESKTOP_QUERY);
     this.#media.addEventListener('change', () => {
       if (this.#dialog.open) this.#renderAll();
@@ -517,6 +527,8 @@ class MultiStyleQuantities extends HTMLElement {
       subtitle.insertAdjacentHTML('afterend', `<div class="at-msq__legend" data-at-msq-legend>${stockLegendHtml()}</div>`);
     }
     this.#headObserver?.disconnect();
+    this.#grids.clear();
+    this.#previewKey = null;
     this.#body.replaceChildren(...this.#styles.map((style) => {
       const section = document.createElement('section');
       section.className = 'at-msq__style';
@@ -561,6 +573,7 @@ class MultiStyleQuantities extends HTMLElement {
           + `<span class="visually-hidden">${escapeHtml(strings.loading)}</span></div></div>`;
       } else {
         const grid = buildStyleGrid(view, state.results);
+        this.#grids.set(style.productId, grid);
         for (const row of grid.rows) {
           for (const variant of row.cells.values()) {
             const color = view.colors.find((candidate) => candidate.optionValueId === row.colorId);
@@ -608,6 +621,7 @@ class MultiStyleQuantities extends HTMLElement {
     more.hidden = allGone || state.status === 'loading' || (this.#addableCount(style) === 0 && !this.#picker(style.productId).open);
     this.#renderStyleTotal(style.productId);
     this.#refreshValidity(section);
+    this.#syncPreview();
     if (pickerFocus instanceof HTMLElement && pickerFocus.isConnected && document.activeElement !== pickerFocus) {
       pickerFocus.focus({ preventScroll: true });
     }
@@ -975,6 +989,86 @@ class MultiStyleQuantities extends HTMLElement {
     }, button);
   }
 
+  /**
+   * Phone: the colour's lead photo at the top of its open sizes (loads only when opened, as the
+   * image is lazy inside a hidden panel), or a text button when the colour has no photo.
+   */
+  #mobilePhotoHtml(style, row) {
+    const label = fill(this.#strings.view_photos_of || 'View [color] photos', { color: row.colorName });
+    if (row.image) {
+      return `<button type="button" class="at-bulk-grid__mobile-photo at-msq__mobile-photo"${this.#photosAttrs(style, row)}`
+        + ` aria-label="${escapeHtml(label)}"><img src="${escapeHtml(row.image)}" alt="" loading="lazy">`
+        + `<span class="at-bulk-grid__preview-hint" aria-hidden="true">${escapeHtml(this.#strings.view_all_photos || 'View all photos')}</span></button>`;
+    }
+    return `<button type="button" class="at-msq__photos-button"${this.#photosAttrs(style, row)}>`
+      + `<span class="svg-wrapper">${ICON_PHOTO}</span>${escapeHtml(label)}</button>`;
+  }
+
+  #onPreviewTarget = (event) => {
+    const row = event.target instanceof Element ? event.target.closest('[data-at-msq-preview-row]') : null;
+    if (!row) return;
+    const { productId, colorId } = row.dataset;
+    if (this.#previewKey?.productId === productId && this.#previewKey?.colorId === colorId) return;
+    this.#showPreview(productId, colorId);
+  };
+
+  /** Keep the panel on its colour after a re-render, or start it on the first loaded colour. */
+  #syncPreview() {
+    if (!this.#preview) return;
+    if (!this.#isDesktop) {
+      this.#preview.hidden = true;
+      return;
+    }
+    const key = this.#previewKey;
+    if (key && this.#showPreview(key.productId, key.colorId)) return;
+    for (const style of this.#styles) {
+      const row = this.#grids.get(style.productId)?.rows.find((candidate) => candidate.status === 'ok');
+      if (row && this.#showPreview(style.productId, row.colorId)) return;
+    }
+  }
+
+  /** Point the desktop photo panel at one colour of one style. Returns false when it can't. */
+  #showPreview(productId, colorId) {
+    const panel = this.#preview;
+    const style = this.#styleById(productId);
+    const grid = this.#grids.get(productId);
+    const rows = grid?.rows.filter((row) => row.colorId === colorId && row.status === 'ok') ?? [];
+    if (!panel || !style || !rows.length || !this.#isDesktop) return false;
+    const [row] = rows;
+    this.#previewKey = { productId, colorId };
+
+    const media = panel.querySelector('[data-at-msq-photos]');
+    media.dataset.productId = productId;
+    media.dataset.colorId = colorId;
+    media.dataset.colorName = row.colorName;
+    media.setAttribute('aria-label', fill(this.#strings.view_photos_of || 'View [color] photos', { color: row.colorName }));
+    media.style.setProperty('--at-msq-preview-swatch', row.swatchBackground || 'transparent');
+    media.classList.toggle('is-swatch', !row.image);
+    const img = panel.querySelector('[data-at-msq-preview-image]');
+    img.hidden = !row.image;
+    if (row.image && img.getAttribute('src') !== row.image) img.src = row.image;
+    img.alt = row.colorName;
+
+    const { style: styleNumber } = splitStyleTitle(style.title, style.brandName);
+    panel.querySelector('[data-at-msq-preview-style]').textContent = [style.brandName, styleNumber].filter(Boolean).join(' · ');
+    panel.querySelector('[data-at-msq-preview-name]').textContent = row.colorName;
+    // One line of stock across the style's size columns, merged from every row of this colour.
+    const { text, allDeep } = stockSummary(grid.columns.map((column) => {
+      const variant = rows.map((candidate) => candidate.cells.get(column.id)).find(Boolean);
+      return variant ? { size: column.label ?? '', state: this.#stock(variant) } : null;
+    }));
+    const stock = panel.querySelector('[data-at-msq-preview-stock]');
+    stock.textContent = text;
+    stock.classList.toggle('is-deep', allDeep);
+    panel.hidden = false;
+
+    this.#body.querySelectorAll('tr.is-previewed').forEach((tr) => tr.classList.remove('is-previewed'));
+    this.#body
+      .querySelectorAll(`tr[data-at-msq-preview-row][data-product-id="${CSS.escape(productId)}"][data-color-id="${CSS.escape(colorId)}"]`)
+      .forEach((tr) => tr.classList.add('is-previewed'));
+    return true;
+  }
+
   #rowMessage(row) {
     if (row.status === 'missing' || row.status === 'gone') return this.#strings.color_gone;
     if (row.status === 'error') return this.#strings.color_failed;
@@ -1053,7 +1147,8 @@ class MultiStyleQuantities extends HTMLElement {
       seen.add(row.colorId);
       const { heart, remove } = this.#extraControls(style, row, first);
       const focusKey = first ? ` tabindex="-1" data-focus-key="color:${escapeHtml(row.colorId)}"` : '';
-      html += `<tr data-row-key="${escapeHtml(row.key)}"><th scope="row" class="at-bulk-grid__color-cell at-msq__row-head"${focusKey}>`
+      html += `<tr data-row-key="${escapeHtml(row.key)}" data-at-msq-preview-row data-product-id="${escapeHtml(style.productId)}"`
+        + ` data-color-id="${escapeHtml(row.colorId)}"><th scope="row" class="at-bulk-grid__color-cell at-msq__row-head"${focusKey}>`
         + `<div class="at-bulk-grid__color-cell-inner">${this.#rowLabel(row, { photos: row.status === 'ok' && first ? style : null })}${heart}</div>`
         + (remove ? `<div class="at-msq__row-actions">${remove}</div>` : '') + '</th>';
       if (row.status !== 'ok') {
@@ -1106,10 +1201,7 @@ class MultiStyleQuantities extends HTMLElement {
         + `<span class="at-msq__row-count" data-at-msq-row-count="${escapeHtml(row.key)}"></span>`
         + `<span class="svg-wrapper at-msq__caret">${ICON_CARET}</span></button>${heart}</div>`
         + `<div class="at-msq__accordion-content" id="${panelId}"${open ? '' : ' hidden'}>`
-        + (first
-          ? `<button type="button" class="at-msq__photos-button"${this.#photosAttrs(style, row)}>`
-            + `<span class="svg-wrapper">${ICON_PHOTO}</span>${escapeHtml(fill(strings.view_photos_of || 'View [color] photos', { color: row.colorName }))}</button>`
-          : '');
+        + (first ? this.#mobilePhotoHtml(style, row) : '');
       for (const column of grid.columns) {
         const variant = row.cells.get(column.id);
         if (!variant) continue;

@@ -54,6 +54,43 @@
     endif
 
     assign at_selected = product.selected_or_first_available_variant
+
+    # Lead photo of the colour Shopify selected (same order as sections/at-bulk-color-gallery:
+    # the variant gallery's first item, else the variant's featured photo). colorImageId names
+    # that colour so the caller can ignore a fallback to another colour.
+    assign at_color_image = ''
+    assign at_color_image_id = ''
+    if at_color_index >= 0
+      # The colour's own variant: with only the colour requested, Shopify may not settle on a
+      # variant of that colour (seen on one-size caps).
+      assign at_lead_variant = blank
+      for at_value in at_opts[at_color_index].values
+        if at_value.selected
+          assign at_color_image_id = at_value.id | append: ''
+          assign at_lead_variant = at_value.variant
+          if at_lead_variant == blank and at_size_index >= 0
+            for at_size_value in at_opts[at_size_index].values
+              if at_size_value.variant
+                assign at_lead_variant = at_size_value.variant
+                break
+              endif
+            endfor
+          endif
+          break
+        endif
+      endfor
+      assign at_lead_still = blank
+      for at_lead in at_lead_variant.metafields.custom.variant_gallery_images.value
+        assign at_lead_still = at_lead.preview_image | default: at_lead
+        break
+      endfor
+      if at_lead_still == blank
+        assign at_lead_still = at_lead_variant.featured_media
+      endif
+      if at_lead_still != blank
+        assign at_color_image = at_lead_still | image_url: width: 600
+      endif
+    endif
   -%}
   {%- capture escaped_lt -%}\u003c{%- endcapture -%}
   {%- capture at_variants -%}
@@ -77,6 +114,9 @@
       "currency": {{ cart.currency.iso_code | json }},
       "colorPosition": {% if at_color_index >= 0 %}{{ at_color_index | plus: 1 }}{% else %}null{% endif %},
       "sizePosition": {% if at_size_index >= 0 %}{{ at_size_index | plus: 1 }}{% else %}null{% endif %},
+      {%- if at_color_image != blank and at_color_image_id != blank %}
+      "colorImage": {"colorId": {{ at_color_image_id | json }}, "src": {{ at_color_image | json }}},
+      {%- endif %}
       "options": [
         {%- for option in at_opts -%}
           {"name":{{ option.name | json }},"position":{{ forloop.index }},"values":[

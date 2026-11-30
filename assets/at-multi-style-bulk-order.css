@@ -1545,3 +1545,57 @@ html.at-msq-scroll-lock {
   font-weight: 600;
   cursor: pointer;
 }
+
+/* ------------------------------------------------------------------
+ * Shared photo panel (desktop): one panel beside every style's table
+ * shows the colour under the pointer or holding focus, whichever style
+ * it belongs to. Phones show the photo inside each open colour instead.
+ * ------------------------------------------------------------------ */
+.at-msq-dialog .at-msq__workspace {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  gap: var(--gap-md, 1rem);
+}
+
+.at-msq-dialog .at-msq__workspace > .at-msq__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.at-msq__preview[hidden] {
+  display: none;
+}
+
+@media screen and (max-width: 749px) {
+  .at-msq__preview {
+    display: none;
+  }
+}
+
+.at-msq__preview {
+  flex: 0 0 clamp(150px, 16vw, 190px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-self: flex-start;
+}
+
+.at-msq__preview-media.is-swatch {
+  background: var(--at-msq-preview-swatch, #fff);
+}
+
+.at-msq__preview-style {
+  margin: 4px 0 0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: rgb(44 44 44 / 0.7);
+}
+
+/* The colour the panel is showing. */
+.at-msq__table tr.is-previewed > :is(td, th) {
+  background-color: rgb(var(--at-bulk-gold-rgb, 187 152 124) / 0.1);
+}

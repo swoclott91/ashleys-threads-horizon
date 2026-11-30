@@ -417,6 +417,7 @@
             "more_colors_hint": {{ 'at_bulk_order.dialog.more_colors_hint' | t | json }},
             "view_photos": {{ 'at_bulk_order.dialog.view_photos' | t | json }},
             "view_photos_of": {{ 'at_bulk_order.dialog.view_photos_of' | t: color: '[color]' | json }},
+            "view_all_photos": {{ 'at_bulk_order.dialog.view_all_photos' | t | json }},
             "search_colors": {{ 'at_bulk_order.dialog.search_colors' | t | json }},
             "no_matching_colors": {{ 'at_bulk_order.dialog.no_matching_colors' | t: query: '[query]' | json }},
             "colors_loading": {{ 'at_bulk_order.dialog.colors_loading' | t | json }},
@@ -449,7 +450,19 @@
               <p class="at-msq__prefill" data-at-msq-prefill hidden></p>
             </div>
             <div class="at-bulk-grid at-msq">
-              <div class="at-bulk-grid__body at-msq__body" data-at-msq-body></div>
+              <div class="at-msq__workspace">
+                {%- comment -%} Desktop: the photo of the colour under the pointer or focus (any style). {%- endcomment -%}
+                <aside class="at-msq__preview" data-at-msq-preview hidden>
+                  <button type="button" class="at-bulk-grid__preview-media at-msq__preview-media" data-at-msq-photos>
+                    <img data-at-msq-preview-image alt="" hidden>
+                    <span class="at-bulk-grid__preview-hint" aria-hidden="true">{{ 'at_bulk_order.dialog.view_all_photos' | t }}</span>
+                  </button>
+                  <p class="at-msq__preview-style" data-at-msq-preview-style></p>
+                  <p class="at-bulk-grid__preview-name" data-at-msq-preview-name aria-live="polite"></p>
+                  <p class="at-bulk-grid__preview-stock" data-at-msq-preview-stock></p>
+                </aside>
+                <div class="at-bulk-grid__body at-msq__body" data-at-msq-body></div>
+              </div>
               <div class="at-bulk-grid__actions at-msq__actions">
                 <p class="at-bulk-grid__cart-error at-msq__message" role="alert" data-at-msq-message></p>
                 <div class="at-msq__summary">

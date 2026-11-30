@@ -62,9 +62,16 @@ export function normalizeColorBatch(data) {
     currency: typeof data.currency === 'string' ? data.currency : '',
     colorPosition: position(data.colorPosition),
     sizePosition: position(data.sizePosition),
+    colorImage: safeColorImage(data.colorImage),
     options,
     variants: data.variants.map((variant) => normalizeVariant(variant, options.length)),
   };
+}
+
+/** The selected colour's lead photo: a Shopify CDN URL for a named colour, else null. */
+function safeColorImage(value) {
+  if (!value || typeof value !== 'object' || !isDecimalId(value.colorId) || typeof value.src !== 'string') return null;
+  return /^(\/\/|https:\/\/)[^\s"'<>]+$/.test(value.src) ? { colorId: value.colorId, src: value.src } : null;
 }
 
 /** Only theme-rendered swatch backgrounds go into a style attribute. */
@@ -114,7 +121,7 @@ export function matchesColorQuery(name, query) {
  * Loads all sizes Shopify offers for one color. `fetchBatch(optionValueIds)` resolves the
  * raw section JSON (or null for a 404) and may reject; rejections propagate to the caller.
  *
- * Result: { status: 'ok', colorPosition, sizeOption, extraOption, variants }
+ * Result: { status: 'ok', colorPosition, sizeOption, extraOption, image, variants } (image: lead photo URL or null)
  *       | { status: 'missing' }  (color no longer on the product, or it has no variants)
  *       | { status: 'gone' }     (product no longer available)
  *
@@ -149,12 +156,17 @@ export async function loadColorVariants({ colorId, colorPosition, fetchBatch }) 
     return option.values[0]?.id;
   });
 
+  // The lead photo counts only when it belongs to this colour.
+  const photoOf = (batch) => (batch.colorImage?.colorId === colorId ? batch.colorImage.src : null);
+  let image = photoOf(first);
   keep(first.variants);
   if (byId.size === 0 && first.options.length > 1) {
     // Shopify picked a variant without this color: pin the full tuple once.
     const pinned = await fetchBatch(tuple(extraOption?.values[0]?.id));
     if (pinned === null) return { status: 'gone' };
-    keep(normalizeColorBatch(pinned).variants, extraOption?.values[0]?.id ?? null);
+    const pinnedBatch = normalizeColorBatch(pinned);
+    image ??= photoOf(pinnedBatch);
+    keep(pinnedBatch.variants, extraOption?.values[0]?.id ?? null);
   }
   if (extraOption) {
     const seen = new Set([...byId.values()].map((variant) => variant.options[extraPos - 1].id));
@@ -166,7 +178,7 @@ export async function loadColorVariants({ colorId, colorPosition, fetchBatch }) 
     }
   }
   if (byId.size === 0) return { status: 'missing' };
-  return { status: 'ok', colorPosition: colorPos, sizeOption, extraOption, variants: [...byId.values()] };
+  return { status: 'ok', colorPosition: colorPos, sizeOption, extraOption, image, variants: [...byId.values()] };
 }
 
 /**
@@ -189,7 +201,12 @@ export function buildStyleGrid(style, results) {
   const rows = [];
   for (const color of style.colors) {
     const result = results.get(color.optionValueId);
-    const base = { colorId: color.optionValueId, colorName: color.name, swatchBackground: color.swatchBackground };
+    const base = {
+      colorId: color.optionValueId,
+      colorName: color.name,
+      swatchBackground: color.swatchBackground,
+      image: result?.status === 'ok' ? result.image ?? null : null,
+    };
     if (result?.status !== 'ok') {
       rows.push({ ...base, key: color.optionValueId, status: result?.status ?? 'loading', extra: null, cells: new Map() });
       continue;

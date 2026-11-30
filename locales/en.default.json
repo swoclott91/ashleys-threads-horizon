@@ -520,6 +520,7 @@
       "more_colors_hint": "Pick colors to add. Tap the heart on an added color to save it to your favorites.",
       "view_photos": "View photos",
       "view_photos_of": "View {{ color }} photos",
+      "view_all_photos": "View all photos",
       "search_colors": "Search colors",
       "no_matching_colors": "No colors match “{{ query }}”.",
       "colors_loading": "Loading colors…",

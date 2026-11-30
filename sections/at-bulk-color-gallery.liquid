@@ -19,6 +19,20 @@
         for at_value in option.values
           if at_value.selected
             assign at_color = at_value.name
+            # With only the colour requested, Shopify may not settle on a variant of that colour
+            # (seen on one-size caps), so take one from the colour itself.
+            assign at_color_variant = at_value.variant
+            if at_color_variant == blank
+              for at_candidate in product.variants
+                if at_candidate.options contains at_color
+                  assign at_color_variant = at_candidate
+                  break
+                endif
+              endfor
+            endif
+            if at_color_variant != blank
+              assign at_variant = at_color_variant
+            endif
             break
           endif
         endfor
