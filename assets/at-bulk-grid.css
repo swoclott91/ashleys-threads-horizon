@@ -1158,6 +1158,8 @@
   background: rgb(255 255 255 / 0.92);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
   cursor: pointer;
+  /* Above the 3D viewer, which comes later in the stage. */
+  z-index: 2;
 }
 
 .at-bulk-grid__gallery-nav[data-at-bulk-gallery-prev] {
@@ -1212,10 +1214,20 @@
   display: none;
 }
 
+/* The stage takes the photo height and may shrink on short screens; the viewer fills it. */
+.at-bulk-grid__gallery-stage.is-model {
+  block-size: min(60vh, 560px);
+}
+
+.at-bulk-grid__gallery-stage.is-model .shopify-model-viewer-ui {
+  block-size: 100%;
+}
+
 .at-bulk-grid__gallery-model {
   display: block;
   inline-size: 100%;
-  block-size: min(60vh, 560px);
+  block-size: 100%;
+  min-block-size: 240px;
   background: #fff;
   --poster-color: #fff;
 }
@@ -1239,7 +1251,47 @@
 /* Shopify's ModelViewerUI wraps the viewer in its own container; let it fill the stage. */
 .at-bulk-grid__gallery-stage .shopify-model-viewer-ui {
   position: relative;
+  flex: 1 1 auto;
+  min-inline-size: 0;
   inline-size: 100%;
+}
+
+/* Zoom and full-screen controls: a small stack in the viewer's corner. Shopify's stylesheet
+   (added by at-bulk-gallery.js) does the same; these keep them small while it loads. */
+.at-bulk-grid__gallery-stage .shopify-model-viewer-ui__controls-area {
+  position: absolute;
+  inset: auto 0.75rem 0.75rem auto;
+  display: flex;
+  flex-direction: column;
+  z-index: 1;
+  background: #fff;
+  border: 1px solid rgb(0 0 0 / 0.1);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.at-bulk-grid__gallery-stage .shopify-model-viewer-ui__button {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: #fff;
+  color: rgb(36 36 36);
+  cursor: pointer;
+}
+
+.at-bulk-grid__gallery-stage .shopify-model-viewer-ui__button svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.at-bulk-grid__gallery-stage .shopify-model-viewer-ui__controls-area .shopify-model-viewer-ui__button + .shopify-model-viewer-ui__button {
+  border-block-start: 1px solid rgb(0 0 0 / 0.1);
+}
+
+.at-bulk-grid__gallery-stage .shopify-model-viewer-ui__button[hidden] {
+  display: none;
 }
 
 /* On short screens the stage gives up height, never the thumbnail strip. */

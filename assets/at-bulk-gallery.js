@@ -73,6 +73,19 @@ export async function fetchColorGallery({ productId, productUrl, colorId, colorN
 }
 
 /**
+ * Shopify's 3D controls stylesheet. The product page links it from the media gallery
+ * (same id); other pages, such as the bulk order page, need it added here.
+ */
+function ensureModelViewerStyles() {
+  if (document.getElementById('ModelViewerStyle')) return;
+  const link = document.createElement('link');
+  link.id = 'ModelViewerStyle';
+  link.rel = 'stylesheet';
+  link.href = 'https://cdn.shopify.com/shopifycloud/model-viewer-ui/assets/v1.0/model-viewer-ui.css';
+  document.head.append(link);
+}
+
+/**
  * Wire a gallery layer made from colorGalleryMarkup().
  * @param {HTMLElement} gallery
  * @returns {{ open: (source: { title: string, productId: string, productUrl: string, colorId: string, colorName: string, fallback?: string }, trigger?: HTMLElement | null) => Promise<void>, close: () => void }}
@@ -90,6 +103,7 @@ export function createColorGallery(gallery) {
 
   /** 3D items use Shopify's model-viewer (same loader as the product page gallery). */
   const showModel = (item) => {
+    ensureModelViewerStyles();
     let viewer = stage.querySelector('model-viewer');
     if (!viewer) {
       viewer = document.createElement('model-viewer');
