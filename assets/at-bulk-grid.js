@@ -319,6 +319,13 @@ const BULK_ADD_TO_CART_BUTTON_MARKUP =
   CHECKMARK_BURST_SVG +
   '</span></span>';
 
+/** Footer wording per member tier (the colour comes from [data-at-tier] in at-bulk-grid.css). */
+const BULK_TIER_WORDING = {
+  member: { subtotal: 'Member subtotal', savings: ' in member savings' },
+  pro: { subtotal: 'Pro subtotal', savings: ' in Pro savings' },
+  wholesale: { subtotal: 'Wholesale subtotal', savings: ' in wholesale savings' },
+};
+
 /**
  * Enriched footer: item count • subtotal • projected discount %, plus the primary CTA.
  * Values populated by updateBulkSummary(); button starts disabled until a quantity is entered.
@@ -332,6 +339,8 @@ const BULK_GRID_ACTIONS_MARKUP =
   '<span class="at-bulk-grid__summary-label"><span data-at-bulk-summary-label>Subtotal</span>' +
   '<span class="at-bulk-grid__summary-count" data-at-bulk-count>0 items</span></span>' +
   '<span class="at-bulk-grid__summary-values">' +
+  '<s class="at-bulk-grid__summary-compare" data-at-bulk-compare hidden>' +
+  '<span class="visually-hidden">Regular price </span><span data-at-bulk-compare-amount></span></s>' +
   '<span class="at-bulk-grid__summary-subtotal" data-at-bulk-subtotal></span>' +
   '<span class="at-bulk-grid__savings-tag" data-at-bulk-savings hidden></span>' +
   '<span class="at-bulk-grid__summary-sep at-bulk-grid__summary-sep--discount" aria-hidden="true" data-at-bulk-discount-sep hidden>•</span>' +
@@ -706,13 +715,26 @@ function updateBulkSummary(container, config) {
 
   if (countEl) countEl.textContent = count === 1 ? '1 item' : count + ' items';
   if (subtotalEl) subtotalEl.textContent = formatBulkMoney(subtotalCents, config);
+  // What the same items cost at the regular (guest) price, crossed out before the subtotal.
+  const compareEl = container.querySelector('[data-at-bulk-compare]');
+  if (compareEl instanceof HTMLElement) {
+    const amountEl = compareEl.querySelector('[data-at-bulk-compare-amount]');
+    if (amountEl) amountEl.textContent = savingsCents > 0 ? formatBulkMoney(subtotalCents + savingsCents, config) : '';
+    compareEl.hidden = savingsCents <= 0;
+  }
   // Members see their savings as membership savings; everyone else sees a plain sale saving.
   const labelEl = container.querySelector('[data-at-bulk-summary-label]');
-  if (labelEl) labelEl.textContent = config?.member ? 'Member subtotal' : 'Subtotal';
+  const tier = config?.member ? BULK_TIER_WORDING[config.tier] || BULK_TIER_WORDING.member : null;
+  if (labelEl) labelEl.textContent = tier ? tier.subtotal : 'Subtotal';
+  const summaryEl = container.querySelector('[data-at-bulk-summary]');
+  if (summaryEl instanceof HTMLElement) {
+    if (tier) summaryEl.dataset.atTier = config.tier in BULK_TIER_WORDING ? config.tier : 'member';
+    else delete summaryEl.dataset.atTier;
+  }
   const savingsEl = container.querySelector('[data-at-bulk-savings]');
   if (savingsEl instanceof HTMLElement) {
     const amount = formatBulkMoney(savingsCents, config);
-    savingsEl.textContent = savingsCents > 0 ? (config?.member ? amount + ' in member savings' : 'You save ' + amount) : '';
+    savingsEl.textContent = savingsCents > 0 ? (tier ? amount + tier.savings : 'You save ' + amount) : '';
     savingsEl.hidden = savingsCents <= 0;
   }
 

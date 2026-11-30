@@ -1450,3 +1450,62 @@
 
 /* Sale savings on what's entered (compare-at minus price), beside the subtotal. */
 
+/* Footer per member tier: the label and savings tag take the tier colour (Pro #6c2639, Wholesale #122f41
+   navy, as in the header badge and tier strips). Member keeps the green tag. Shared with the
+   bulk order dialog (.at-msq__summary). */
+[data-at-tier='pro'] {
+  --at-bulk-tier-ink: #6c2639;
+}
+
+[data-at-tier='wholesale'] {
+  --at-bulk-tier-ink: #122f41;
+}
+
+:is(.at-bulk-grid__summary, .at-msq__summary):is([data-at-tier='pro'], [data-at-tier='wholesale']) :is(.at-bulk-grid__summary-label, .at-msq__summary-label) {
+  color: var(--at-bulk-tier-ink);
+}
+
+:is(.at-bulk-grid__summary, .at-msq__summary):is([data-at-tier='pro'], [data-at-tier='wholesale']) .at-bulk-grid__savings-tag {
+  background: color-mix(in srgb, var(--at-bulk-tier-ink) 12%, transparent);
+  color: var(--at-bulk-tier-ink);
+}
+
+/*
+ * Desktop table: quantity boxes line up across a row even when some cells add "833 left" or a
+ * price under the box. Cells hang from the top; each box sits where a centred one would in a
+ * plain row (3.5rem colour cell, 44px box), and any notes grow the row downward.
+ */
+.at-bulk-grid__table tbody > tr > :is(td, th, .at-bulk-grid__color-cell) {
+  vertical-align: top;
+}
+
+.at-bulk-grid__table tbody .at-bulk-grid__cell-inner {
+  padding-block-start: calc((3.5rem - 44px) / 2);
+}
+
+.at-bulk-grid__table .at-bulk-grid__cell-inner > .at-bulk-grid__stock-dot {
+  inset-block-start: calc((3.5rem - 44px) / 2 + 2px);
+}
+
+/* "—" (size not offered) and row messages stay on the box line. */
+.at-bulk-grid__table tbody > tr > td:not(:has(.at-bulk-grid__cell-inner), .at-bulk-grid__color-cell, .at-msq__row-message) {
+  line-height: 3.5rem;
+}
+
+.at-bulk-grid__table tbody .at-bulk-grid__color-cell-inner {
+  min-height: 3.5rem;
+}
+
+/* Regular (guest) total crossed out before the subtotal, when the items are on sale for the
+   visitor. Quieter than the subtotal so the price they pay stays the main number. Shared with
+   the bulk order dialog. */
+.at-bulk-grid__summary-compare {
+  font-size: var(--font-size--sm, 0.875rem);
+  font-weight: 400;
+  color: rgb(var(--color-foreground-rgb) / 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+.at-bulk-grid__summary-compare[hidden] {
+  display: none;
+}

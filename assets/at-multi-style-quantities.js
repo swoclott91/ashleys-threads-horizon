@@ -1321,6 +1321,13 @@ class MultiStyleQuantities extends HTMLElement {
       savingsEl.textContent = savings > 0 ? fill(this.#strings.you_save || 'You save [amount]', { amount: this.#money(savings) }) : '';
       savingsEl.hidden = savings <= 0;
     }
+    // What the same units cost at the regular (guest) price, crossed out before the subtotal.
+    const compareEl = this.querySelector('[data-at-msq-compare]');
+    if (compareEl) {
+      const amountEl = compareEl.querySelector('[data-at-msq-compare-amount]');
+      if (amountEl) amountEl.textContent = savings > 0 ? this.#money(subtotal + savings) : '';
+      compareEl.hidden = savings <= 0;
+    }
     const subtotalEl = this.querySelector('[data-at-msq-subtotal]');
     const label = this.querySelector('[data-at-msq-add-label]');
     const button = this.#addButton;

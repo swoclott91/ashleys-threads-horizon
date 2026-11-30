@@ -33,6 +33,7 @@
     "moneyFormat": {{ shop.money_format | json }},
     {%- comment -%} Member prices on the page (same rule as the bulk order page's "Member subtotal"). {%- endcomment -%}
     "member": {{ at_bulk_member }},
+    "tier": {% if at_bulk_member %}{{ at_bulk_tier | json }}{% else %}null{% endif %},
     "currency": {{ shop.currency | json }},
     "options": [
       {%- for opt in product_resource.options_with_values -%}

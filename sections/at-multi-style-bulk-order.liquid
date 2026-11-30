@@ -343,9 +343,13 @@
       {%- liquid
         assign at_msq_heading_id = section.id | append: '-msq-heading'
         if at_tier_label != blank
-          assign at_msq_subtotal_label = 'at_bulk_order.dialog.member_subtotal' | t
-          assign at_msq_savings_key = 'at_bulk_order.dialog.member_savings'
+          # Member / Pro / Wholesale wording and colour (assets/at-bulk-grid.css, [data-at-tier]).
+          assign at_msq_tier = at_tier
+          assign at_msq_subtotal_key = 'at_bulk_order.dialog.' | append: at_tier | append: '_subtotal'
+          assign at_msq_subtotal_label = at_msq_subtotal_key | t
+          assign at_msq_savings_key = 'at_bulk_order.dialog.' | append: at_tier | append: '_savings'
         else
+          assign at_msq_tier = nil
           assign at_msq_subtotal_label = 'at_bulk_order.dialog.subtotal' | t
           assign at_msq_savings_key = 'at_bulk_order.dialog.you_save'
         endif
@@ -468,13 +472,20 @@
               </div>
               <div class="at-bulk-grid__actions at-msq__actions">
                 <p class="at-bulk-grid__cart-error at-msq__message" role="alert" data-at-msq-message></p>
-                <div class="at-msq__summary">
+                <div class="at-msq__summary"{% if at_msq_tier != blank %} data-at-tier="{{ at_msq_tier }}"{% endif %}>
                   {%- comment -%} "MEMBER SUBTOTAL · 18 UNITS" over "$242.10  [$105.84 in member savings]". {%- endcomment -%}
                   <span class="at-msq__summary-label">
                     {{- at_msq_subtotal_label -}}
                     <span class="at-msq__count" data-at-msq-count></span>
                   </span>
                   <span class="at-msq__summary-values">
+                    <s class="at-bulk-grid__summary-compare" data-at-msq-compare hidden>
+                      {{- '' -}}
+                      <span class="visually-hidden">{{ 'at_bulk_order.dialog.regular_total' | t }} </span>
+                      {{- '' -}}
+                      <span data-at-msq-compare-amount></span>
+                      {{- '' -}}
+                    </s>
                     <span class="at-msq__subtotal" data-at-msq-subtotal></span>
                     <span class="at-bulk-grid__savings-tag at-msq__savings" data-at-msq-savings hidden></span>
                   </span>
