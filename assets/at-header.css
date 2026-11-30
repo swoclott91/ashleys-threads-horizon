@@ -25,7 +25,6 @@
 
 #header-component .search-action--field {
   flex: 1 1 0;
-  grid-area: search;
   width: 100%;
   max-width: 28rem;
   min-width: 0;
@@ -107,7 +106,8 @@
   grid-area: leftA;
 }
 
-#header-component[data-search-field] .header__row--top .search-action--field {
+#header-component[data-search-field] .header__row--top .header__columns .search-action--field {
+  grid-area: search;
   justify-self: center;
 }
 
