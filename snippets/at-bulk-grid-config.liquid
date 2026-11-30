@@ -53,9 +53,13 @@
               assign swatch_bg = 'url(' | append: swatch_img_url | append: ')'
             endif
           -%}
+          {%- comment -%} image: the colour's lead photo for the grid's preview panel (one per colour; full galleries load on demand). {%- endcomment -%}
+          {%- assign at_val_media = val.variant.featured_media -%}
           {
             "name": {{ val.name | json }},
             "swatchBackground": {% if swatch_bg %}{{ swatch_bg | json }}{% else %}null{% endif %}
+            {%- if at_val_media %},"image":{{ at_val_media | image_url: width: 480 | json }}{% endif -%}
+            {%- if val.selected %},"selected":true{% endif %}
           }{% unless forloop.last %},{% endunless %}
           {%- endfor -%}
         ]
