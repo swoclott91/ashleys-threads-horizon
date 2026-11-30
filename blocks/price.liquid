@@ -117,9 +117,11 @@
   /* Beats the heading presets (.text-block.h4 > *), which would size the pill like the price. */
   product-price.text-block > .at-price-pill {
     display: inline-block;
-    padding: 2px 6px;
+    /* Border carries the shape: the pink fill alone vanishes on warm tan cards. */
+    padding: 1px 5px;
+    border: 1px solid rgb(138 28 28 / 0.35);
     border-radius: 4px;
-    background: #f3dede;
+    background: #fbeeec;
     color: #8a1c1c;
     font-size: 0.75rem;
     font-weight: 600;

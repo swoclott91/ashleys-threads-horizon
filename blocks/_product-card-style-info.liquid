@@ -202,6 +202,23 @@
     color: rgb(var(--color-foreground-rgb) / 0.6);
   }
 
+  /*
+    Fieldsets default to min-width: min-content, so on narrow cards with long colour lists the swatch row
+    grew to its full length, the overflow list saw room for everything, and the "+72" count never appeared.
+  */
+  .product-card:has(.at-style-info) swatches-variant-picker-component :is(form, fieldset, overflow-list) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  /* Colour count: range is a buying reason for resellers, so the "+72" reads as content, not a hint. */
+  .product-card:has(.at-style-info) .hidden-swatches__count {
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: rgb(var(--color-foreground-rgb) / 0.85);
+  }
+
   @media screen and (max-width: 749px) {
     .at-style-info {
       --at-si-name-size: 0.875rem;
