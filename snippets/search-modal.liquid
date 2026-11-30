@@ -26,6 +26,7 @@
   {{ block.shopify_attributes }}
 >
   <dialog
+    id="search-modal-dialog"
     ref="dialog"
     on:click="/closeDialogOnClickOutside"
     on:keydown="/closeDialogOnEscapePress"
@@ -159,6 +160,26 @@
       width: var(--modal-width);
       margin-block-start: var(--modal-top-margin);
       overflow: hidden;
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .search-modal__content[data-header-search-anchor] {
+      --header-search-popout-width: min(var(--modal-width), var(--normal-content-width), calc(100dvw - 2 * var(--padding-lg)));
+      --header-search-popout-top: clamp(0px, var(--header-search-anchor-top), calc(100dvh - 12rem));
+      --modal-max-height: min(65dvh, calc(100dvh - var(--header-search-popout-top) - 5rem));
+
+      position: fixed;
+      inset: auto;
+      top: var(--header-search-popout-top);
+      left: clamp(
+        calc(var(--header-search-popout-width) / 2 + var(--padding-lg)),
+        var(--header-search-anchor-center),
+        calc(100dvw - var(--header-search-popout-width) / 2 - var(--padding-lg))
+      );
+      width: var(--header-search-popout-width);
+      margin: 0;
+      translate: -50% 0;
     }
   }
 

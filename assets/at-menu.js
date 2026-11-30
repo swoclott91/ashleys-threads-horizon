@@ -1104,7 +1104,7 @@ class AtMenuPanel extends Component {
     const clone = view.cloneNode(true);
     const featured = this.querySelector(`template[data-at-featured-view="${CSS.escape(viewName)}"]`);
     if (featured instanceof HTMLTemplateElement) {
-      clone.querySelector('.at-products__featured')?.prepend(featured.content.cloneNode(true));
+      clone.querySelector('.at-products__featured')?.replaceWith(featured.content.cloneNode(true));
     }
     this.refs.views.appendChild(clone);
     this.#adoptedViews.add(viewName);

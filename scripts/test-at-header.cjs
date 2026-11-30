@@ -22,13 +22,17 @@ const settings = headerGroup.sections.header_section.settings;
 const navSettings = headerGroup.sections.header_section.blocks['at-menu'].settings;
 liquid.registerFilter('t', (key, category) => key.split('.').reduce((value, part) => value?.[part], messages)?.replace('{{ category }}', category?.[1] ?? '') ?? key);
 liquid.registerFilter('inline_asset_content', name => read('assets/' + name));
+liquid.registerFilter('asset_url', name => '/assets/' + name);
+liquid.registerFilter('image_url', image => image.src);
+liquid.registerFilter('image_tag', (url, ...args) => '<img src="' + url + '" class="' + Object.fromEntries(args).class + '">');
 
-const sectionCss = read('sections/header.liquid').match(/{% stylesheet %}([\s\S]*?){% endstylesheet %}/)[1];
+const stylesheet = filename => read(filename).match(/{% stylesheet %}([\s\S]*?){% endstylesheet %}/)[1];
 const tokens = [...read('snippets/theme-styles-variables.liquid').matchAll(/(--[\w-]+):\s*([^;{}]+);/g)]
   .filter(([, key, value]) => !value.includes('settings.') && !key.startsWith('--color-'))
   .map(([, key, value]) => key + ':' + value + ';').join('\n');
 const css = ':root{' + tokens + '--color-background:#fffdf8;--color-foreground:#2c2c2c;--color-foreground-rgb:44 44 44;--color-background-rgb:255 253 248;--color-border:#d8cbbb;--color-input-background:#fff;--color-input-text:#2c2c2c;--color-input-border:#d8cbbb;--style-border-width-inputs:1px;--style-border-radius-inputs:0px;--style-border-radius-buttons-primary:8px;--font-body--family:Arial;--font-heading--family:Arial;--header-group-height:108px;--at-header-accent:#243e34;--at-header-ink:#2c2c2c;--at-header-line:#d8cbbb}' +
-  read('assets/base.css') + sectionCss + read('assets/at-menu.css') + read('assets/at-header.css') +
+  read('assets/base.css') + stylesheet('sections/header.liquid') + read('assets/at-menu.css') + read('assets/at-header.css') +
+  stylesheet('snippets/dialog-styles.liquid') + stylesheet('snippets/predictive-search-styles.liquid') + stylesheet('snippets/search-modal.liquid') +
   '.fixture-actions{display:flex;align-items:center;gap:8px}.fixture-logo{width:40px;height:' + themeSettings.logo_height + 'px}body{margin:0}@media (max-width:749px){.fixture-logo{height:' + themeSettings.logo_height_mobile + 'px}}';
 const imports = Object.fromEntries([...read('snippets/scripts.liquid').matchAll(/"(@theme\/[^"]+)": "{{ '([^']+)' \| asset_url }}"/g)].map(([, key, file]) => [key, '/assets/' + file]));
 imports['@shopify/events'] = '/fixture-events.js';
@@ -45,6 +49,8 @@ async function main() {
   assert(!fallback.includes('featured-card'));
   const label = title => '<a class="at-menu__nav-link" href="#">' + title + '</a>';
   const sweatshirts = link('Sweatshirts', '/collections/sweatshirts', [link('Hoodies','/collections/hoodies')]);
+  sweatshirts.type = 'collection_link';
+  sweatshirts.object = {url: sweatshirts.url, title: sweatshirts.title, featured_image: {src:'/assets/at-monogram.svg',width:400,height:400}};
   const sweater = await liquid.renderFile('at-menu-products-category-panel', {panel_link: sweatshirts, cat_link: sweatshirts});
   const menuFonts = await liquid.renderFile('menu-font-styles', {settings: navSettings});
   const menu = '<div class="at-menu-category-blocks" hidden></div><style></style><header-menu class="header-menu"><div class="header-menu__inner"><nav class="at-menu__nav" style="' + menuFonts + '">' + label('Brands') + shirt + sweater +
@@ -60,21 +66,31 @@ async function main() {
     actions:'<header-actions class="fixture-actions"><button class="header-actions__action">A</button><button class="header-actions__action">Cart</button></header-actions>'
   });
   const bottom = await liquid.renderFile('header-row', { row:'bottom', order:'logo,menu,search,actions', settings, search, menu });
+  const popular = '<div id="predictive-search-results" class="predictive-search-dropdown"><div id="predictive-search-products"><h3>Popular</h3><a href="/products/popular">Popular Tee</a></div></div>';
+  const modalSource = read('snippets/search-modal.liquid').replace(/{% render 'predictive-search-empty-state',[\s\S]*?%}/, popular);
+  const modal = await liquid.parseAndRender(modalSource, {routes:{search_url:'/search'}, settings:themeSettings});
   const html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' + css +
     '</style><script type="importmap">' + JSON.stringify({imports}) + '</script><script>window.Shopify={};window.Theme={routes:{search_url:"/search",predictive_search_url:"/search/suggest"}};</script>' +
-    '<script src="/assets/predictive-search.js" type="module"></script><script src="/assets/at-menu.js" type="module"></script>' +
+    '<script src="/assets/at-menu.js" type="module"></script>' +
     '<div id="header-group"><header id="header-component" class="header page-width-wide" data-menu-style="menu" data-search-field data-logo-position="' + settings.logo_position + '">' +
-    row('top', top) + row('bottom', bottom) + '</header></div><main style="padding-inline:var(--page-margin)">Home</main>';
-  const suggestions = await liquid.renderFile('header-predictive-search', {predictive_search: {
-    performed: true,
-    resources: {products: [link('Gildan 64000', '/products/gildan-64000')]}
-  }});
+    row('top', top) + row('bottom', bottom) + '</header></div><main style="padding-inline:var(--page-margin)">Home</main>' + modal;
+  const suggestions = '<div id="shopify-section-predictive-search"><div data-search-results><ul class="predictive-search-results__wrapper-queries"><li ref="resultsItems[]"><a href="/products/gildan-64000">Gildan 64000</a></li></ul></div></div>';
+  const recentlyViewed = '<div id="shopify-section-predictive-search"><div id="predictive-search-products"><div><h3>Recently viewed</h3><a href="/products/recent">Recently Viewed Tee</a></div></div></div>';
 
   const server = http.createServer((req, res) => {
-    const pathname = new URL(req.url, 'http://localhost').pathname;
+    const url = new URL(req.url, 'http://localhost');
+    const { pathname } = url;
+    if (url.searchParams.get('section_id') === 'predictive-search-empty') {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.end('<div class="predictive-search-empty-section">' + popular + '</div>');
+    }
+    if (pathname === '/search' && url.searchParams.get('section_id') === 'predictive-search') {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.end(recentlyViewed);
+    }
     if (pathname === '/search/suggest') {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return res.end('<div id="shopify-section-header-predictive-search">' + suggestions + '</div>');
+      return res.end(suggestions);
     }
     if (pathname === '/fixture-events.js') {
       res.setHeader('Content-Type', 'text/javascript');
@@ -93,6 +109,7 @@ async function main() {
   const browser = await chromium.launch(process.env.BROWSER_EXECUTABLE ? {executablePath:process.env.BROWSER_EXECUTABLE,headless:true} : {headless:true});
   try {
     const page = await browser.newPage();
+    await page.addInitScript(() => localStorage.setItem('viewedProducts', '["456"]'));
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     const closeEnough = (a, b) => Math.abs(a - b) < 2;
@@ -100,10 +117,10 @@ async function main() {
       await page.setViewportSize({width,height:800});
       await page.goto('http://127.0.0.1:' + server.address().port);
       await page.evaluate(async () => {
-        await customElements.whenDefined('predictive-search-component');
+        await customElements.whenDefined('header-search-form');
         await customElements.whenDefined('at-brands-panel');
       });
-      const searchInput = page.getByRole('combobox');
+      const searchInput = page.locator('.header-search__input');
       const searchBounds = await searchInput.boundingBox();
       const logoBounds = await page.locator('.fixture-logo').boundingBox();
       const cartBounds = await page.getByRole('button', {name:'Cart'}).boundingBox();
@@ -138,17 +155,32 @@ async function main() {
         await page.getByRole('button', {name:'Sweatshirts'}).click();
         await page.getByRole('link', {name:'Hoodies'}).waitFor({state:'visible'});
         assert(!await panel.isVisible(), 'only one category is open');
+        const defaultCard = page.locator('#at-products-panel-sweatshirts .at-products__featured-card');
+        assert.equal(await defaultCard.getAttribute('href'), sweatshirts.url);
+        assert.equal(await defaultCard.locator('img').getAttribute('src'), sweatshirts.object.featured_image.src);
       }
-      await searchInput.fill('64000');
-      const popover = page.locator('.header-search__popover');
+      const popover = page.locator('#search-modal-dialog');
+      const modalInput = popover.getByRole('combobox');
+      await searchInput.click();
       await popover.waitFor({state:'visible'});
-      assert(await page.getByRole('option', {name:'Gildan 64000'}).isVisible());
-      await searchInput.press('ArrowDown');
-      assert.equal(await searchInput.getAttribute('aria-activedescendant'), 'HeaderSearch-fixture-results-option-1');
-      await searchInput.press('Escape');
-      assert.equal(await searchInput.inputValue(), '64000');
-      assert(!await popover.isVisible());
-      await searchInput.press('Enter');
+      await popover.getByRole('heading', {name:'Popular', exact:true}).waitFor({state:'visible'});
+      await popover.getByRole('heading', {name:'Recently viewed', exact:true}).waitFor({state:'visible'});
+      assert(await modalInput.evaluate(el => el === document.activeElement), 'opening places focus in editable popout input');
+      if (width >= 750) {
+        await popover.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+        const bounds = await popover.boundingBox();
+        assert(closeEnough(bounds.y, searchBounds.y), width + 'px search popout top alignment');
+        assert(closeEnough(bounds.x + bounds.width / 2, width / 2), width + 'px search popout center alignment');
+      }
+      await modalInput.press('Escape');
+      await popover.waitFor({state:'hidden'});
+      assert.equal(await popover.getAttribute('data-header-search-anchor'), null);
+      await searchInput.focus();
+      await searchInput.fill('64000');
+      await popover.waitFor({state:'visible'});
+      assert.equal(await modalInput.inputValue(), '64000');
+      await popover.getByRole('link', {name:'Gildan 64000'}).waitFor({state:'visible'});
+      await modalInput.press('Enter');
       await page.waitForURL(url => url.pathname === '/search' && url.searchParams.get('q') === '64000');
       if (width === 320) {
         const noJS = await browser.newPage({javaScriptEnabled:false});
@@ -160,7 +192,7 @@ async function main() {
       }
     }
     assert.deepEqual(errors,[]);
-    console.log('PASS: header layout and fonts, category hover and click, inline search suggestions, Escape, Enter, and search without JavaScript.');
+    console.log('PASS: category card fallback and overrides, anchored search popout, Popular and Recently viewed, query transfer, and search without JavaScript.');
   } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
