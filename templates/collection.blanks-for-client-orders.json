@@ -6163,7 +6163,8 @@
               "name": "Style info",
               "settings": {
                 "show_vendor": true,
-                "show_specs": true
+                "show_specs": true,
+                "tile": true
               },
               "blocks": {}
             }
@@ -6185,7 +6186,7 @@
         "product_grid_width": "centered",
         "full_width_on_mobile": true,
         "columns_gap_horizontal": 20,
-        "columns_gap_vertical": 40,
+        "columns_gap_vertical": 20,
         "padding-inline-start": 0,
         "padding-inline-end": 0,
         "background_color": "",

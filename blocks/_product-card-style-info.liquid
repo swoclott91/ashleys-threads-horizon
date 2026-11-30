@@ -58,7 +58,7 @@
   endif
 -%}
 
-<div class="at-style-info" {{ block.shopify_attributes }}>
+<div class="at-style-info{% if block.settings.tile %} at-style-info--tile{% endif %}" {{ block.shopify_attributes }}>
   {%- if at_si_vendor != blank or at_si_style != blank -%}
     <p class="at-style-info__eyebrow">
       {%- if at_si_vendor != blank -%}
@@ -153,6 +153,14 @@
     font-size: 1.0625rem;
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
+    container-type: inline-size;
+  }
+
+  /* Narrow cards (phones, 6–7 across carousels): the pill carries the saving, so compare-at steps aside. */
+  @container (max-width: 190px) {
+    .product-card:has(.at-style-info) product-price:has(.at-price-pill) .compare-at-price {
+      display: none;
+    }
   }
 
   .product-card:has(.at-style-info) product-price > :is([ref='priceContainer'], .at-price-pill) {
@@ -209,6 +217,61 @@
     }
   }
 
+  /*
+    Tile look (setting): the home page card. Outlined, rounded tile in brand green on the warm
+    page surface. Re-pointing the foreground color re-inks everything inside the card at once.
+  */
+  main:has(.at-style-info--tile) {
+    background: var(--at-membership-surface, #fcf0e5);
+  }
+
+  .product-card:has(.at-style-info--tile) {
+    --color-foreground: rgb(36 62 52);
+    --color-foreground-rgb: 36 62 52;
+    --at-tile-pad: 12px;
+  }
+
+  .product-card:has(.at-style-info--tile) .product-card__content {
+    border: 1px solid rgb(152 123 99 / 0.28);
+    border-radius: 12px;
+    overflow: hidden;
+    padding-block-end: var(--at-tile-pad);
+    background: #f5e4d4;
+  }
+
+  /* Photo well: catalog shots sit on white, so multiply them onto the deeper tan like the home page. */
+  .product-card:has(.at-style-info--tile) :is(.card-gallery, .card-gallery slideshow-container) {
+    background: #efdbc7;
+  }
+
+  .product-card:has(.at-style-info--tile) .card-gallery :is(img, video) {
+    mix-blend-mode: multiply;
+  }
+
+  .product-card:has(.at-style-info--tile) :is(product-price, .at-style-info, product-swatches) {
+    padding-inline: var(--at-tile-pad);
+  }
+
+  .product-card:has(.at-style-info--tile) product-price {
+    font-family: var(--font-heading--family);
+    font-size: 1.125rem;
+  }
+
+  .product-card:has(.at-style-info--tile) product-swatches {
+    --variant-picker-swatch-width-unitless: 30;
+    --variant-picker-swatch-height-unitless: 30;
+  }
+
+  @media screen and (max-width: 749px) {
+    .product-card:has(.at-style-info--tile) {
+      --at-tile-pad: 8px;
+    }
+
+    .product-card:has(.at-style-info--tile) product-price {
+      font-size: 1rem;
+    }
+  }
+
   .at-style-info__link {
     color: inherit;
     text-decoration: none;
@@ -243,6 +306,13 @@
       "id": "show_specs",
       "label": "Show fabric weight and size range",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "tile",
+      "label": "Home page tile look",
+      "info": "Outlined, rounded card in brand green on the warm page background, matching the home page. Leave off for cards inside a panel, such as guide picks.",
+      "default": false
     }
   ]
 }

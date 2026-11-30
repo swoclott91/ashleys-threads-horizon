@@ -1241,11 +1241,11 @@
           "settings": {
             "product_card_gap": 4,
             "background_color": "",
-            "border": "solid",
+            "border": "none",
             "border_width": 1,
             "border_opacity": 28,
             "border_color": "#987b63",
-            "border_radius": 12,
+            "border_radius": 0,
             "padding-block-start": 0,
             "padding-block-end": 0,
             "padding-inline-start": 0,
@@ -1279,37 +1279,10 @@
               },
               "blocks": {}
             },
-            "product_card_short_title_PWhwVX": {
-              "type": "_product-card-short-title",
-              "name": "t:names.product_card_short_title",
-              "settings": {
-                "width": "fit-content",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "h6",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "text_color": "",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 12,
-                "padding-inline-end": 12
-              },
-              "blocks": {}
-            },
-            "price_HUpmkd": {
+            "price": {
               "type": "price",
-              "name": "t:names.product_price",
               "settings": {
                 "show_sale_price_first": true,
-                "at_show_member_bar": true,
                 "show_installments": false,
                 "show_tax_info": false,
                 "type_preset": "h4",
@@ -1320,32 +1293,43 @@
                 "line_height": "normal",
                 "letter_spacing": "normal",
                 "case": "none",
-                "text_color": "{{ settings.color_palette.color5 }}",
                 "padding-block-start": 0,
                 "padding-block-end": 0,
-                "padding-inline-start": 12,
-                "padding-inline-end": 12
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "at_discount_pill": true
+              },
+              "blocks": {}
+            },
+            "style_info": {
+              "type": "_product-card-style-info",
+              "name": "Style info",
+              "settings": {
+                "show_vendor": true,
+                "show_specs": true,
+                "tile": true
               },
               "blocks": {}
             },
             "swatches": {
               "type": "swatches",
+              "name": "t:names.swatches",
               "settings": {
                 "product_swatches_alignment": "flex-start",
                 "product_swatches_alignment_mobile": "flex-start",
                 "hide_padding": false,
                 "product_swatches_padding_top": 4,
-                "product_swatches_padding_bottom": 8,
-                "product_swatches_padding_left": 12,
-                "product_swatches_padding_right": 12
+                "product_swatches_padding_bottom": 0,
+                "product_swatches_padding_left": 0,
+                "product_swatches_padding_right": 0
               },
               "blocks": {}
             }
           },
           "block_order": [
             "gallery",
-            "product_card_short_title_PWhwVX",
-            "price_HUpmkd",
+            "price",
+            "style_info",
             "swatches"
           ]
         }
