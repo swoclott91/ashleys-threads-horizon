@@ -358,7 +358,7 @@
   {
     "@context": "http://schema.org",
     "@type": "Organization",
-    "name": {{ shop.name | json }},
+    "name": {{ shop.name | replace: '&#39;', "'" | replace: '&quot;', '"' | replace: '&amp;', '&' | json }},
     {% if settings.logo %}
       "logo": {{ settings.logo | image_url: width: 500 | prepend: "https:" | json }},
     {% endif %}

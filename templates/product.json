@@ -23,43 +23,10 @@
     "section_RcFbtd": {
       "type": "section",
       "blocks": {
-        "icon_i3aF9j": {
-          "type": "icon",
-          "name": "t:names.icon",
+        "at_title_mobile": {
+          "type": "at-product-title",
           "settings": {
-            "icon": "price_tag",
-            "image_upload": "{{ closest.product.metafields.custom.brand.value.logo.value }}",
-            "width": 64,
-            "link_collection": "{{ closest.product.metafields.custom.brand.value.collection.value }}",
-            "link": "",
-            "open_in_new_tab": false,
-            "icon_color": ""
-          },
-          "blocks": {}
-        },
-        "text_YWfKMf": {
-          "type": "text",
-          "name": "t:names.heading",
-          "settings": {
-            "text": "<h1>{{ closest.product.vendor }} {{ closest.product.title }}</h1>",
-            "width": "fit-content",
-            "max_width": "normal",
-            "alignment": "left",
-            "type_preset": "h5",
-            "font": "var(--font-body--family)",
-            "font_size": "1rem",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "text_color": "",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
+            "heading_tag": "h1"
           },
           "blocks": {}
         },
@@ -101,8 +68,7 @@
         }
       },
       "block_order": [
-        "icon_i3aF9j",
-        "text_YWfKMf",
+        "at_title_mobile",
         "price_4y7a3f",
         "review_FMHKM8"
       ],
@@ -244,43 +210,10 @@
                 "padding-inline-end": 0
               },
               "blocks": {
-                "icon_KLB7ij": {
-                  "type": "icon",
-                  "name": "t:names.icon",
+                "at_title": {
+                  "type": "at-product-title",
                   "settings": {
-                    "icon": "price_tag",
-                    "image_upload": "{{ closest.product.metafields.custom.brand.value.logo.value }}",
-                    "width": 72,
-                    "link_collection": "{{ closest.product.metafields.custom.brand.value.collection.value }}",
-                    "link": "",
-                    "open_in_new_tab": false,
-                    "icon_color": ""
-                  },
-                  "blocks": {}
-                },
-                "text_xpVMaM": {
-                  "type": "text",
-                  "name": "t:names.title",
-                  "settings": {
-                    "text": "<h1>{{ closest.product.vendor }} {{ closest.product.title }}</h1>",
-                    "width": "fit-content",
-                    "max_width": "normal",
-                    "alignment": "left",
-                    "type_preset": "h4",
-                    "font": "var(--font-body--family)",
-                    "font_size": "1rem",
-                    "line_height": "normal",
-                    "letter_spacing": "normal",
-                    "case": "none",
-                    "wrap": "pretty",
-                    "text_color": "",
-                    "background": false,
-                    "background_color": "#00000026",
-                    "corner_radius": 0,
-                    "padding-block-start": 0,
-                    "padding-block-end": 0,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
+                    "heading_tag": "role"
                   },
                   "blocks": {}
                 },
@@ -308,8 +241,7 @@
                 }
               },
               "block_order": [
-                "icon_KLB7ij",
-                "text_xpVMaM",
+                "at_title",
                 "price_tVjtKg"
               ]
             },
@@ -482,7 +414,8 @@
                     "heading": "Description",
                     "open_by_default": true,
                     "icon": "none",
-                    "width": 20
+                    "width": 20,
+                    "at_heading_tag": "h2"
                   },
                   "blocks": {
                     "feature_badges": {
@@ -597,7 +530,8 @@
                     "heading": "Features",
                     "open_by_default": false,
                     "icon": "none",
-                    "width": 20
+                    "width": 20,
+                    "at_heading_tag": "h2"
                   },
                   "blocks": {
                     "text_xdXBXy": {
@@ -670,7 +604,7 @@
           "type": "text",
           "name": "t:names.header",
           "settings": {
-            "text": "<h3>Complementary Styles</h3>",
+            "text": "<h2>Complementary Styles</h2>",
             "width": "fit-content",
             "max_width": "normal",
             "alignment": "left",
@@ -818,7 +752,7 @@
           "type": "text",
           "name": "t:names.header",
           "settings": {
-            "text": "<h3>You may also like </h3>",
+            "text": "<h2>You may also like </h2>",
             "width": "fit-content",
             "max_width": "normal",
             "alignment": "left",

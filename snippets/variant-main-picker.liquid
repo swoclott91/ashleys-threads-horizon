@@ -102,11 +102,95 @@
             </span>
           </div>
         {%- elsif variant_style == 'swatch' or block_settings.variant_style == 'buttons' -%}
+          {%- liquid
+            # Phones fold a long colour list to exactly two full rows (assets/at-pdp.css). Which
+            # colours fill them is ranked here: black, white and the most vivid colour of each base
+            # colour family first (snippets/at-swatch-family.liquid), then the next most vivid of each
+            # family, round by round, so the rows look as colourful as the range is. They still show
+            # in the usual order. Each ranked colour gets data-at-mc, the fewest columns per row at
+            # which it fits in two rows; CSS container queries hide the rest, so the page loads folded
+            # and nothing moves. The selected colour always shows. "All 75 colors"
+            # (assets/at-swatch-collapse.js) opens the full list.
+            assign at_ranked = ''
+            assign at_rank_count = 0
+            assign at_fold = false
+            if show_swatch_preview and product_option.values.size > 12
+              assign at_fold = true
+              assign at_info = ''
+              for at_value in product_option.values
+                capture at_one
+                  render 'at-swatch-family', color: at_value.swatch.color
+                endcapture
+                assign at_info = at_info | append: at_one | append: '|'
+              endfor
+              assign at_infos = at_info | split: '|'
+              assign at_families = 'black,white,grey,neutral,red,orange,yellow,green,blue,purple,pink' | split: ','
+              assign at_picked = ','
+              # The selected colour ranks first, so it is always in the two rows without adding a
+              # third (picking a colour that already shows leaves the same colours showing).
+              for at_value in product_option.values
+                if at_value.selected
+                  assign at_picked = at_picked | append: forloop.index0 | append: ','
+                  assign at_ranked = at_ranked | append: forloop.index0 | append: ','
+                  assign at_rank_count = 1
+                  break
+                endif
+              endfor
+              # 40 ranked colours cover two rows up to 20 per row (wider than any phone).
+              assign at_rank_cap = product_option.values.size | at_most: 40
+              for at_round in (1..6)
+                if at_rank_count >= at_rank_cap
+                  break
+                endif
+                for at_family in at_families
+                  if at_rank_count >= at_rank_cap
+                    break
+                  endif
+                  assign at_best = -1000
+                  assign at_best_index = -1
+                  for at_one in at_infos
+                    assign at_parts = at_one | split: ':'
+                    if at_parts[0] == at_family
+                      assign at_key = ',' | append: forloop.index0 | append: ','
+                      unless at_picked contains at_key
+                        assign at_score = at_parts[1] | plus: 0
+                        if at_score > at_best
+                          assign at_best = at_score
+                          assign at_best_index = forloop.index0
+                        endif
+                      endunless
+                    endif
+                  endfor
+                  if at_best_index >= 0
+                    assign at_picked = at_picked | append: at_best_index | append: ','
+                    assign at_ranked = at_ranked | append: at_best_index | append: ','
+                    assign at_rank_count = at_rank_count | plus: 1
+                  endif
+                endfor
+              endfor
+              # Anything still unranked follows in the usual order.
+              for at_one in at_infos
+                if at_rank_count >= at_rank_cap
+                  break
+                endif
+                assign at_key = ',' | append: forloop.index0 | append: ','
+                unless at_picked contains at_key
+                  assign at_picked = at_picked | append: forloop.index0 | append: ','
+                  assign at_ranked = at_ranked | append: forloop.index0 | append: ','
+                  assign at_rank_count = at_rank_count | plus: 1
+                endunless
+              endfor
+            endif
+            assign at_rank_list = at_ranked | split: ','
+            # The button hides once every colour fits in two rows.
+            assign at_all_fit = product_option.values.size | plus: 1 | divided_by: 2 | at_most: 21
+          -%}
           <fieldset
             class="variant-option variant-option--buttons{% if variant_style == 'swatch' %} variant-option--swatches{% else %} variant-option--{{ settings.variant_button_width }}{% endif %}"
             data-fieldset-index="{{ fieldset_index }}"
             ref="fieldsets[]"
             {{ option_id_attribute }}
+            {% if at_fold %}data-at-fold{% endif %}
           >
             <legend>
               {{ product_option.name | escape -}}
@@ -129,8 +213,22 @@
               {% if product_option_value.size > longest_value and option_id_attribute %}
                 {% assign longest_value = product_option_value.size %}
               {% endif %}
+              {%- liquid
+                assign at_mc = ''
+                if at_fold
+                  assign at_index = forloop.index0 | append: ''
+                  for at_ranked_index in at_rank_list
+                    if at_ranked_index == at_index
+                      assign at_rank = forloop.index0
+                      assign at_mc = forloop.index0 | divided_by: 2 | plus: 1
+                      break
+                    endif
+                  endfor
+                endif
+              -%}
               <label
                 class="variant-option__button-label{% if variant_style == 'swatch' %} variant-option__button-label--has-swatch{% if new_color_visible %} variant-option__button-label--new-color{% endif %}{% endif %}"
+                {% if at_fold %}{% if at_mc != '' %}data-at-mc="{{ at_mc }}" data-at-rank="{{ at_rank }}"{% else %}data-at-unranked{% endif %}{% endif %}
               >
                 <input
                   type="radio"
@@ -219,6 +317,21 @@
                 {% render 'strikethrough-variant', product_option: product_option_value %}
               </label>
             {%- endfor -%}
+            {%- if at_fold -%}
+              {%- comment -%} Phones: opens the full colour list (assets/at-swatch-collapse.js). In the markup so re-renders keep it. {%- endcomment -%}
+              <button
+                type="button"
+                class="at-swatch-toggle"
+                data-at-swatch-toggle
+                data-at-all-fit="{{ at_all_fit }}"
+                data-label-open="{{ 'at_pdp.all_colors' | t: count: product_option.values.size | escape }}"
+                data-label-close="{{ 'at_pdp.fewer_colors' | t | escape }}"
+                aria-expanded="false"
+              >
+                <span data-at-swatch-toggle-label>{{ 'at_pdp.all_colors' | t: count: product_option.values.size }}</span>
+                <span class="svg-wrapper at-swatch-toggle__icon" aria-hidden="true">{{- 'icon-caret.svg' | inline_asset_content -}}</span>
+              </button>
+            {%- endif -%}
             {% if option_id_attribute %}
               {% style %}
                 [data-option-id="{{ fieldset_id }}"] {

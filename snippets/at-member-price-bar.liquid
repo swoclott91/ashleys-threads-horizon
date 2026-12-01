@@ -113,6 +113,12 @@
   type="module"
 ></script>
 
+{%- comment -%}
+  Pros see a line only when there is a free shipment to use: Threads Cash per item is too small
+  to matter on the product page (the cart strip shows what the whole order earns), and the
+  "Saving 44% with Pro" badge on the price already confirms the membership.
+{%- endcomment -%}
+{%- unless at_tier == 'pro' and at_ship_valid == false -%}
 <div
   class="at-mbar at-mbar--{{ at_tier }}"
   data-testid="at-member-price-bar"
@@ -169,14 +175,7 @@
         aria-haspopup="dialog"
         aria-controls="{{ at_dialog_id }}"
       >
-        <span class="at-mbar__text">
-          {%- if at_pro_rate_pct != blank -%}
-            {{ 'at_member.bar.pro_earning_rate' | t: rate: at_pro_rate_pct }}
-          {%- else -%}
-            {{ 'at_member.bar.pro_earning' | t }}
-          {%- endif -%}
-          {%- if at_ship_valid %} · {{ 'at_member.bar.pro_free_shipment' | t }}{% endif -%}
-        </span>
+        <span class="at-mbar__text">{{ 'at_member.bar.pro_free_shipment_line' | t }}</span>
       </button>
     {%- when 'wholesale' -%}
       <button
@@ -197,6 +196,7 @@
       </button>
   {%- endcase -%}
 </div>
+{%- endunless -%}
 
 <dialog
   id="{{ at_dialog_id }}"

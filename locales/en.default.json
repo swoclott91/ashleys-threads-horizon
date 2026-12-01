@@ -315,14 +315,20 @@
       "pro": "Pro price",
       "wholesale": "Wholesale price"
     },
+    "price_saving": {
+      "member": "Saving {{ percent }}% as a Member",
+      "pro": "Saving {{ percent }}% with Pro",
+      "wholesale": "Saving {{ percent }}% at wholesale"
+    },
     "bar": {
       "guest_lead": "Members pay less",
       "guest_member_price": "Member price ",
-      "member_next_rate": "Pro adds {{ rate }} Threads Cash and a free shipment every month",
-      "member_next": "Pro adds Threads Cash and a free shipment every month",
+      "member_next_rate": "Lower prices, {{ rate }} back in Threads Cash and a free shipment every month",
+      "member_next": "Lower prices, Threads Cash and a free shipment every month",
       "pro_earning_rate": "Earning {{ rate }} Threads Cash",
       "pro_earning": "Earning Threads Cash",
       "pro_free_shipment": "free shipment available this month",
+      "pro_free_shipment_line": "Free shipment available this month",
       "wholesale_terms": "{{ terms }} terms"
     },
     "terms": {
@@ -408,6 +414,10 @@
     "card_load_failed": "Couldn’t load colors. Try again.",
     "card_view_favorites": "View favorites",
     "card_colors": "Colors of {{ title }}"
+  },
+  "at_pdp": {
+    "all_colors": "All {{ count }} colors",
+    "fewer_colors": "Fewer colors"
   },
   "at_bulk_order": {
     "title": "Bulk order",
