@@ -758,3 +758,42 @@ product-recommendations[data-intent='complementary'] .product-card:has(.at-style
 product-recommendations[data-intent='complementary'] .product-card:has(.at-style-info--tile) .card-gallery :is(img, video) {
   mix-blend-mode: normal;
 }
+
+/* ------------------------------------------------------------------
+ * Phone: the bulk dialog scrolls as one sheet, like the bulk order page's
+ * (assets/at-multi-style-bulk-order.css). The title, subtitle, tier strip
+ * and colour search scroll up with the colours; the subtotal + Add button
+ * stay pinned at the bottom.
+ * ------------------------------------------------------------------ */
+@media screen and (max-width: 749px) {
+  .at-pdp .at-buy-buttons__bulk-dialog[open]:not(.at-buy-buttons__bulk-dialog--drawer) .at-buy-buttons__bulk-dialog-inner {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .at-pdp .at-buy-buttons__bulk-dialog[open]:not(.at-buy-buttons__bulk-dialog--drawer) .at-bulk-grid {
+    flex: 1 0 auto;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .at-pdp .at-buy-buttons__bulk-dialog[open]:not(.at-buy-buttons__bulk-dialog--drawer) .at-bulk-grid__body {
+    flex: 1 0 auto;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .at-pdp .at-buy-buttons__bulk-dialog[open]:not(.at-buy-buttons__bulk-dialog--drawer) .at-bulk-grid__actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    margin-block-start: auto;
+  }
+
+  /* The close button stays in the corner; a solid disc keeps it readable over the list. */
+  .at-pdp .at-buy-buttons__bulk-dialog[open]:not(.at-buy-buttons__bulk-dialog--drawer) .at-buy-buttons__bulk-close {
+    border-radius: 50%;
+    background: var(--color-background);
+  }
+}
