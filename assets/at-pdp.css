@@ -1120,3 +1120,26 @@ product-recommendations[data-intent='complementary'] .product-card:has(.at-style
 .at-pdp main.content-for-layout {
   background: var(--at-membership-surface, #fcf0e5);
 }
+
+/* ------------------------------------------------------------------
+ * Gallery as a photo sitting on the page: a faint warm ring and a soft
+ * shadow make the white product photography read as a framed print on the
+ * peach surface. Phones inset it to the text column (it ran edge to edge
+ * with its rounded corners cut off by the screen).
+ * ------------------------------------------------------------------ */
+.at-pdp .product-information media-gallery slideshow-container {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgb(187 152 124 / 0.18),
+    0 2px 4px rgb(60 40 20 / 0.05),
+    0 10px 28px rgb(60 40 20 / 0.1);
+}
+
+@media screen and (max-width: 749px) {
+  /* On the column, not the slideshow: padding the slideshow widened the page by 16px. */
+  .at-pdp .product-information__media {
+    box-sizing: border-box;
+    padding-inline: 1rem;
+  }
+}
