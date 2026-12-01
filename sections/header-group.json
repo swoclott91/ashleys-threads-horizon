@@ -198,6 +198,7 @@
         "menu_row": "bottom",
         "customer_account_menu": "customer-account-main-menu",
         "show_search": true,
+        "search_display_style": "auto",
         "search_position": "center",
         "search_row": "top",
         "show_country": false,

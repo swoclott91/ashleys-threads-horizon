@@ -195,15 +195,15 @@
       "color2": "#000000",
       "color3": "#e7dbce",
       "color4": "#d8cbbb",
-      "color5": "#243e34",
+      "color5": "#203C32",
       "color6": "#b8734f",
-      "color7": "#354c3f",
+      "color7": "#174532",
       "color8": "#34302e",
       "color9": "{{ settings.color_palette.background }}",
       "color10": "{{ settings.color_palette.background }}",
-      "color11": "#ffffff",
+      "color11": "#E8D8C4",
       "color12": "#fffdf8",
-      "color13": "#6C2639"
+      "color13": "#6c2639"
     }
   },
   "presets": {
