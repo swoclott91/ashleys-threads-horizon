@@ -151,6 +151,7 @@
       assign background_color_setting_id = 'background_color_' | append: section.settings.menu_row
       assign current_background_color = block_settings.background_color | default: settings.page_background_color
       assign parent_background_color = section.settings[background_color_setting_id] | default: settings.page_background_color
+      assign parent_background_brightness = parent_background_color | color_brightness
 
       if parent_background_color != current_background_color or block_settings.text_color != blank
         assign background_color_classes = ' color-custom-' | append: block.id
@@ -159,6 +160,9 @@
 
     <header-menu
       class="header-menu{{ background_color_classes }}"
+      {% if parent_background_color.alpha == 1 and parent_background_brightness <= 128 %}
+        data-at-dark-nav
+      {% endif %}
       {{ block.shopify_attributes }}
     >
       <div class="header-menu__inner">
