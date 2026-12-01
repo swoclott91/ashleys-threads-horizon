@@ -1112,3 +1112,11 @@ product-recommendations[data-intent='complementary'] .product-card:has(.at-style
     padding-block-end: 4.5rem;
   }
 }
+
+/* The warm page surface from the first paint. Elsewhere it comes from
+   main:has(.at-style-info--tile) (blocks/_product-card-style-info.liquid), but the product
+   page's only cards are the recommendations, which load later, so the breadcrumbs above
+   the gallery started white and turned peach only once they arrived. */
+.at-pdp main.content-for-layout {
+  background: var(--at-membership-surface, #fcf0e5);
+}
