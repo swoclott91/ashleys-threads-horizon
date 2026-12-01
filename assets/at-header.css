@@ -56,7 +56,7 @@
 }
 
 #header-component .header-search__input:focus-visible {
-  outline: 2px solid var(--at-header-accent);
+  outline: 2px solid var(--color-foreground);
   outline-offset: 2px;
 }
 
@@ -151,6 +151,18 @@
 #header-component .at-menu__nav-link:is(:hover, :focus-visible, [aria-expanded='true']),
 #header-component .at-menu__nav-link--highlight {
   color: var(--at-header-accent);
+}
+
+#header-component .header__row {
+  --at-header-row-ink: var(--color-foreground);
+}
+
+#header-component .header-menu[data-at-dark-nav] {
+  background-color: transparent;
+}
+
+#header-component .header-menu[data-at-dark-nav] .at-menu__nav-link {
+  color: var(--at-header-row-ink, var(--at-header-on-accent));
 }
 
 #header-component .at-brands-panel__dropdown {
