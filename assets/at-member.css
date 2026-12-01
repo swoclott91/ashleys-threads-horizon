@@ -313,3 +313,28 @@
 .at-mbar .at-chip {
   border-radius: 999px;
 }
+
+/* Phones: the tier line wraps to two lines, so it flows as a short paragraph ("PRO" chip, then
+   the text, then "See Pro") instead of a flex row with the chip floating beside a text column.
+   The negative-margin touch trick above only suits one line; on two lines it pulled the text
+   into the price row and the gallery, so here the button keeps its own height. */
+@media screen and (max-width: 749px) {
+  .at-mbar {
+    margin-block-start: 0.25rem;
+  }
+  .at-mbar__open.at-mbar__open--full {
+    display: block;
+    min-height: 0;
+    margin: 0;
+    padding-block: 0.25rem;
+    line-height: 1.45;
+  }
+  .at-mbar__open--full .at-chip {
+    margin-inline-end: 0.375rem;
+    vertical-align: 0.0625rem;
+  }
+  .at-mbar__open--full .at-mbar__cta {
+    display: inline;
+    margin-inline-start: 0.375rem;
+  }
+}

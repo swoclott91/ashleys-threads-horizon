@@ -31,15 +31,46 @@
   display: none;
 }
 
-/* Quantity + Add to cart + heart need about 400px. On narrower rows, quantity takes its own
-   line so Add to cart and the heart stay together. */
+/* Quantity + Add to cart + heart on one row at phone widths (they need about 400px at full
+   size). Below 420px the row tightens instead of wrapping: quantity keeps its natural width,
+   Add to cart loses some side padding and a step of type so it can shrink, and on rows under 300px
+   (320px phones) its cart icon goes and the stepper buttons narrow to 36px. */
 .product-form-buttons:has(> .at-save-color--icon:not([hidden])) {
   container-type: inline-size;
 }
 
 @container (max-width: 420px) {
   .product-form-buttons > .quantity-selector-wrapper {
-    flex-basis: 100%;
+    flex: 0 0 auto;
+  }
+
+  /* Doubled class beats the theme's .product-form-buttons > :not(...) (flex-basis 185px,
+     min-width: fit-content), which kept Add to cart too wide to share the row. */
+  .product-form-buttons.product-form-buttons > span:has(> add-to-cart-component) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .product-form-buttons .add-to-cart-button {
+    min-inline-size: 0;
+    padding-inline: 0.75rem;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  .product-form-buttons .add-to-cart-button .add-to-cart-text {
+    gap: 0.375rem;
+  }
+}
+
+@container (max-width: 300px) {
+  .product-form-buttons .add-to-cart-button .add-to-cart-icon {
+    display: none;
+  }
+
+  .product-form-buttons > .quantity-selector-wrapper button {
+    inline-size: 2.25rem;
+    min-inline-size: 2.25rem;
   }
 }
 

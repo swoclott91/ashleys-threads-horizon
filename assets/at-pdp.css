@@ -817,6 +817,10 @@ product-recommendations[data-intent='complementary'] .product-card:has(.at-style
 }
 
 .at-pdp .at-pdp-title__eyebrow {
+  /* Flex drops the space between brand and style, so the dot sits evenly between them. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   font-family: var(--font-body--family);
   font-size: 0.75rem;
   font-weight: 700;
