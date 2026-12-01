@@ -1143,3 +1143,38 @@ product-recommendations[data-intent='complementary'] .product-card:has(.at-style
     padding-inline: 1rem;
   }
 }
+
+/* Thumbnails: small framed prints to match the main photo. The selected one gets a green
+   ring instead of the thin dark outline; the list gets a little padding so rings and
+   shadows aren't clipped by its scroll box. */
+.at-pdp .product-information .slideshow-controls__thumbnails {
+  padding: 4px 6px 12px;
+}
+
+.at-pdp .product-information .slideshow-controls__thumbnail {
+  border-radius: 8px;
+  overflow: hidden;
+  outline: none;
+  box-shadow:
+    0 0 0 1px rgb(187 152 124 / 0.22),
+    0 1px 2px rgb(60 40 20 / 0.05),
+    0 4px 10px rgb(60 40 20 / 0.07);
+  transition: box-shadow var(--animation-speed, 0.2s) ease;
+}
+
+.at-pdp .product-information .slideshow-controls__thumbnail img {
+  border-radius: inherit;
+}
+
+.at-pdp .product-information .slideshow-controls__thumbnail[aria-selected='true'] {
+  /* Beats the theme's selected outline (.slideshow-controls__thumbnails .slideshow-control:is([aria-selected])). */
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--at-pdp-accent),
+    0 4px 12px rgb(60 40 20 / 0.12);
+}
+
+.at-pdp .product-information .slideshow-controls__thumbnail:focus-visible {
+  outline: 2px solid var(--at-pdp-accent);
+  outline-offset: 3px;
+}
