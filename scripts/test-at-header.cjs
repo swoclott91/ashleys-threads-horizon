@@ -20,11 +20,32 @@ const themeSettings = parse(read('config/settings_data.json')).current;
 const headerGroup = parse(read('sections/header-group.json'));
 const settings = headerGroup.sections.header_section.settings;
 const navSettings = headerGroup.sections.header_section.blocks['at-menu'].settings;
+const resolveColor = value => {
+  const paletteKey = /settings\.color_palette\.(\w+)/.exec(value)?.[1];
+  return paletteKey ? themeSettings.color_palette[paletteKey] : value;
+};
+const topBackground = resolveColor(settings.background_color_top);
+const bottomBackground = resolveColor(settings.background_color_bottom);
+const dropdownBackground = resolveColor(navSettings.background_color);
+const rgb = hex => hex.slice(1).match(/../g).map(value => parseInt(value, 16));
+const cssRgb = hex => 'rgb(' + rgb(hex).join(', ') + ')';
+const brightness = hex => {
+  const [red, green, blue] = rgb(hex);
+  return red * 0.299 + green * 0.587 + blue * 0.114;
+};
+const darkTop = brightness(topBackground) <= 128;
+const darkNav = brightness(bottomBackground) <= 128;
+const topText = resolveColor(settings.text_color_top) || themeSettings.page_text_color;
+const bottomText = resolveColor(settings.text_color_bottom) || themeSettings.page_text_color;
 liquid.registerFilter('t', (key, category) => key.split('.').reduce((value, part) => value?.[part], messages)?.replace('{{ category }}', category?.[1] ?? '') ?? key);
 liquid.registerFilter('inline_asset_content', name => read('assets/' + name));
 liquid.registerFilter('asset_url', name => '/assets/' + name);
 liquid.registerFilter('image_url', image => image.src);
-liquid.registerFilter('image_tag', (url, ...args) => '<img src="' + url + '" class="' + Object.fromEntries(args).class + '">');
+liquid.registerFilter('image_tag', (url, ...args) => {
+  const {class: className, style = ''} = Object.fromEntries(args);
+  return '<img src="' + url + '" class="' + className + '" style="' + style + '">';
+});
+liquid.registerFilter('color_brightness', color => brightness(color.hex));
 
 const stylesheet = filename => read(filename).match(/{% stylesheet %}([\s\S]*?){% endstylesheet %}/)[1];
 const accountAction = '<shopify-account><button class="header-actions__action">Account</button></shopify-account>';
@@ -33,8 +54,8 @@ const tokens = [...read('snippets/theme-styles-variables.liquid').matchAll(/(--[
   .map(([, key, value]) => key + ':' + value + ';').join('\n');
 const css = ':root{' + tokens + '--color-background:#fffdf8;--color-foreground:#2c2c2c;--color-foreground-rgb:44 44 44;--color-background-rgb:255 253 248;--color-border:#d8cbbb;--color-input-background:#fff;--color-input-text:#2c2c2c;--color-input-border:#d8cbbb;--style-border-width-inputs:1px;--style-border-radius-inputs:0px;--style-border-radius-buttons-primary:8px;--font-body--family:Arial;--font-heading--family:Arial;--header-group-height:108px;--at-header-accent:#243e34;--at-header-ink:#2c2c2c;--at-header-line:#d8cbbb}' +
   read('assets/base.css') + stylesheet('sections/header.liquid') + read('assets/at-menu.css') + read('assets/at-header.css') +
-  stylesheet('snippets/dialog-styles.liquid') + stylesheet('snippets/predictive-search-styles.liquid') + stylesheet('snippets/search-modal.liquid') +
-  '.fixture-actions{display:flex;align-items:center;gap:8px}.fixture-logo{width:40px;height:' + themeSettings.logo_height + 'px}body{margin:0}@media (max-width:749px){.fixture-logo{height:' + themeSettings.logo_height_mobile + 'px}}';
+  stylesheet('blocks/_header-logo.liquid') + stylesheet('snippets/dialog-styles.liquid') + stylesheet('snippets/predictive-search-styles.liquid') + stylesheet('snippets/search-modal.liquid') +
+  '.fixture-actions{display:flex;align-items:center;gap:8px}.fixture-menu{background-color:var(--color-background);color:var(--color-foreground)}body{margin:0}';
 const imports = Object.fromEntries([...read('snippets/scripts.liquid').matchAll(/"(@theme\/[^"]+)": "{{ '([^']+)' \| asset_url }}"/g)].map(([, key, file]) => [key, '/assets/' + file]));
 imports['@shopify/events'] = '/fixture-events.js';
 const link = (title, url, links = []) => ({title, url, handle: title.toLowerCase().replace(/\W+/g, '-'), links});
@@ -54,16 +75,27 @@ async function main() {
   sweatshirts.object = {url: sweatshirts.url, title: sweatshirts.title, featured_image: {src:'/assets/at-monogram.svg',width:400,height:400}};
   const sweater = await liquid.renderFile('at-menu-products-category-panel', {panel_link: sweatshirts, cat_link: sweatshirts});
   const menuFonts = await liquid.renderFile('menu-font-styles', {settings: navSettings});
-  const menu = '<div class="at-menu-category-blocks" hidden></div><style></style><header-menu class="header-menu"><div class="header-menu__inner"><nav class="at-menu__nav" style="' + menuFonts + '">' + label('Brands') + shirt + sweater +
+  const menu = '<div class="at-menu-category-blocks" hidden></div><style></style><header-menu class="header-menu fixture-menu"' + (darkNav ? ' data-at-dark-nav' : '') + ' style="--color-background:' + dropdownBackground + ';--color-foreground:' + themeSettings.page_text_color + '"><div class="header-menu__inner"><nav class="at-menu__nav" style="' + menuFonts + '">' + label('Brands') + shirt + sweater +
     ['Hats','Polos','Tank Tops','Activewear','Sweaters &amp; Cardigans','Shirts','Outerwear','Bags','Sale'].map(label).join('') + '</nav></div></header-menu>';
   const search = await liquid.renderFile('header-search-form', {id:'HeaderSearch-fixture', routes:{search_url:'/search'}});
   const legacy = await liquid.renderFile('search', { style: 'modal', display_style: 'icon' });
   assert(!legacy.includes('search-action--field'));
-  const row = (name, content) => '<div class="header__row header__row--' + name + (name === 'bottom' ? ' mobile:hidden' : '') + ' section section--full-width-margin section--full-width"><div class="header__columns spacing-style"><style></style>' + content + '</div></div>';
+  const row = (name, content) => '<div class="header__row header__row--' + name + (name === 'bottom' ? ' mobile:hidden' : '') + ' section section--full-width-margin section--full-width" style="--color-foreground:' + (name === 'top' ? topText : bottomText) + '"><div class="header__columns spacing-style"><style></style>' + content + '</div></div>';
+  const logoImage = {src:'/assets/at-monogram.svg',aspect_ratio:0.83};
+  const inverseLogo = {...logoImage, src:'/assets/at-monogram.svg?inverse'};
+  const renderLogo = logoInverse => liquid.parseAndRender(read('blocks/_header-logo.liquid'), {
+    block: {settings:{}},
+    section: {settings: {...settings, background_color_top: {alpha:1, hex:topBackground}}},
+    settings: {...themeSettings, logo:logoImage, logo_inverse:logoInverse},
+    shop:{name:'Ashley’s Threads'},
+    routes:{root_url:'/'}
+  });
+  const logo = await renderLogo(inverseLogo);
+  const fallbackLogo = await renderLogo(null);
   const top = await liquid.renderFile('header-row', {
     row:'top', order:'logo,menu,search,actions', settings, search, menu,
     first:'<div class="header__drawer desktop:hidden"><button>Menu</button></div>',
-    logo:'<a href="/" class="header-logo"><img class="fixture-logo" src="/assets/at-monogram.svg" alt="Ashley’s Threads"></a>',
+    logo,
     actions:'<header-actions class="fixture-actions">' + accountAction + '<button class="header-actions__action">Cart</button></header-actions>'
   });
   const bottom = await liquid.renderFile('header-row', { row:'bottom', order:'logo,menu,search,actions', settings, search, menu });
@@ -73,7 +105,8 @@ async function main() {
   const html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' + css +
     '</style><script type="importmap">' + JSON.stringify({imports}) + '</script><script>window.Shopify={};window.Theme={routes:{search_url:"/search",predictive_search_url:"/search/suggest"}};</script>' +
     '<script src="/assets/at-menu.js" type="module"></script>' +
-    '<div id="header-group"><header id="header-component" class="header page-width-wide" data-menu-style="menu" data-search-field data-logo-position="' + settings.logo_position + '">' +
+    '<div id="header-group"><header id="header-component" class="header page-width-wide" data-menu-style="menu" data-search-field data-logo-position="' + settings.logo_position + '" style="--color-background-top-row:' + topBackground + ';--color-background-bottom-row:' + bottomBackground + ';--top-row-height:64px;--header-height:112px">' +
+    '<div class="header__underlay header__underlay-closed"></div>' +
     row('top', top) + row('bottom', bottom) + '</header></div><main style="padding-inline:var(--page-margin)">Home</main>' + modal;
   const suggestions = '<div id="shopify-section-predictive-search"><div data-search-results><ul class="predictive-search-results__wrapper-queries"><li ref="resultsItems[]"><a href="/products/gildan-64000">Gildan 64000</a></li></ul></div></div>';
   const recentlyViewed = '<div id="shopify-section-predictive-search"><div id="predictive-search-products"><div><h3>Recently viewed</h3><a href="/products/recent">Recently Viewed Tee</a></div></div></div>';
@@ -102,6 +135,7 @@ async function main() {
       let pageHtml = html;
       if (url.searchParams.has('drawer')) pageHtml = pageHtml.replace('data-menu-style="menu"', 'data-menu-style="drawer"');
       if (url.searchParams.has('noAccount')) pageHtml = pageHtml.replace(accountAction, '');
+      if (url.searchParams.has('noInverseLogo')) pageHtml = pageHtml.replace(logo, () => fallbackLogo);
       return res.end(pageHtml);
     }
     const file = 'assets/' + path.basename(pathname);
@@ -122,6 +156,7 @@ async function main() {
       const url = new URL('http://127.0.0.1:' + server.address().port);
       if (width < 750) url.searchParams.set('drawer', '1');
       if (width === 320) url.searchParams.set('noAccount', '1');
+      if (width <= 390) url.searchParams.set('noInverseLogo', '1');
       await page.goto(url.toString());
       await page.evaluate(async () => {
         await customElements.whenDefined('header-search-form');
@@ -129,8 +164,16 @@ async function main() {
       });
       const searchInput = page.locator('.header-search__input');
       const searchBounds = await searchInput.boundingBox();
-      const logoBounds = await page.locator('.fixture-logo').boundingBox();
+      const logoImage = page.locator('.header-logo__image');
+      const logoBounds = await logoImage.boundingBox();
       const cartBounds = await page.getByRole('button', {name:'Cart'}).boundingBox();
+      assert.equal(await logoImage.getAttribute('src'), darkTop && width > 390 ? inverseLogo.src : '/assets/at-monogram.svg');
+      assert.equal(await logoImage.evaluate(el => getComputedStyle(el).filter), darkTop && width <= 390 ? 'brightness(0) invert(1)' : 'none');
+      assert.equal(await page.getByRole('button', {name:'Cart'}).evaluate(el => getComputedStyle(el).color), cssRgb(topText));
+      assert.equal(await searchInput.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 255, 255)');
+      const underlay = await page.locator('.header__underlay-closed').evaluate(el => getComputedStyle(el).backgroundImage);
+      assert(underlay.includes(cssRgb(topBackground)));
+      assert(underlay.includes(cssRgb(bottomBackground)));
       assert(searchBounds.height >= 44);
       assert(closeEnough(searchBounds.x + searchBounds.width / 2, width / 2), width + 'px search centering');
       assert.equal(await searchInput.evaluate(el => getComputedStyle(el).borderTopWidth),'1px');
@@ -144,6 +187,9 @@ async function main() {
           assert(closeEnough(nav.height, 44), width + 'px category row height was ' + nav.height);
           assert(closeEnough(nav.x, 40), width + 'px category gutter');
           assert.equal(await page.locator('.at-menu__nav-link').first().evaluate(el => getComputedStyle(el).fontSize), '14px');
+          assert.equal(await page.locator('.at-menu__nav-link').first().evaluate(el => getComputedStyle(el).color), cssRgb(darkNav ? bottomText : themeSettings.page_text_color));
+          const navBackground = await page.locator('.fixture-menu').evaluate(el => getComputedStyle(el).backgroundColor);
+          assert.equal(navBackground, darkNav ? 'rgba(0, 0, 0, 0)' : cssRgb(dropdownBackground));
         }
       } else {
         assert.equal(await page.locator('#header-component').getAttribute('data-menu-style'), 'drawer');
@@ -168,6 +214,8 @@ async function main() {
         await page.getByRole('button', {name:'T-Shirts'}).hover();
         await panel.waitFor({state:'visible'});
         const panelBounds = await panel.boundingBox();
+        assert.equal(await panel.evaluate(el => getComputedStyle(el).backgroundColor), cssRgb(dropdownBackground));
+        assert.equal(await page.getByRole('button', {name:'T-Shirts'}).evaluate(el => getComputedStyle(el).color), cssRgb(darkNav ? bottomText : themeSettings.color_palette.color5));
         assert(closeEnough(panelBounds.y,navBounds.y+navBounds.height), 'panel starts at category row seam');
         assert(panelBounds.height < 260, 'compact dropdown height was ' + panelBounds.height);
         assert(await panel.getByRole('link', {name:'Core'}).first().isVisible());
