@@ -1,0 +1,38 @@
+{%- doc -%}
+  Renders the editable storefront search bar that opens the theme search dialog.
+
+  @param {string} id - Unique ID for the search input.
+  @param {boolean} [mobile_only] - Show in the drawer layout when the desktop search is in the bottom header row.
+{%- enddoc -%}
+
+<header-search-form
+  class="search-action search-action--field{% if mobile_only %} search-action--field-mobile{% endif %}"
+>
+  <form action="{{ routes.search_url }}" method="get" role="search" class="header-search__form" on:submit="/openSearch">
+    <label for="{{ id }}" class="visually-hidden">{{ 'content.search_input_label' | t }}</label>
+    <input
+      class="header-search__input"
+      id="{{ id }}"
+      type="search"
+      name="q"
+      placeholder="{{ 'content.header_search_prompt' | t }}"
+      autocomplete="off"
+      enterkeyhint="search"
+      aria-haspopup="dialog"
+      aria-controls="search-modal-dialog"
+      ref="searchInput"
+      on:click="/openSearch"
+      on:input="/openSearch"
+    >
+    <input type="hidden" name="options[prefix]" value="last">
+    <button
+      type="submit"
+      class="button-unstyled header-search__submit"
+      aria-label="{{ 'content.search' | t }}"
+      aria-haspopup="dialog"
+      aria-controls="search-modal-dialog"
+    >
+      <span class="svg-wrapper" aria-hidden="true">{{ 'icon-search.svg' | inline_asset_content }}</span>
+    </button>
+  </form>
+</header-search-form>

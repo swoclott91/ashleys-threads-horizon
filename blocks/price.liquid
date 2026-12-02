@@ -57,6 +57,42 @@
     show_sale_price_first: block_settings.show_sale_price_first
   %}
 
+  {%- if block_settings.at_discount_pill and selected_variant.compare_at_price > selected_variant.price -%}
+    {%- capture at_pill_on_sale -%}
+      {%- render 'at-sale-eligible',
+        product: product_resource,
+        price: selected_variant.price,
+        compare_at_price: selected_variant.compare_at_price
+      -%}
+    {%- endcapture -%}
+    {%- if at_pill_on_sale == 'true' -%}
+      {%- liquid
+        assign at_pill_saved = selected_variant.compare_at_price | minus: selected_variant.price
+        assign at_pill_percent = at_pill_saved | times: 100 | divided_by: selected_variant.compare_at_price
+      -%}
+      {%- if at_pill_percent >= 1 -%}
+        <span class="at-price-pill">{{ 'at_price.percent_off' | t: percent: at_pill_percent }}</span>
+      {%- endif -%}
+    {%- elsif customer.b2b? and customer.current_location != blank -%}
+      {%- comment -%}
+        Member, Pro and Wholesale buyers: the gap is their tier price against the guest price (the
+        catalog compare-at), not a sale, so the pill takes the tier colour instead of sale pink.
+        The product page's own price shows "Saving 45% with Pro" instead (snippets/price.liquid).
+      {%- endcomment -%}
+      {%- unless template.name == 'product' and product_resource.id == product.id -%}
+        {%- capture at_pill_tier -%}{%- render 'at-member-tier' -%}{%- endcapture -%}
+        {%- liquid
+          assign at_pill_tier = at_pill_tier | strip
+          assign at_pill_saved = selected_variant.compare_at_price | minus: selected_variant.price
+          assign at_pill_percent = at_pill_saved | times: 100 | divided_by: selected_variant.compare_at_price
+        -%}
+        {%- if at_pill_tier != 'guest' and at_pill_percent >= 1 -%}
+          <span class="at-price-pill at-price-pill--tier at-price-pill--{{ at_pill_tier }}">{{ 'at_price.percent_off' | t: percent: at_pill_percent }}</span>
+        {%- endif -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endif -%}
+
   {%- if block_settings.at_show_member_bar and template.name == 'product' and product_resource != blank and product_resource.id == product.id -%}
     {% render 'at-member-price-bar', uid: block.id %}
   {%- endif -%}
@@ -94,6 +130,39 @@
 
 {% render 'payment-terms-styles' %}
 
+{% stylesheet %}
+  /* Beats the heading presets (.text-block.h4 > *), which would size the pill like the price. */
+  product-price.text-block > .at-price-pill {
+    display: inline-block;
+    /* Border carries the shape: the pink fill alone vanishes on warm tan cards. */
+    padding: 1px 5px;
+    border: 1px solid rgb(138 28 28 / 0.35);
+    border-radius: 4px;
+    background: #fbeeec;
+    color: #8a1c1c;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  /* Tier savings (not a sale): the tier's colour, as in the header badge. */
+  product-price.text-block > .at-price-pill--tier {
+    --at-pill-tier: var(--at-tier-member, #174532);
+    border-color: color-mix(in srgb, var(--at-pill-tier) 35%, transparent);
+    background: color-mix(in srgb, var(--at-pill-tier) 9%, transparent);
+    color: var(--at-pill-tier);
+  }
+
+  product-price.text-block > .at-price-pill--pro {
+    --at-pill-tier: var(--at-tier-pro, #6c2639);
+  }
+
+  product-price.text-block > .at-price-pill--wholesale {
+    --at-pill-tier: var(--at-tier-wholesale, #122f41);
+  }
+{% endstylesheet %}
+
 {% schema %}
 {
   "name": "t:names.product_price",
@@ -119,6 +188,13 @@
       "label": "t:settings.at_show_member_bar",
       "info": "t:info.at_show_member_bar",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "at_discount_pill",
+      "label": "Show discount pill",
+      "info": "Adds a small \"45% off\" pill beside the price when it is on sale. Pair with the product photo's Sale badge turned off.",
+      "default": false
     },
     {
       "type": "checkbox",

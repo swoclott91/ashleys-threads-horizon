@@ -14,13 +14,13 @@
     "states": {
       "a": "No purchase history",
       "b": "Limited history",
-      "c": "Below break-even",
-      "d": "Pro pays for itself",
+      "c": "History below the fee",
+      "d": "History above the fee",
       "e": "Active Pro",
-      "f": "Wholesale"
+      "f": "Wholesale",
+      "ytd": "Calendar-year data"
     },
     "price": {
-      "per_year": "per year",
       "per_year_suffix": "/year"
     },
     "cta": {
@@ -29,75 +29,46 @@
       "manage": "Manage my membership",
       "wholesale": "Go to my wholesale account",
       "unavailable": "Pro membership is unavailable",
-      "sign_in_note": "Pro is added to your Ashley’s Threads account. You’ll sign in or create a free account first."
+      "sign_in_note": "You’ll sign in or create a free account first, because Pro is added to your account."
     },
-    "benefits": {
+    "period": {
+      "trailing_12m": "in the last 12 months",
+      "calendar_ytd": "so far this year"
+    },
+    "offer": {
       "pricing_title": "Exclusive Pro pricing",
-      "pricing_detail": "Pay less than Member prices on eligible blanks, every order.",
-      "cash_title": "{{ rate }} back in Threads Cash",
-      "cash_detail": "On eligible net merchandise purchases.",
-      "shipping_title": "Up to {{ max }} off shipping monthly",
-      "shipping_detail": "One credit a month toward standard shipping on merchandise orders of {{ min }} or more.",
-      "member_title": "Every Member benefit",
-      "member_detail": "Favorites, bulk ordering from favorites and past purchases, and personalized picks.",
-      "see_prices": "See Pro prices on real styles"
+      "pricing_detail": "Lower prices than Member pricing on eligible blanks, built into every order.",
+      "cash_unit": "back in Threads Cash",
+      "up_to": "Up to",
+      "ship_unit_monthly": "off shipping monthly",
+      "plus_member": "Plus everything in your free Ashley’s Threads membership."
     },
-    "value": {
-      "pricing": "Exclusive Pro pricing savings",
-      "cash": "Threads Cash ({{ rate }})",
-      "shipping": "Shipping savings",
-      "total": "Total annual value",
-      "total_potential": "Total potential value",
-      "fee": "Annual membership",
-      "net": "Net annual value",
-      "could_have_saved": "What Pro could have saved you",
-      "covered": "Those savings would have covered {{ percent }}% of the {{ fee }} membership.",
-      "future": "Every order you consolidate with us adds to your savings.",
-      "would_have_paid": "Pro would have paid for itself.",
-      "recovered_aria": "{{ percent }}% of the membership fee",
-      "estimate_next": "Estimate your next 12 months",
-      "basis_trailing": "Based on your eligible orders in the last 12 months, priced at Pro. This is what you could have saved, not a credit we’ll issue.",
-      "basis_ytd": "Based on your eligible orders this year, priced at Pro. This is what you could have saved, not a credit we’ll issue.",
-      "basis_membership_year": "This membership year, measured against what you would have paid as a Member."
-    },
-    "calculator": {
-      "monthly_label": "Monthly blank apparel spend",
-      "monthly_help": "Illustrative amount. Include what you buy from other suppliers, at our Member prices.",
-      "monthly_help_personal": "Prefilled from your average month with us. Add what you buy elsewhere.",
-      "restocks_label": "Restocks a month",
-      "restocks_help": "Orders of {{ min }} or more can use the monthly shipping credit.",
-      "ship_label": "Shipping per restock",
-      "ship_help": "The credit covers up to {{ max }} of standard shipping once a month.",
-      "ship_ineligible": "At this spend, your average restock either doesn’t reach {{ min }} or already ships free, so no shipping credit is counted.",
-      "total_label": "Estimated annual value",
-      "pays_for_itself": "Pro pays for itself at this spend.",
-      "payback": {
-        "one": "Your fee is covered in your first month of orders.",
-        "other": "Your fee is covered in about [count] months of orders."
-      },
-      "breakeven_prefix": "Pricing and Threads Cash cover the fee from about",
-      "breakeven_suffix": " a month. The {{ fee }} fee is billed once a year.",
-      "compact_assumption": "Assumes {{ count }} restocks a month with {{ ship }} shipping on each.",
-      "adjust": "Adjust",
-      "disclaimer": "Estimate only, based on typical Pro pricing. Actual savings vary by product, variant, promotions and bulk pricing."
+    "personal": {
+      "saved": "You could have saved an additional {{ amount }} with Pro pricing on your orders {{ period }}.",
+      "fit": "Based on your orders over the past year, Pro could be a great fit for your business."
     },
     "member": {
       "tagline": "Thanks for being a Pro.",
-      "value_received": "Value received this membership year",
-      "paid": "Your membership has paid for itself.",
-      "pricing": "Pro pricing savings",
-      "cash_earned": "Threads Cash earned",
-      "shipping": "Shipping savings received",
-      "total": "Total membership value",
-      "recovered": "{{ percent }}% of your {{ fee }} membership recovered.",
-      "recovered_full": "Your {{ fee }} membership is fully recovered, with {{ extra }} more in value.",
+      "qualifying": "Threads Cash and shipping savings this membership year",
+      "qualifying_ytd": "Threads Cash and shipping savings so far this year",
+      "covered": "Your Threads Cash and shipping savings have covered {{ percent }}% of your {{ fee }} membership.",
+      "covered_full": "Your Threads Cash and shipping savings have covered your {{ fee }} membership. Your Pro pricing savings are on top.",
+      "progress_aria": "{{ percent }}% of the membership fee",
+      "promise_note": "If they don’t cover it by the end of your membership year, the Pro Promise refunds the difference.",
       "balance": "Available Threads Cash",
+      "cash_issued": "Threads Cash issued this membership year",
+      "cash_issued_ytd": "Threads Cash issued this year",
+      "shipping": "Shipping savings this membership year",
+      "shipping_ytd": "Shipping savings this year",
       "ship_credit": "This month’s shipping credit",
-      "ship_ready": "Ready to use:",
       "ship_used": "Used this month",
       "ship_none": "Issued on the 1st of each month",
-      "renews": "Membership renews",
-      "empty": "Your Pro pricing is active. Savings appear here as you place orders."
+      "active_through": "Membership active through",
+      "empty": "Your Pro pricing is active. Threads Cash and shipping savings appear here as you order.",
+      "ytd_note": "Shown for the calendar year. Your membership-year total, and progress toward your fee, will appear here once it’s available.",
+      "ship_ready_title": "Your {{ max }} shipping credit is ready",
+      "ship_ready_body": "Use it this month on a qualifying order of {{ min }} or more.",
+      "ship_ready_cta": "Start a restock"
     },
     "wholesale": {
       "tagline": "Your wholesale benefits",
@@ -105,37 +76,47 @@
       "benefits": "See my wholesale benefits"
     },
     "compare": {
-      "style": "Style",
-      "member_price": "Member price",
-      "pro_price": "Pro price",
-      "per_garment": "Saved per garment",
-      "on_qty": "Saved on {{ quantity }}",
-      "estimate_pro": "Estimated Pro price, from your Member price at typical Pro pricing.",
-      "estimate_member": "Estimated Member price, from your Pro price at typical Pro pricing.",
-      "footnote": "Prices shown for the first available size and color. Actual prices vary by variant, sales and bulk pricing.",
-      "at_member": "At Member prices",
-      "at_pro": "The same order at Pro prices",
-      "kept": "Stays in your business",
-      "guest_body": "Sign in to compare Member and Pro prices on the styles you buy most.",
+      "member_price": "Member",
+      "pro_price": "Pro",
+      "member_price_label": "Member price",
+      "pro_price_label": "Pro price",
+      "save_each": "Save {{ amount }}",
+      "per_garment": "per garment",
+      "percent_less": "{{ percent }} less",
+      "order_label": "On {{ quantity }} pieces, before quantity discounts:",
+      "variant": "{{ color }} · {{ size }}",
+      "source_ordered": "You’ve ordered this",
+      "source_favorite": "One of your favorites",
+      "source_recent": "Recently viewed",
+      "source_curated": "Pro pick",
+      "footnote": "Your current Member and Pro prices for the exact color and size shown. Order savings are examples, not a checkout quote: prices can change, and your cart always shows the price you pay.",
+      "loading": "Finding styles where Pro saves you the most…",
+      "fallback": "Pro pricing is lower than Member pricing on many styles across our assortment, from premium fleece and specialty tees to polos, performance apparel and workwear. Once you’re a Pro, it’s applied automatically on every eligible product.",
+      "guest_body": "Pro pricing is lower than Member pricing on many styles across our assortment, from premium fleece and specialty tees to polos, performance apparel and workwear. Become a free Member, then sign in to see your Member and Pro prices side by side.",
       "guest_cta": "Sign in to compare",
-      "illustration_note": "Illustration at typical Pro pricing. Actual savings vary by product.",
-      "pick_products": "Choose styles to compare in this section’s settings."
+      "sample": "Sample · editor only",
+      "editor_pending": "Editor note (not shown to shoppers): signed-in Members and Pros get their actual prices from Wagner (/apps/wagner/pro-compare, flag PRO_COMPARE_ENABLED). When it has nothing to show or doesn’t answer, they see the text above instead of cards. The cards below are a layout preview with sample figures."
     },
     "cash": {
-      "pending_editor": "Editor note: Threads Cash earning timing, expiry, redemption limits and excluded products are not final. Turn on “Terms are final” only when they are."
+      "pending_editor": "Editor note (not shown to shoppers): Threads Cash vesting, expiry, return adjustments, redemption limits and excluded products are not final. Turn on “Terms are final” only when they are."
+    },
+    "shipping": {
+      "per_month": "a month",
+      "per_year": "Up to {{ amount }} a year in potential shipping savings.",
+      "pending_editor": "Editor note (not shown to shoppers): the shipping credit minimum is pending final validation, and the roll-over and shipping-charge limits are subject to finalized terms."
     },
     "promise": {
-      "short": "The Pro Promise covers the difference if your membership doesn’t pay for itself.",
-      "chip_title": "The Pro Promise",
-      "chip_body": "If your Pro savings don’t add up to the cost of your membership, we’ll refund the difference.",
+      "chip_title": "Pro pays for itself. We promise.",
+      "chip_body": "If your Threads Cash and shipping savings don’t cover the cost of your annual membership, we’ll refund the difference.",
       "terms": "Pro Promise terms",
       "draft": "Draft · not visible to shoppers",
-      "counts": "Counts toward it: exclusive Pro pricing savings, Threads Cash earned and shipping credits used.",
-      "example_title": "Example year",
-      "example_cash": "Threads Cash",
-      "example_shipping": "Shipping credits used",
-      "example_total": "Membership value",
-      "example_refund": "We refund"
+      "example_title": "An example year",
+      "example_spend": "Eligible purchases",
+      "example_cash": "Threads Cash earned ({{ rate }})",
+      "example_shipping": "Shipping savings",
+      "example_total": "Qualifying membership value",
+      "example_fee": "Membership fee",
+      "example_refund": "Refunded at your membership anniversary"
     },
     "versus": {
       "benefit": "Benefit",
@@ -318,12 +299,12 @@
     "sort": "Sort"
   },
   "at_member": {
-    "join_free": "Join free",
+    "join_free": "Become a Member",
     "log_in": "Log in",
     "see_pro": "See Pro",
     "get_pro": "Get Pro",
     "tiers": {
-      "guest": "Guest",
+      "guest": "Standard",
       "member": "Member",
       "pro": "Pro",
       "wholesale": "Wholesale",
@@ -334,14 +315,20 @@
       "pro": "Pro price",
       "wholesale": "Wholesale price"
     },
+    "price_saving": {
+      "member": "Saving {{ percent }}% as a Member",
+      "pro": "Saving {{ percent }}% with Pro",
+      "wholesale": "Saving {{ percent }}% at wholesale"
+    },
     "bar": {
-      "guest_lead": "Members pay less",
+      "guest_lead": "Unlock the maker’s advantage",
       "guest_member_price": "Member price ",
-      "member_next_rate": "Pro adds {{ rate }} Threads Cash and a free shipment every month",
-      "member_next": "Pro adds Threads Cash and a free shipment every month",
+      "member_next_rate": "Lower prices, {{ rate }} back in Threads Cash and up to $15 off shipping every month",
+      "member_next": "Lower prices, Threads Cash and up to $15 off shipping every month",
       "pro_earning_rate": "Earning {{ rate }} Threads Cash",
       "pro_earning": "Earning Threads Cash",
       "pro_free_shipment": "free shipment available this month",
+      "pro_free_shipment_line": "Free shipment available this month",
       "wholesale_terms": "{{ terms }} terms"
     },
     "terms": {
@@ -351,21 +338,21 @@
     "modal": {
       "title": "Your pricing",
       "title_guest": "Member pricing",
-      "lede_guest": "Members pay less on most items. Joining is free.",
+      "lede_guest": "Become a free Member for better pricing on eligible blanks. No fees. No minimum orders.",
       "lede_member": "You're a Member. Here's what each level gets you.",
       "lede_pro": "You're a Pro member. Here's what each level gets you.",
       "lede_wholesale": "You buy at wholesale prices.",
       "your_level": "Your level",
       "free": "Free",
       "per_year": "{{ amount }}/yr",
-      "guest_desc": "List prices, bulk discounts from {{ amount }}",
+      "guest_desc": "Public prices, free shipping over {{ amount }}",
       "member_desc": "Member prices on everything · Member Deals",
       "pro_desc": "Pro prices, below member prices",
-      "pro_shipment": "1 free shipment every month",
+      "pro_shipment": "Up to $15 off shipping every month",
       "wholesale_desc": "Wholesale prices for approved businesses",
       "threads_cash_rate": "{{ rate }} Threads Cash",
       "free_shipping_over": "free shipping over {{ amount }}",
-      "footer_note": "Member checkout takes card, Apple Pay or PayPal. Bulk discounts for guests don't stack with member prices.",
+      "footer_note": "Member checkout takes card, Apple Pay or PayPal. The best eligible price applies; discounts don't stack.",
       "wholesale_link": "Buying for a business at volume? Apply for wholesale"
     },
     "menu": {
@@ -390,7 +377,7 @@
       "log_out": "Log out"
     },
     "cart": {
-      "guest_prompt": "Members pay less on most items.",
+      "guest_prompt": "Unlock the maker’s advantage. Become a free Member for better pricing on eligible blanks.",
       "away_from_free_shipping": "{{ amount }} away from free shipping",
       "free_shipping_unlocked": "Free shipping unlocked",
       "earns_threads_cash": "Earns {{ amount }} Threads Cash",
@@ -405,6 +392,9 @@
       "terms_pending": "Your terms are pending approval. Pay by card for now.",
       "terms_hold": "Your terms are on hold. Contact us before ordering on terms."
     }
+  },
+  "at_price": {
+    "percent_off": "{{ percent }}% off"
   },
   "at_favorites": {
     "title": "Favorites",
@@ -424,6 +414,10 @@
     "card_load_failed": "Couldn’t load colors. Try again.",
     "card_view_favorites": "View favorites",
     "card_colors": "Colors of {{ title }}"
+  },
+  "at_pdp": {
+    "all_colors": "All {{ count }} colors",
+    "fewer_colors": "Fewer colors"
   },
   "at_bulk_order": {
     "title": "Bulk order",
@@ -485,6 +479,8 @@
       },
       "add_empty": "Add to cart",
       "member_subtotal": "Member subtotal",
+      "pro_subtotal": "Pro subtotal",
+      "wholesale_subtotal": "Wholesale subtotal",
       "subtotal": "Subtotal",
       "color_column": "Color",
       "quantity_column": "Quantity",
@@ -534,6 +530,14 @@
         "other": "{{ count }} more"
       },
       "more_colors_hint": "Pick colors to add. Tap the heart on an added color to save it to your favorites.",
+      "view_photos": "View photos",
+      "view_photos_of": "View {{ color }} photos",
+      "view_all_photos": "View all photos",
+      "you_save": "You save {{ amount }}",
+      "regular_total": "Regular price",
+      "member_savings": "{{ amount }} in member savings",
+      "pro_savings": "{{ amount }} in Pro savings",
+      "wholesale_savings": "{{ amount }} in wholesale savings",
       "search_colors": "Search colors",
       "no_matching_colors": "No colors match “{{ query }}”.",
       "colors_loading": "Loading colors…",
@@ -550,29 +554,29 @@
     }
   },
   "at_discount_progress": {
-    "get_member_discounts": "Get member discounts",
-    "log_in_prompt": "Log in to see discounts.",
+    "get_member_discounts": "Become a free Member",
+    "log_in_prompt": "Log in to your account.",
     "log_in": "Log in",
     "tier_unlocked": "{{ tier }}",
-    "achievement_none": "10% Member Discount",
+    "achievement_none": "Standard shipping",
     "add_more_for": "Add {{ amount }} more for {{ benefit }}",
     "cart_condensed_status": "{{ amount }} away from {{ benefit }}",
-    "max_tier_reached": "25% Bulk Discount",
-    "non_sale_disclaimer": "Percentage discounts apply to non-discounted (full-price) items only.",
+    "max_tier_reached": "Free shipping unlocked",
+    "non_sale_disclaimer": "Based on your merchandise subtotal before taxes and shipping.",
     "browse_qualifying": "Shop qualifying items",
-    "info_open": "How member discounts apply",
+    "info_open": "How free shipping works",
     "info_close": "Close details",
     "preview_helper": "If you add your current selection, your cart would reach the progress shown in grey.",
-    "bulk_savings_title": "Bulk savings",
-    "bulk_savings_subtitle": "The more you spend, the more you save.",
-    "expand_savings_aria": "View savings tiers and details",
+    "bulk_savings_title": "Free shipping",
+    "bulk_savings_subtitle": "Free standard shipping on orders of $200 or more.",
+    "expand_savings_aria": "View free shipping details",
     "modal_got_it": "Got it",
     "unlocked_badge": "Unlocked",
-    "modal_unlocked_at": "You've unlocked this tier at {{ amount }}",
+    "modal_unlocked_at": "Unlocked at {{ amount }}",
     "modal_spend_for": "Spend {{ amount }} to reach {{ name }}",
     "modal_at": "at {{ amount }}",
     "modal_away": "{{ amount }} away",
-    "modal_footer_note": "Discounts apply to eligible items only. Shipping discount applies to standard shipping.",
+    "modal_footer_note": "Applies to standard shipping.",
     "node_applied": "{{ label }} applied"
   },
   "blocks": {
@@ -708,6 +712,10 @@
     "read_more": "Read more...",
     "search_input_label": "Search",
     "search_input_placeholder": "Search",
+    "header_search_prompt": "Search brand or style number",
+    "menu_featured_collection": "Featured collection",
+    "menu_explore_collection": "Explore collection",
+    "menu_shop_all_category": "Shop all {{ category }}",
     "search": "Search",
     "search_results": "Search results",
     "search_results_label": "Search results",

@@ -16,7 +16,12 @@
         width: block_settings.width,
         class_name: 'details__icon'
       %}
-      {{ block_settings.heading }}
+      {%- comment -%} Optional heading tag so a row (e.g. the product Description) is in the page outline. {%- endcomment -%}
+      {%- if block_settings.at_heading_tag == 'h2' or block_settings.at_heading_tag == 'h3' -%}
+        <{{ block_settings.at_heading_tag }} class="details__heading">{{ block_settings.heading }}</{{ block_settings.at_heading_tag }}>
+      {%- else -%}
+        {{ block_settings.heading }}
+      {%- endif -%}
       <span class="svg-wrapper icon-caret icon-animated">
         {{- 'icon-caret.svg' | inline_asset_content -}}
       </span>
@@ -54,6 +59,18 @@
       "id": "heading",
       "label": "t:settings.heading",
       "default": "t:text_defaults.accordion_heading"
+    },
+    {
+      "type": "select",
+      "id": "at_heading_tag",
+      "label": "Heading tag",
+      "info": "Puts the row title in the page outline. Looks the same either way.",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "h2", "label": "h2" },
+        { "value": "h3", "label": "h3" }
+      ],
+      "default": "none"
     },
     {
       "type": "checkbox",

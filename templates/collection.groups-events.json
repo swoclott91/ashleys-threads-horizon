@@ -1574,19 +1574,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -1604,14 +1604,8 @@
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
                         "padding-inline-end": 0,
-                        "show_favorite": true
-                      },
-                      "blocks": {}
-                    },
-                    "meta": {
-                      "type": "custom-liquid",
-                      "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_favorite": true,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
@@ -1621,15 +1615,24 @@
                         "custom_liquid": "<p class=\"at-tier-card__companions\"><span>Companion fits</span> <a href=\"/products/gildan-5000b-youth-heavy-cotton-100-cotton-t-shirt\">Youth 5000B</a> &middot; <a href=\"/products/gildan-5000l-women-s-heavy-cotton-100-cotton-t-shirt\">Women&rsquo;s 5000L</a></p>"
                       },
                       "blocks": {}
+                    },
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
+                      "settings": {
+                        "show_vendor": true,
+                        "show_specs": true
+                      },
+                      "blocks": {}
                     }
                   },
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 },
                 "gildan_3000": {
@@ -1709,19 +1712,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -1738,14 +1741,8 @@
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
                         "padding-inline-end": 0,
-                        "show_favorite": true
-                      },
-                      "blocks": {}
-                    },
-                    "meta": {
-                      "type": "custom-liquid",
-                      "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_favorite": true,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
@@ -1755,15 +1752,24 @@
                         "custom_liquid": "<p class=\"at-tier-card__companions\"><span>Companion fits</span> <a href=\"/products/gildan-3000b-youth-light-cotton-tee\">Youth 3000B</a></p>"
                       },
                       "blocks": {}
+                    },
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
+                      "settings": {
+                        "show_vendor": true,
+                        "show_specs": true
+                      },
+                      "blocks": {}
                     }
                   },
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 },
                 "port_pc54": {
@@ -1843,19 +1849,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -1872,14 +1878,8 @@
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
                         "padding-inline-end": 0,
-                        "show_favorite": true
-                      },
-                      "blocks": {}
-                    },
-                    "meta": {
-                      "type": "custom-liquid",
-                      "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_favorite": true,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
@@ -1889,15 +1889,24 @@
                         "custom_liquid": "<p class=\"at-tier-card__companions\"><span>Companion fits</span> <a href=\"/products/port-company-pc54y-youth-core-cotton-tee\">Youth PC54Y</a> &middot; <a href=\"/products/port-company-lpc54-women-s-core-cotton-tee\">Women&rsquo;s LPC54</a> &middot; <a href=\"/products/port-company-pc54t-tall-core-cotton-tee\">Tall PC54T</a></p>"
                       },
                       "blocks": {}
+                    },
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
+                      "settings": {
+                        "show_vendor": true,
+                        "show_specs": true
+                      },
+                      "blocks": {}
                     }
                   },
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 },
                 "gildan_8000": {
@@ -1977,19 +1986,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -2006,14 +2015,8 @@
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
                         "padding-inline-end": 0,
-                        "show_favorite": true
-                      },
-                      "blocks": {}
-                    },
-                    "meta": {
-                      "type": "custom-liquid",
-                      "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_favorite": true,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
@@ -2023,15 +2026,24 @@
                         "custom_liquid": "<p class=\"at-tier-card__companions\"><span>Companion fits</span> <a href=\"/products/gildan-8000b-youth-dryblend-50-cotton-50-poly-t-shirt\">Youth 8000B</a></p>"
                       },
                       "blocks": {}
+                    },
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
+                      "settings": {
+                        "show_vendor": true,
+                        "show_specs": true
+                      },
+                      "blocks": {}
                     }
                   },
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 }
               },
@@ -2577,19 +2589,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -2607,14 +2619,8 @@
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
                         "padding-inline-end": 0,
-                        "show_favorite": true
-                      },
-                      "blocks": {}
-                    },
-                    "meta": {
-                      "type": "custom-liquid",
-                      "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_favorite": true,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
@@ -2624,15 +2630,24 @@
                         "custom_liquid": "<p class=\"at-tier-card__companions\"><span>Companion fits</span> <a href=\"/products/gildan-64000b-youth-softstyle-t-shirt\">Youth 64000B</a> &middot; <a href=\"/products/gildan-64000l-softstyle-women-s-t-shirt\">Women&rsquo;s 64000L</a></p>"
                       },
                       "blocks": {}
+                    },
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
+                      "settings": {
+                        "show_vendor": true,
+                        "show_specs": true
+                      },
+                      "blocks": {}
                     }
                   },
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 },
                 "bella_3001": {
@@ -2712,19 +2727,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -2741,14 +2756,8 @@
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
                         "padding-inline-end": 0,
-                        "show_favorite": true
-                      },
-                      "blocks": {}
-                    },
-                    "meta": {
-                      "type": "custom-liquid",
-                      "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_favorite": true,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
@@ -2758,15 +2767,24 @@
                         "custom_liquid": "<p class=\"at-tier-card__companions\"><span>Companion fits</span> <a href=\"/products/bella-canvas-3001y-youth-jersey-short-sleeve-tee\">Youth 3001Y</a> &middot; <a href=\"/products/bella-canvas-6400-women-s-relaxed-jersey-short-sleeve-tee\">Women&rsquo;s relaxed 6400</a></p>"
                       },
                       "blocks": {}
+                    },
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
+                      "settings": {
+                        "show_vendor": true,
+                        "show_specs": true
+                      },
+                      "blocks": {}
                     }
                   },
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 },
                 "next_level_6210": {
@@ -2846,19 +2864,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -2875,14 +2893,8 @@
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
                         "padding-inline-end": 0,
-                        "show_favorite": true
-                      },
-                      "blocks": {}
-                    },
-                    "meta": {
-                      "type": "custom-liquid",
-                      "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_favorite": true,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
@@ -2892,15 +2904,24 @@
                         "custom_liquid": "<p class=\"at-tier-card__companions\"><span>Companion fits</span> <a href=\"/products/next-level-apparel-nl3312-youth-cvc-tee\">Youth NL3312</a></p>"
                       },
                       "blocks": {}
+                    },
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
+                      "settings": {
+                        "show_vendor": true,
+                        "show_specs": true
+                      },
+                      "blocks": {}
                     }
                   },
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 },
                 "comfort_colors_1717": {
@@ -2980,19 +3001,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -3009,14 +3030,8 @@
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
                         "padding-inline-end": 0,
-                        "show_favorite": true
-                      },
-                      "blocks": {}
-                    },
-                    "meta": {
-                      "type": "custom-liquid",
-                      "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_favorite": true,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
@@ -3026,15 +3041,24 @@
                         "custom_liquid": "<p class=\"at-tier-card__companions\"><span>Companion fits</span> <a href=\"/products/comfort-colors-9018-youth-heavyweight-ring-spun-tee\">Youth 9018</a></p>"
                       },
                       "blocks": {}
+                    },
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
+                      "settings": {
+                        "show_vendor": true,
+                        "show_specs": true
+                      },
+                      "blocks": {}
                     }
                   },
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 },
                 "port_pc450": {
@@ -3114,19 +3138,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -3143,14 +3167,8 @@
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
                         "padding-inline-end": 0,
-                        "show_favorite": true
-                      },
-                      "blocks": {}
-                    },
-                    "meta": {
-                      "type": "custom-liquid",
-                      "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_favorite": true,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
@@ -3160,15 +3178,24 @@
                         "custom_liquid": "<p class=\"at-tier-card__companions\"><span>Companion fits</span> <a href=\"/products/port-company-pc450y-youth-fan-favorite-tee\">Youth PC450Y</a> &middot; <a href=\"/products/port-company-lpc450-women-s-fan-favorite-tee\">Women&rsquo;s LPC450</a> &middot; <a href=\"/products/port-company-pc450td-toddler-fan-favorite-tee\">Toddler PC450TD</a></p>"
                       },
                       "blocks": {}
+                    },
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
+                      "settings": {
+                        "show_vendor": true,
+                        "show_specs": true
+                      },
+                      "blocks": {}
                     }
                   },
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 }
               },
@@ -3715,19 +3742,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -3745,14 +3772,8 @@
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
                         "padding-inline-end": 0,
-                        "show_favorite": true
-                      },
-                      "blocks": {}
-                    },
-                    "meta": {
-                      "type": "custom-liquid",
-                      "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_favorite": true,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
@@ -3762,15 +3783,24 @@
                         "custom_liquid": "<p class=\"at-tier-card__companions\"><span>Companion fits</span> <a href=\"/products/a4-a4nb3142-youth-cooling-performance-short-sleeve-tee\">Youth NB3142</a> &middot; <a href=\"/products/a4-a4nw3201-women-s-cooling-performance-short-sleeve-tee\">Women&rsquo;s NW3201</a></p>"
                       },
                       "blocks": {}
+                    },
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
+                      "settings": {
+                        "show_vendor": true,
+                        "show_specs": true
+                      },
+                      "blocks": {}
                     }
                   },
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 },
                 "port_pc380": {
@@ -3850,19 +3880,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -3879,14 +3909,8 @@
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
                         "padding-inline-end": 0,
-                        "show_favorite": true
-                      },
-                      "blocks": {}
-                    },
-                    "meta": {
-                      "type": "custom-liquid",
-                      "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_favorite": true,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
@@ -3896,15 +3920,24 @@
                         "custom_liquid": "<p class=\"at-tier-card__companions\"><span>Companion fits</span> <a href=\"/products/port-company-pc380y-youth-performance-tee\">Youth PC380Y</a> &middot; <a href=\"/products/port-company-lpc380-women-s-performance-tee\">Women&rsquo;s LPC380</a></p>"
                       },
                       "blocks": {}
+                    },
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
+                      "settings": {
+                        "show_vendor": true,
+                        "show_specs": true
+                      },
+                      "blocks": {}
                     }
                   },
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 },
                 "sport_tek_st350": {
@@ -3984,19 +4017,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -4013,14 +4046,8 @@
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
                         "padding-inline-end": 0,
-                        "show_favorite": true
-                      },
-                      "blocks": {}
-                    },
-                    "meta": {
-                      "type": "custom-liquid",
-                      "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_favorite": true,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
@@ -4030,15 +4057,24 @@
                         "custom_liquid": "<p class=\"at-tier-card__companions\"><span>Companion fits</span> <a href=\"/products/sport-tek-yst350-youth-posicharge-competitor-tee\">Youth YST350</a> &middot; <a href=\"/products/sport-tek-lst350-women-s-posicharge-competitor-tee\">Women&rsquo;s LST350</a> &middot; <a href=\"/products/sport-tek-tst350-tall-posicharge-competitor-tee\">Tall TST350</a></p>"
                       },
                       "blocks": {}
+                    },
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
+                      "settings": {
+                        "show_vendor": true,
+                        "show_specs": true
+                      },
+                      "blocks": {}
                     }
                   },
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 },
                 "sport_tek_st350ls": {
@@ -4118,19 +4154,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -4147,14 +4183,8 @@
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
                         "padding-inline-end": 0,
-                        "show_favorite": true
-                      },
-                      "blocks": {}
-                    },
-                    "meta": {
-                      "type": "custom-liquid",
-                      "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_favorite": true,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
@@ -4164,15 +4194,24 @@
                         "custom_liquid": "<p class=\"at-tier-card__companions\"><span>Companion fits</span> <a href=\"/products/sport-tek-yst350ls-youth-long-sleeve-posicharge-competitor-tee\">Youth YST350LS</a></p>"
                       },
                       "blocks": {}
+                    },
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
+                      "settings": {
+                        "show_vendor": true,
+                        "show_specs": true
+                      },
+                      "blocks": {}
                     }
                   },
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 },
                 "sport_tek_st550": {
@@ -4252,19 +4291,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -4281,14 +4320,8 @@
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
                         "padding-inline-end": 0,
-                        "show_favorite": true
-                      },
-                      "blocks": {}
-                    },
-                    "meta": {
-                      "type": "custom-liquid",
-                      "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_favorite": true,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
@@ -4298,15 +4331,24 @@
                         "custom_liquid": "<p class=\"at-tier-card__companions\"><span>Companion fits</span> <a href=\"/products/sport-tek-lst550-women-s-posicharge-competitor-polo\">Women&rsquo;s LST550</a></p>"
                       },
                       "blocks": {}
+                    },
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
+                      "settings": {
+                        "show_vendor": true,
+                        "show_specs": true
+                      },
+                      "blocks": {}
                     }
                   },
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 }
               },
@@ -4853,19 +4895,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -4883,14 +4925,8 @@
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
                         "padding-inline-end": 0,
-                        "show_favorite": true
-                      },
-                      "blocks": {}
-                    },
-                    "meta": {
-                      "type": "custom-liquid",
-                      "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_favorite": true,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
@@ -4900,15 +4936,24 @@
                         "custom_liquid": "<p class=\"at-tier-card__companions\"><span>Companion fits</span> <a href=\"/products/gildan-18000b-youth-heavy-blend-crewneck-sweatshirt\">Youth 18000B</a></p>"
                       },
                       "blocks": {}
+                    },
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
+                      "settings": {
+                        "show_vendor": true,
+                        "show_specs": true
+                      },
+                      "blocks": {}
                     }
                   },
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 },
                 "gildan_18500": {
@@ -4988,19 +5033,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -5017,14 +5062,8 @@
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
                         "padding-inline-end": 0,
-                        "show_favorite": true
-                      },
-                      "blocks": {}
-                    },
-                    "meta": {
-                      "type": "custom-liquid",
-                      "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_favorite": true,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
@@ -5034,15 +5073,24 @@
                         "custom_liquid": "<p class=\"at-tier-card__companions\"><span>Companion fits</span> <a href=\"/products/gildan-18500b-youth-heavy-blend-hooded-sweatshirt\">Youth 18500B</a></p>"
                       },
                       "blocks": {}
+                    },
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
+                      "settings": {
+                        "show_vendor": true,
+                        "show_specs": true
+                      },
+                      "blocks": {}
                     }
                   },
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 },
                 "gildan_sf000": {
@@ -5122,19 +5170,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -5151,14 +5199,8 @@
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
                         "padding-inline-end": 0,
-                        "show_favorite": true
-                      },
-                      "blocks": {}
-                    },
-                    "meta": {
-                      "type": "custom-liquid",
-                      "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_favorite": true,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
@@ -5168,15 +5210,24 @@
                         "custom_liquid": "<p class=\"at-tier-card__companions\"><span>Companion fits</span> <a href=\"/products/gildan-sf000b-youth-softstyle-midweight-crewneck-sweatshirt\">Youth SF000B</a></p>"
                       },
                       "blocks": {}
+                    },
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
+                      "settings": {
+                        "show_vendor": true,
+                        "show_specs": true
+                      },
+                      "blocks": {}
                     }
                   },
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 },
                 "gildan_18600": {
@@ -5256,19 +5307,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -5285,14 +5336,8 @@
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
                         "padding-inline-end": 0,
-                        "show_favorite": true
-                      },
-                      "blocks": {}
-                    },
-                    "meta": {
-                      "type": "custom-liquid",
-                      "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_favorite": true,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
@@ -5302,15 +5347,24 @@
                         "custom_liquid": "<p class=\"at-tier-card__companions\"><span>Companion fits</span> <a href=\"/products/gildan-18600b-youth-heavy-blend-full-zip-hooded-sweatshirt\">Youth 18600B</a></p>"
                       },
                       "blocks": {}
+                    },
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
+                      "settings": {
+                        "show_vendor": true,
+                        "show_specs": true
+                      },
+                      "blocks": {}
                     }
                   },
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 },
                 "port_pc78h": {
@@ -5390,19 +5444,19 @@
                         "show_sale_price_first": true,
                         "show_installments": false,
                         "show_tax_info": false,
-                        "type_preset": "custom",
+                        "type_preset": "h4",
                         "width": "100%",
                         "alignment": "left",
-                        "font": "var(--font-heading--family)",
-                        "font_size": "1.5rem",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
                         "line_height": "normal",
                         "letter_spacing": "normal",
                         "case": "none",
-                        "text_color": "#233d31",
-                        "padding-block-start": 4,
-                        "padding-block-end": 8,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
                         "padding-inline-start": 0,
-                        "padding-inline-end": 0
+                        "padding-inline-end": 0,
+                        "at_discount_pill": true
                       },
                       "blocks": {}
                     },
@@ -5419,14 +5473,8 @@
                         "padding-block-end": 0,
                         "padding-inline-start": 0,
                         "padding-inline-end": 0,
-                        "show_favorite": true
-                      },
-                      "blocks": {}
-                    },
-                    "meta": {
-                      "type": "custom-liquid",
-                      "settings": {
-                        "custom_liquid": "<div class=\"at-tier-card__meta\"><span>{{ closest.product.vendor }} &middot; {{ closest.product.title | remove_first: closest.product.vendor | strip }}</span><span class=\"at-tier-card__arrow\" aria-hidden=\"true\">{{ 'icon-arrow.svg' | inline_asset_content }}</span></div>"
+                        "show_favorite": true,
+                        "at_sale_badge": false
                       },
                       "blocks": {}
                     },
@@ -5436,15 +5484,24 @@
                         "custom_liquid": "<p class=\"at-tier-card__companions\"><span>Companion fits</span> <a href=\"/products/port-company-pc78yh-youth-core-fleece-pullover-hooded-sweatshirt\">Youth PC78YH</a> &middot; <a href=\"/products/port-company-lpc78h-women-s-core-fleece-pullover-hooded-sweatshirt\">Women&rsquo;s LPC78H</a> &middot; <a href=\"/products/port-company-pc78ht-tall-core-fleece-pullover-hooded-sweatshirt\">Tall PC78HT</a></p>"
                       },
                       "blocks": {}
+                    },
+                    "style_info": {
+                      "type": "_product-card-style-info",
+                      "name": "Style info",
+                      "settings": {
+                        "show_vendor": true,
+                        "show_specs": true
+                      },
+                      "blocks": {}
                     }
                   },
                   "block_order": [
                     "heading",
                     "description",
-                    "companions",
-                    "price",
                     "gallery",
-                    "meta"
+                    "price",
+                    "style_info",
+                    "companions"
                   ]
                 }
               },
@@ -5704,106 +5761,9 @@
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "product_card_group_wVyTd8": {
-              "type": "_product-card-group",
-              "name": "t:names.group",
-              "settings": {
-                "content_direction": "row",
-                "vertical_on_mobile": true,
-                "horizontal_alignment": "flex-start",
-                "vertical_alignment": "center",
-                "align_baseline": false,
-                "horizontal_alignment_flex_direction_column": "flex-start",
-                "vertical_alignment_flex_direction_column": "flex-start",
-                "gap": 6,
-                "width": "fit-content",
-                "custom_width": 100,
-                "width_mobile": "fit-content",
-                "custom_width_mobile": 100,
-                "height": "custom",
-                "custom_height": 6,
-                "background_media": "none",
-                "background_color": "",
-                "video_position": "cover",
-                "background_image_position": "cover",
-                "custom_mobile_media": false,
-                "background_media_mobile": "image",
-                "background_image_position_mobile": "cover",
-                "video_position_mobile": "cover",
-                "toggle_overlay": false,
-                "overlay_color": "#00000026",
-                "overlay_style": "solid",
-                "gradient_direction": "to top",
-                "border": "none",
-                "border_width": 1,
-                "border_opacity": 100,
-                "border_color": "",
-                "border_radius": 0,
-                "link": "{{ closest.product.url }}",
-                "open_in_new_tab": false,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {
-                "image_LAYWBq": {
-                  "type": "image",
-                  "name": "t:names.image",
-                  "settings": {
-                    "image": "{{ closest.product.metafields.custom.brand_image.value }}",
-                    "link": "{{ closest.product.url }}",
-                    "image_ratio": "adapt",
-                    "width": "custom",
-                    "custom_width": 20,
-                    "width_mobile": "custom",
-                    "custom_width_mobile": 25,
-                    "height": "fit",
-                    "border": "none",
-                    "border_width": 1,
-                    "border_opacity": 100,
-                    "border_color": "",
-                    "border_radius": 0,
-                    "padding-block-start": 0,
-                    "padding-block-end": 0,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0,
-                    "hover_scale": false,
-                    "hover_tint_color": ""
-                  },
-                  "blocks": {}
-                }
-              },
-              "block_order": [
-                "image_LAYWBq"
-              ]
-            },
-            "product_title_4nY4eT": {
-              "type": "product-title",
-              "name": "t:names.product_title",
-              "settings": {
-                "width": "100%",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "rte",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "text_color": "",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 4,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
+                "padding-inline-end": 0,
+                "show_favorite": true,
+                "at_sale_badge": false
               },
               "blocks": {}
             },
@@ -5825,7 +5785,8 @@
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
-                "padding-inline-end": 0
+                "padding-inline-end": 0,
+                "at_discount_pill": true
               },
               "blocks": {}
             },
@@ -5842,13 +5803,22 @@
                 "product_swatches_padding_right": 0
               },
               "blocks": {}
+            },
+            "style_info": {
+              "type": "_product-card-style-info",
+              "name": "Style info",
+              "settings": {
+                "show_vendor": true,
+                "show_specs": true,
+                "tile": true
+              },
+              "blocks": {}
             }
           },
           "block_order": [
             "card-gallery",
-            "product_card_group_wVyTd8",
-            "product_title_4nY4eT",
             "price_EzJzMm",
+            "style_info",
             "swatches"
           ]
         }
@@ -5861,8 +5831,8 @@
         "products_per_page": 12,
         "product_grid_width": "centered",
         "full_width_on_mobile": true,
-        "columns_gap_horizontal": 16,
-        "columns_gap_vertical": 24,
+        "columns_gap_horizontal": 20,
+        "columns_gap_vertical": 20,
         "padding-inline-start": 0,
         "padding-inline-end": 0,
         "background_color": "",

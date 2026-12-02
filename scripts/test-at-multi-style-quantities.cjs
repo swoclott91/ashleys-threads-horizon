@@ -180,8 +180,9 @@ test('two variants with the same labels never share a cell', async () => {
 test('the draft is keyed by variant ID across a third option and follows the selection', async () => {
   const { QuantityDraft } = await core;
   const variants = new Map([
-    ['601', { id: '601', available: true, price: 500, quantityRule: rule() }],
-    ['603', { id: '603', available: true, price: 700, quantityRule: rule() }],
+    ['601', { id: '601', available: true, price: 500, compareAtPrice: 800, quantityRule: rule() }],
+    // A compare-at price at or below the price is not a saving.
+    ['603', { id: '603', available: true, price: 700, compareAtPrice: 600, quantityRule: rule() }],
     ['701', { id: '701', available: true, price: 100, quantityRule: rule() }],
   ]);
   const draft = new QuantityDraft();
@@ -193,7 +194,7 @@ test('the draft is keyed by variant ID across a third option and follows the sel
   assert.equal(draft.get('603'), '3');
   assert.deepEqual(draft.summarize((id) => variants.get(id)), {
     items: [{ id: '601', quantity: 2 }, { id: '603', quantity: 3 }, { id: '701', quantity: 4 }],
-    invalid: [], count: 9, subtotal: 2 * 500 + 3 * 700 + 400,
+    invalid: [], count: 9, subtotal: 2 * 500 + 3 * 700 + 400, savings: 2 * (800 - 500),
   });
   assert.equal(draft.summarize((id) => variants.get(id), { productId: '1' }).count, 5);
 
@@ -571,4 +572,28 @@ test('the color catalog lists every color in option order with safe swatches onl
   assert.equal(matchesColorQuery('Crème', 'creme'), true);
   assert.equal(matchesColorQuery('Black', '  '), true);
   assert.equal(matchesColorQuery('Black', 'red'), false);
+});
+
+test('keeps a colour lead photo only for the colour it belongs to', async () => {
+  const { loadColorVariants, buildStyleGrid, normalizeColorBatch } = await core;
+  const options = [
+    { name: 'Color', values: [['11', 'Black'], ['12', 'Navy']] },
+    { name: 'Size', values: [['21', 'S']] },
+  ];
+  const base = product({ colorPosition: 1, sizePosition: 2, options, variants: [['501', ['11', '21']], ['502', ['12', '21']]] });
+  const withPhoto = (colorId, src) => async (ids) => ({ ...(await base.fetchBatch(ids)), colorImage: { colorId, src } });
+
+  const black = await loadColorVariants({ colorId: '11', colorPosition: 1, fetchBatch: withPhoto('11', '//cdn.shopify.com/black.jpg') });
+  assert.equal(black.image, '//cdn.shopify.com/black.jpg');
+  const grid = buildStyleGrid({ colors: [{ optionValueId: '11', name: 'Black', swatchBackground: null }] }, new Map([['11', black]]));
+  assert.equal(grid.rows[0].image, '//cdn.shopify.com/black.jpg');
+
+  // A photo of another colour (Shopify fell back) is ignored.
+  const navy = await loadColorVariants({ colorId: '12', colorPosition: 1, fetchBatch: withPhoto('11', '//cdn.shopify.com/black.jpg') });
+  assert.equal(navy.image, null);
+
+  const raw = await base.fetchBatch(['11']);
+  assert.equal(normalizeColorBatch({ ...raw, colorImage: { colorId: '11', src: 'javascript:alert(1)' } }).colorImage, null);
+  assert.equal(normalizeColorBatch({ ...raw, colorImage: { colorId: 11, src: '//cdn.shopify.com/a.jpg' } }).colorImage, null);
+  assert.equal(normalizeColorBatch(raw).colorImage, null);
 });

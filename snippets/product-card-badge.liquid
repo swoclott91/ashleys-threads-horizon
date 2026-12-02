@@ -1,8 +1,10 @@
 {%- doc -%}
   Resolves and renders the highest-priority badge for a product card or media gallery.
+  Member catalog compare-at prices are guest prices. The `member-sale` product tag opts a promotion into the Sale badge for tier catalogs.
 
   @param {object} product - Product resource used to determine badge eligibility.
   @param {string} [featured_label] - Editor-chosen badge, such as "Ashley’s Choice". Shown ahead of the sale and tag badges; sold out still wins.
+  @param {boolean} [hide_sale] - Skip the Sale badge (the card shows a discount pill by its price instead). Tag badges can then show.
 {%- enddoc -%}
 
 {%- liquid
@@ -11,6 +13,16 @@
 
   if product != blank
     assign featured_label = featured_label | strip
+    assign show_sale_badge = false
+
+    unless hide_sale
+      capture at_on_sale
+        render 'at-sale-eligible', product: product
+      endcapture
+      if at_on_sale == 'true'
+        assign show_sale_badge = true
+      endif
+    endunless
 
     if product.available == false
       assign badge_label = 'content.product_badge_sold_out' | t
@@ -18,7 +30,7 @@
     elsif featured_label != blank
       assign badge_label = featured_label
       assign badge_class = 'product-badges__badge--featured'
-    elsif product.compare_at_price > product.price
+    elsif show_sale_badge
       assign badge_label = 'content.product_badge_sale' | t
       assign badge_class = 'color-custom-badge-sale'
     else

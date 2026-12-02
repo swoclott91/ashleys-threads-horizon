@@ -1,0 +1,102 @@
+{%- doc -%}
+  Access Threads: product page title, "GILDAN · 64000" over "Softstyle T-Shirt".
+
+  The heading's text stays the full product name ("Gildan 64000 Softstyle T-Shirt"), which is
+  how resellers search; the brand and style number only look like a small label above the
+  name. The brand links to its collection when the product has one (custom.brand metafield).
+
+  The product page shows the title twice (a phone header above the gallery and the desktop
+  details column), each hidden at the other size. Only one copy is a real <h1>: set
+  "Heading" to "h1" on one and "role" on the other, which keeps a level-1 heading for screen
+  readers on both layouts without a second <h1> in the page.
+
+  Style number: the first word of the title when it contains a digit and more words follow
+  (same rule as assets/at-bulk-display.js splitStyleTitle). A title that starts with the
+  brand ("Gildan 64000 ...") has the brand removed first.
+
+  @example
+  {% content_for 'block', type: 'at-product-title', id: 'title' %}
+{%- enddoc -%}
+{%- liquid
+  assign product = closest.product
+  if request.visual_preview_mode and product == blank
+    assign product = collections.all.products.first
+  endif
+
+  assign at_vendor = product.vendor | strip
+  assign at_rest = product.title | strip
+  if at_vendor != blank
+    assign at_prefix = at_vendor | downcase | append: ' '
+    assign at_start = at_rest | downcase | slice: 0, at_prefix.size
+    if at_start == at_prefix
+      assign at_rest = at_rest | slice: at_prefix.size, at_rest.size | strip
+    endif
+  endif
+
+  assign at_style = ''
+  assign at_name = at_rest
+  assign at_words = at_rest | split: ' '
+  if at_words.size > 1
+    assign at_first = at_words | first
+    assign at_no_digits = at_first | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9'
+    if at_no_digits.size < at_first.size
+      assign at_style = at_first
+      assign at_name = at_rest | slice: at_first.size, at_rest.size | strip
+    endif
+  endif
+
+  assign at_brand_collection = product.metafields.custom.brand.value.collection.value
+-%}
+{%- if product != blank -%}
+  <div class="at-pdp-title" {{ block.shopify_attributes }}>
+    {%- if block.settings.heading_tag == 'role' -%}
+      <p class="at-pdp-title__heading" role="heading" aria-level="1">
+    {%- else -%}
+      <h1 class="at-pdp-title__heading">
+    {%- endif -%}
+    {%- if at_vendor != blank or at_style != blank -%}
+      <span class="at-pdp-title__eyebrow">
+        {%- if at_vendor != blank -%}
+          {%- if at_brand_collection.url != blank -%}
+            <a class="at-pdp-title__brand" href="{{ at_brand_collection.url }}">{{ at_vendor | escape }}</a>
+          {%- else -%}
+            <span class="at-pdp-title__brand">{{ at_vendor | escape }}</span>
+          {%- endif -%}
+        {%- endif -%}
+        {%- if at_style != blank %} <span class="at-pdp-title__style">{{ at_style | escape }}</span>{%- endif -%}
+      </span>
+      {{- ' ' -}}
+    {%- endif -%}
+    <span class="at-pdp-title__name">{{ at_name | escape }}</span>
+    {%- if block.settings.heading_tag == 'role' -%}
+      </p>
+    {%- else -%}
+      </h1>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "AT Product title",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading",
+      "info": "Use h1 on one copy of the title only; the other copy uses role.",
+      "options": [
+        { "value": "h1", "label": "h1" },
+        { "value": "role", "label": "role (level 1, not an h1 tag)" }
+      ],
+      "default": "h1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "AT Product title"
+    }
+  ]
+}
+{% endschema %}

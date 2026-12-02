@@ -10,6 +10,15 @@
   Member prices, the badge and benefits then render. After about 3 minutes it stops and asks
   the customer to refresh later.
 
+  Membership is a choice, not a side effect of signing in (Wagner `MEMBER_JOIN_BY_CHOICE`), so a
+  signed-in customer without a location is usually just a customer at guest prices. The notice
+  starts only with a sign of joining:
+  - in Liquid (`data-at-join-signal`): the `wagner.tier` metafield (set up, location not current
+    yet), the join form's `join:member` tag, or a business project answer (any `use:*` but
+    `use:personal`, from `wagner.onboarding_q1` or the tags);
+  - in the script: a join click this browser session (sessionStorage `at-join-pending:<id>`,
+    written by assets/at-join.js and the project cards).
+
   Hidden in the theme editor, where the "Preview tier as" setting stands in for a real tier.
 {%- enddoc -%}
 {%- liquid
@@ -19,6 +28,24 @@
       assign at_setup_show = true
     endunless
   endif
+  assign at_setup_signal = false
+  if at_setup_show
+    assign at_setup_tier = customer.metafields.wagner.tier.value | default: '' | strip
+    assign at_setup_q1 = customer.metafields.wagner.onboarding_q1.value | default: '' | strip
+    if at_setup_tier != blank or customer.tags contains 'join:member'
+      assign at_setup_signal = true
+    elsif at_setup_q1 != blank and at_setup_q1 != 'use:personal'
+      assign at_setup_signal = true
+    else
+      for at_setup_tag in customer.tags
+        assign at_setup_prefix = at_setup_tag | slice: 0, 4
+        if at_setup_prefix == 'use:' and at_setup_tag != 'use:personal'
+          assign at_setup_signal = true
+          break
+        endif
+      endfor
+    endif
+  endif
 -%}
 {%- if at_setup_show -%}
   <div
@@ -26,6 +53,7 @@
     data-at-member-setup-notice
     data-section-url="{{ routes.root_url }}"
     data-customer="{{ customer.id }}"
+    data-at-join-signal="{{ at_setup_signal }}"
     role="status"
     aria-live="polite"
     hidden

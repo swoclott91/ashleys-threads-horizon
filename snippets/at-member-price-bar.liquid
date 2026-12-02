@@ -79,13 +79,9 @@
   endif
 
   comment
-    Guest bulk entry point: first guest milestone (Shopify discount), else today's $150.
+    Guest row: the free-shipping threshold ($200; the bulk discount ladder is retired).
   endcomment
-  assign at_bulk_from = 15000
-  assign at_guest_first = at_tt.guest.milestones.first.threshold
-  if at_guest_first != blank
-    assign at_bulk_from = at_guest_first | times: 100 | round
-  endif
+  assign at_bulk_from = 20000
   assign at_bulk_from_money = at_bulk_from | money_without_trailing_zeros
 
   comment
@@ -113,6 +109,12 @@
   type="module"
 ></script>
 
+{%- comment -%}
+  Pros see a line only when there is a free shipment to use: Threads Cash per item is too small
+  to matter on the product page (the cart strip shows what the whole order earns), and the
+  "Saving 44% with Pro" badge on the price already confirms the membership.
+{%- endcomment -%}
+{%- unless at_tier == 'pro' and at_ship_valid == false -%}
 <div
   class="at-mbar at-mbar--{{ at_tier }}"
   data-testid="at-member-price-bar"
@@ -138,7 +140,7 @@
           </span>
         {%- endif -%}
       </button>
-      <a class="at-mbar__link" href="{{ at_join_url }}">{{ 'at_member.join_free' | t }}</a>
+      {%- render 'at-join-cta', class: 'at-mbar__link button-unstyled', wrapper_class: 'at-mbar__join' -%}
       {%- unless customer -%}
         <span class="at-mbar__dot" aria-hidden="true">·</span>
         <a class="at-mbar__link" href="{{ routes.account_login_url }}">{{ 'at_member.log_in' | t }}</a>
@@ -169,14 +171,7 @@
         aria-haspopup="dialog"
         aria-controls="{{ at_dialog_id }}"
       >
-        <span class="at-mbar__text">
-          {%- if at_pro_rate_pct != blank -%}
-            {{ 'at_member.bar.pro_earning_rate' | t: rate: at_pro_rate_pct }}
-          {%- else -%}
-            {{ 'at_member.bar.pro_earning' | t }}
-          {%- endif -%}
-          {%- if at_ship_valid %} · {{ 'at_member.bar.pro_free_shipment' | t }}{% endif -%}
-        </span>
+        <span class="at-mbar__text">{{ 'at_member.bar.pro_free_shipment_line' | t }}</span>
       </button>
     {%- when 'wholesale' -%}
       <button
@@ -197,6 +192,7 @@
       </button>
   {%- endcase -%}
 </div>
+{%- endunless -%}
 
 <dialog
   id="{{ at_dialog_id }}"
@@ -298,7 +294,7 @@
 
     {%- if at_tier == 'guest' -%}
       <div class="at-pmodal__actions">
-        <a class="button" href="{{ at_join_url }}">{{ 'at_member.join_free' | t }}</a>
+        {%- render 'at-join-cta', class: 'button' -%}
         {%- unless customer -%}
           <a class="button button-secondary" href="{{ routes.account_login_url }}">{{ 'at_member.log_in' | t }}</a>
         {%- endunless -%}

@@ -57,6 +57,17 @@
       assign ratio = product.featured_media.preview_image.aspect_ratio | default: '1'
   endcase
 
+  # Tall 2:3 photos (SanMar) frame heads and hats near the top, so a centred 4:5 or square crop
+  # grazes the hairline or the crown. Anchor them to the top; the trim comes off the bottom,
+  # giving the same headroom as the native 4:5 (S&S) shots beside them.
+  assign at_cg_top = false
+  if block_settings.image_ratio == 'portrait' or block_settings.image_ratio == 'square'
+    assign at_cg_media = featured_media_override | default: product.featured_media
+    if at_cg_media.preview_image.aspect_ratio < 0.75
+      assign at_cg_top = true
+    endif
+  endif
+
   if block_settings.image_ratio == 'adapt' and block_settings.constrain_to_viewport
     if block_settings.constrain_to_viewport != ''
       assign constrain_to_viewport = true
@@ -67,7 +78,7 @@
 
 <div
   ref="cardGallery"
-  class="card-gallery card-gallery-{{ block.id }} spacing-style border-style{% if has_badges %} card-gallery--badge-{{ badge_position }}{% endif %}"
+  class="card-gallery card-gallery-{{ block.id }} spacing-style border-style{% if at_cg_top %} card-gallery--anchor-top{% endif %}{% if has_badges %} card-gallery--badge-{{ badge_position }}{% endif %}"
   style="
     {% render 'border-override', settings: block_settings %}
     {% render 'spacing-style', settings: block_settings %}
@@ -247,6 +258,10 @@
 {% render 'product-media-container-styles' %}
 
 {% stylesheet %}
+  .card-gallery--anchor-top :is(img, video) {
+    object-position: center top;
+  }
+
   .card-gallery {
     position: relative;
     overflow: hidden;

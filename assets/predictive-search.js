@@ -52,7 +52,7 @@ class PredictiveSearchComponent extends Component {
     if (dialog) {
       document.addEventListener('keydown', this.#handleKeyboardShortcut, { signal });
       dialog.addEventListener(DialogCloseEvent.eventName, this.#handleDialogClose, { signal });
-      dialog.addEventListener(DialogOpenEvent.eventName, this.#handleDialogOpen, { signal, once: true });
+      dialog.addEventListener(DialogOpenEvent.eventName, this.#handleDialogOpen, { signal });
 
       this.addEventListener('click', this.#handleModalClick, { signal });
     }
@@ -112,9 +112,9 @@ class PredictiveSearchComponent extends Component {
   };
 
   #loadEmptyState() {
-    if (this.#emptyStateLoaded) return;
+    if (this.#emptyStateLoaded || this.refs.searchInput.value.trim()) return;
     this.#emptyStateLoaded = true;
-    this.resetSearch(false);
+    this.#resetSearch();
   }
 
   get #allResultsItems() {
@@ -450,4 +450,53 @@ class PredictiveSearchComponent extends Component {
 
 if (!customElements.get('predictive-search-component')) {
   customElements.define('predictive-search-component', PredictiveSearchComponent);
+}
+
+/**
+ * @extends {Component<{ searchInput: HTMLInputElement }>}
+ */
+class HeaderSearchForm extends Component {
+  requiredRefs = ['searchInput'];
+
+  /** @param {Event} event */
+  openSearch(event) {
+    if (event instanceof InputEvent && event.isComposing) return;
+
+    const modal = document.getElementById('search-modal');
+    if (!(modal instanceof DialogComponent)) return;
+
+    const dialog = modal.querySelector('dialog');
+    const modalInput = dialog?.querySelector('input[type="search"]');
+    if (!dialog || !(modalInput instanceof HTMLInputElement)) return;
+
+    event.preventDefault();
+    if (dialog.open || dialog.hasAttribute('data-header-search-anchor')) return;
+
+    const { searchInput } = this.refs;
+    const { top, left, width } = searchInput.getBoundingClientRect();
+    dialog.setAttribute('data-header-search-anchor', '');
+    dialog.style.setProperty('--header-search-anchor-top', `${top}px`);
+    dialog.style.setProperty('--header-search-anchor-center', `${left + width / 2}px`);
+
+    modalInput.value = searchInput.value;
+    modal.addEventListener(DialogOpenEvent.eventName, () => {
+      searchInput.value = '';
+      if (modalInput.value.trim()) {
+        const end = modalInput.value.length;
+        modalInput.setSelectionRange(end, end);
+        modalInput.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }));
+      }
+    }, { once: true });
+    modal.addEventListener(DialogCloseEvent.eventName, () => {
+      dialog.removeAttribute('data-header-search-anchor');
+      dialog.style.removeProperty('--header-search-anchor-top');
+      dialog.style.removeProperty('--header-search-anchor-center');
+    }, { once: true });
+
+    modal.showDialog();
+  }
+}
+
+if (!customElements.get('header-search-form')) {
+  customElements.define('header-search-form', HeaderSearchForm);
 }

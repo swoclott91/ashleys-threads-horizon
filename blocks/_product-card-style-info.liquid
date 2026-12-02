@@ -1,0 +1,336 @@
+{%- doc -%}
+  Text-only product identity for product cards, built for resellers who shop by brand and
+  style number. Replaces the vendor logo + full title pair with three quiet lines:
+
+    GILDAN · 64000          brand (optional) and style number
+    Softstyle T-Shirt       short style name, linked to the product
+    4.5 oz · S–5XL          fabric weight and size range, when known
+
+  Catalog titles lead with the style number ("64000 Softstyle T-Shirt"), so the first word is
+  the style number when it contains a digit; otherwise the whole title is used as the name.
+{%- enddoc -%}
+{%- liquid
+  assign product = closest.product
+  if request.visual_preview_mode and product == blank
+    assign product = collections.all.products.first
+  endif
+
+  assign at_si_style = ''
+  assign at_si_name = 'placeholders.product_title' | t
+  assign at_si_vendor = ''
+  if block.settings.show_vendor and product.vendor != blank
+    assign at_si_vendor = product.vendor
+  endif
+  if product != blank
+    assign at_si_title = product.title | remove_first: product.vendor | strip
+    assign at_si_first = at_si_title | split: ' ' | first
+    assign at_si_digits = at_si_first | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9'
+    if at_si_digits.size < at_si_first.size
+      assign at_si_style = at_si_first
+      assign at_si_name = at_si_title | remove_first: at_si_first | strip
+    else
+      assign at_si_name = at_si_title
+    endif
+  endif
+
+  assign at_si_specs = ''
+  if block.settings.show_specs and product != blank
+    assign at_si_weight_field = product.metafields.custom.fabric_oz
+    if at_si_weight_field.type == 'weight'
+      assign at_si_weight = at_si_weight_field.value.value | plus: 0
+      if at_si_weight > 0
+        assign at_si_specs = at_si_weight_field | metafield_text
+      endif
+    else
+      assign at_si_weight = at_si_weight_field.value | plus: 0
+      if at_si_weight > 0
+        assign at_si_specs = 'products.feature_badges.fabric_weight' | t: weight: at_si_weight
+      endif
+    endif
+
+    assign at_si_sizes = product.metafields.custom.size_range_display.value | strip
+    if at_si_sizes != blank
+      if at_si_specs != blank
+        assign at_si_specs = at_si_specs | append: ' · '
+      endif
+      assign at_si_specs = at_si_specs | append: at_si_sizes
+    endif
+  endif
+-%}
+
+<div class="at-style-info{% if block.settings.tile %} at-style-info--tile{% endif %}" {{ block.shopify_attributes }}>
+  {%- if at_si_vendor != blank or at_si_style != blank -%}
+    <p class="at-style-info__eyebrow">
+      {%- if at_si_vendor != blank -%}
+        <span class="at-style-info__vendor">{{ at_si_vendor | escape }}</span>
+      {%- endif -%}
+      {%- if at_si_vendor != blank and at_si_style != blank -%}
+        <span class="at-style-info__dot" aria-hidden="true"> · </span>
+      {%- endif -%}
+      {%- if at_si_style != blank -%}
+        <span class="at-style-info__style">{{ at_si_style | escape }}</span>
+      {%- endif -%}
+    </p>
+  {%- endif -%}
+  <p class="at-style-info__name" role="heading" aria-level="3">
+    <a href="{{ product.url }}" class="at-style-info__link">{{ at_si_name | escape }}</a>
+  </p>
+  {%- if at_si_specs != blank -%}
+    <p class="at-style-info__specs">{{ at_si_specs | escape }}</p>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  /*
+    Card hierarchy (cards that use this block), price first under the photo:
+      1. Price: the only bold element. Cents stay full size: on 200-piece orders they are margin.
+      2. Brand · style, then name: one identity block, the reseller's lookup key.
+      3. Discount pill, compare-at, specs, swatches: quiet supporting detail.
+    Every line above the name is one line tall, so prices line up across a row without reserved space.
+  */
+  .at-style-info {
+    --at-si-name-size: 0.9375rem;
+
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-inline-size: 0;
+    inline-size: 100%;
+    margin-block-start: 2px;
+  }
+
+  .at-style-info p {
+    margin: 0;
+  }
+
+  .at-style-info__eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    color: rgb(var(--color-foreground-rgb) / 0.6);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .at-style-info__style {
+    color: rgb(var(--color-foreground-rgb) / 0.85);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .at-style-info__name {
+    --at-si-name-lh: 1.3em;
+
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: var(--at-si-name-size);
+    font-weight: 500;
+    line-height: var(--at-si-name-lh);
+    color: var(--color-foreground);
+    text-wrap: pretty;
+  }
+
+  .at-style-info__specs {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Price row: price, compare-at and discount pill on one line; any notes wrap below. */
+  .product-card:has(.at-style-info) product-price {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    column-gap: 8px;
+    row-gap: 2px;
+    margin-block-start: 8px;
+    font-size: 1.0625rem;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    container-type: inline-size;
+  }
+
+  /* Narrow cards (phones, 6–7 across carousels): the pill carries the saving, so compare-at steps aside. */
+  @container (max-width: 190px) {
+    .product-card:has(.at-style-info) product-price:has(.at-price-pill) .compare-at-price {
+      display: none;
+    }
+  }
+
+  .product-card:has(.at-style-info) product-price > :is([ref='priceContainer'], .at-price-pill) {
+    flex: 0 0 auto;
+    inline-size: auto;
+  }
+
+  .product-card:has(.at-style-info) product-price > :not([ref='priceContainer'], .at-price-pill) {
+    flex-basis: 100%;
+  }
+
+  /* The h4 preset sizes the price's inner wrapper directly; hand it back to product-price. */
+  .product-card:has(.at-style-info) product-price.h4 > :not(.at-price-pill) {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .product-card:has(.at-style-info) product-price .price {
+    font-size: inherit;
+    font-weight: 700;
+    color: var(--color-foreground);
+  }
+
+  .product-card:has(.at-style-info) product-price .compare-at-price {
+    margin-inline-start: 4px;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: rgb(var(--color-foreground-rgb) / 0.5);
+  }
+
+  /* Swatches: a smaller, quieter row; they hint at range rather than ask for a choice. */
+  .product-card:has(.at-style-info) product-swatches {
+    /* Card swatches scale from these unitless theme values (snippets/swatch-styles). */
+    --variant-picker-swatch-width-unitless: 28;
+    --variant-picker-swatch-height-unitless: 28;
+
+    margin-block-start: 2px;
+    font-size: 0.8125rem;
+    color: rgb(var(--color-foreground-rgb) / 0.6);
+  }
+
+  /*
+    Fieldsets default to min-width: min-content, so on narrow cards with long colour lists the swatch row
+    grew to its full length, the overflow list saw room for everything, and the "+72" count never appeared.
+  */
+  .product-card:has(.at-style-info) swatches-variant-picker-component :is(form, fieldset, overflow-list) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  /* Colour count: range is a buying reason for resellers, so the "+72" reads as content, not a hint. */
+  .product-card:has(.at-style-info) .hidden-swatches__count {
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: rgb(var(--color-foreground-rgb) / 0.85);
+  }
+
+  @media screen and (max-width: 749px) {
+    .at-style-info {
+      --at-si-name-size: 0.875rem;
+    }
+
+    .product-card:has(.at-style-info) product-price {
+      font-size: 1rem;
+    }
+
+    /* Narrow cards: the pill carries the saving, so the compare-at price steps aside to keep one line. */
+    .product-card:has(.at-style-info) product-price:has(.at-price-pill) .compare-at-price {
+      display: none;
+    }
+  }
+
+  /*
+    Tile look (setting): the home page card. Outlined, rounded tile in brand green on the warm
+    page surface. Re-pointing the foreground color re-inks everything inside the card at once.
+  */
+  main:has(.at-style-info--tile) {
+    background: var(--at-membership-surface, #fcf0e5);
+  }
+
+  .product-card:has(.at-style-info--tile) {
+    --color-foreground: rgb(36 62 52);
+    --color-foreground-rgb: 36 62 52;
+    --at-tile-pad: 12px;
+  }
+
+  .product-card:has(.at-style-info--tile) .product-card__content {
+    border: 1px solid rgb(152 123 99 / 0.28);
+    border-radius: 12px;
+    overflow: hidden;
+    padding-block-end: var(--at-tile-pad);
+    background: #f5e4d4;
+  }
+
+  /* Photo well: catalog shots sit on white, so multiply them onto the deeper tan like the home page. */
+  .product-card:has(.at-style-info--tile) :is(.card-gallery, .card-gallery slideshow-container) {
+    background: #efdbc7;
+  }
+
+  .product-card:has(.at-style-info--tile) .card-gallery :is(img, video) {
+    mix-blend-mode: multiply;
+  }
+
+  .product-card:has(.at-style-info--tile) :is(product-price, .at-style-info, product-swatches) {
+    padding-inline: var(--at-tile-pad);
+  }
+
+  .product-card:has(.at-style-info--tile) product-price {
+    font-family: var(--font-heading--family);
+    font-size: 1.125rem;
+  }
+
+  .product-card:has(.at-style-info--tile) product-swatches {
+    --variant-picker-swatch-width-unitless: 30;
+    --variant-picker-swatch-height-unitless: 30;
+  }
+
+  @media screen and (max-width: 749px) {
+    .product-card:has(.at-style-info--tile) {
+      --at-tile-pad: 8px;
+    }
+
+    .product-card:has(.at-style-info--tile) product-price {
+      font-size: 1rem;
+    }
+  }
+
+  .at-style-info__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .at-style-info__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .at-style-info__specs {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: rgb(var(--color-foreground-rgb) / 0.62);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Style info",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show brand name",
+      "info": "Turn off on brand pages, where every product shares the brand.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_specs",
+      "label": "Show fabric weight and size range",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "tile",
+      "label": "Home page tile look",
+      "info": "Outlined, rounded card in brand green on the warm page background, matching the home page. Leave off for cards inside a panel, such as guide picks.",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

@@ -133,10 +133,6 @@
   margin-block-end: 0;
 }
 
-.at-pdp .product-details .at-buy-buttons-block ~ .accordion {
-  margin-block-start: 0.5rem;
-}
-
 /* Preserve the accordion, feature icons, links and dialogs; refine type only. */
 .at-pdp .product-details .accordion .details__header {
   min-height: 3.25rem;
@@ -425,9 +421,10 @@
   line-height: 1.5;
 }
 
+/* The item count sits in the footer's label line, so it takes the label's type. */
 .at-pdp .at-bulk-grid__summary-count {
-  font-size: var(--font-size--sm);
-  font-weight: 500;
+  font-size: inherit;
+  font-weight: inherit;
 }
 
 .at-pdp .at-bulk-grid__summary-subtotal {
@@ -730,5 +727,497 @@
 @media screen and (max-width: 359px) {
   .at-pdp .at-bulk-grid__mobile-accordion-content:not([hidden]) {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
+  Colour-true gallery: the page sits on the warm surface, but product photos stay on a plain white
+  panel with no blend so garment colours read as photographed.
+*/
+.product-information media-gallery :is(slideshow-container, .product-media__image) {
+  background-color: #fff;
+}
+
+.product-information media-gallery slideshow-container {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/*
+  Complementary styles are picked to match the product above, so their photos get the same
+  colour-true treatment as the gallery: white well, no blend. "You may also like" keeps the warm tile.
+*/
+product-recommendations[data-intent='complementary'] .product-card:has(.at-style-info--tile) :is(.card-gallery, .card-gallery slideshow-container) {
+  background: #fff;
+}
+
+product-recommendations[data-intent='complementary'] .product-card:has(.at-style-info--tile) .card-gallery :is(img, video) {
+  mix-blend-mode: normal;
+}
+
+/* ------------------------------------------------------------------
+ * Phone: the bulk dialog scrolls as one sheet, like the bulk order page's
+ * (assets/at-multi-style-bulk-order.css). The title, subtitle, tier strip
+ * and colour search scroll up with the colours; the subtotal + Add button
+ * stay pinned at the bottom.
+ * ------------------------------------------------------------------ */
+@media screen and (max-width: 749px) {
+  .at-pdp .at-buy-buttons__bulk-dialog[open]:not(.at-buy-buttons__bulk-dialog--drawer) .at-buy-buttons__bulk-dialog-inner {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .at-pdp .at-buy-buttons__bulk-dialog[open]:not(.at-buy-buttons__bulk-dialog--drawer) .at-bulk-grid {
+    flex: 1 0 auto;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .at-pdp .at-buy-buttons__bulk-dialog[open]:not(.at-buy-buttons__bulk-dialog--drawer) .at-bulk-grid__body {
+    flex: 1 0 auto;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .at-pdp .at-buy-buttons__bulk-dialog[open]:not(.at-buy-buttons__bulk-dialog--drawer) .at-bulk-grid__actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    margin-block-start: auto;
+  }
+
+  /* The close button stays in the corner; a solid disc keeps it readable over the list. */
+  .at-pdp .at-buy-buttons__bulk-dialog[open]:not(.at-buy-buttons__bulk-dialog--drawer) .at-buy-buttons__bulk-close {
+    border-radius: 50%;
+    background: var(--color-background);
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Title block (blocks/at-product-title.liquid): "GILDAN · 64000" as a small
+ * label over the name. The price sits a step below the name so the two
+ * read in order (name, then price) instead of competing.
+ * ------------------------------------------------------------------ */
+.at-pdp .at-pdp-title {
+  inline-size: 100%;
+}
+
+.at-pdp .at-pdp-title__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  font-family: var(--font-heading--family);
+  color: var(--at-pdp-ink);
+}
+
+.at-pdp .at-pdp-title__eyebrow {
+  /* Flex drops the space between brand and style, so the dot sits evenly between them. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  font-family: var(--font-body--family);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--at-pdp-ink) 72%, var(--color-background));
+}
+
+.at-pdp .at-pdp-title__brand {
+  color: inherit;
+  text-decoration: none;
+}
+
+.at-pdp a.at-pdp-title__brand:hover,
+.at-pdp a.at-pdp-title__brand:focus-visible {
+  color: var(--at-pdp-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.at-pdp .at-pdp-title__brand + .at-pdp-title__style::before {
+  content: '·';
+  margin-inline: 0.4em;
+}
+
+.at-pdp .at-pdp-title__name {
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+
+.at-pdp .at-pdp-price,
+.at-pdp .at-pdp-price .price {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media screen and (max-width: 749px) {
+  .at-pdp .at-pdp-title__name {
+    font-size: 1.5rem;
+  }
+
+  .at-pdp .at-pdp-price,
+  .at-pdp .at-pdp-price .price {
+    font-size: 1.375rem;
+  }
+}
+
+/* Accordion titles wrapped in a heading tag for the outline keep the row's look. */
+.at-pdp .details__heading {
+  display: inline;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+}
+
+/* ------------------------------------------------------------------
+ * Phones: long colour lists fold to exactly two full rows. Colours are ranked
+ * in snippets/variant-main-picker.liquid (a vivid one per base colour first)
+ * and tagged data-at-mc = the fewest swatches per row at which they still fit
+ * in two rows. A row holds floor((width + 8px) / 44px) swatches (36px swatch,
+ * 8px gap), so the container queries below hide what doesn't fit at the
+ * current width. Pure CSS: the page loads folded and nothing shifts. The
+ * selected colour always shows. "All 75 colors" on the Color line opens the
+ * full list (assets/at-swatch-collapse.js sets data-at-open).
+ * ------------------------------------------------------------------ */
+.at-pdp .at-swatch-toggle {
+  display: none;
+}
+
+@media screen and (max-width: 749px) {
+  .at-pdp .variant-option--swatches[data-at-fold] {
+    container: at-swatches / inline-size;
+  }
+
+  .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="21"] {
+    display: inline-flex;
+  }
+
+  .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-unranked]:not(:has(input:checked)) {
+    display: none;
+  }
+
+  @container at-swatches (width < 36px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="1"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="1"] { display: inline-flex; }
+  }
+
+  @container at-swatches (width < 80px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="2"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="2"] { display: inline-flex; }
+  }
+
+  @container at-swatches (width < 124px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="3"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="3"] { display: inline-flex; }
+  }
+
+  @container at-swatches (width < 168px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="4"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="4"] { display: inline-flex; }
+  }
+
+  @container at-swatches (width < 212px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="5"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="5"] { display: inline-flex; }
+  }
+
+  @container at-swatches (width < 256px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="6"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="6"] { display: inline-flex; }
+  }
+
+  @container at-swatches (width < 300px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="7"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="7"] { display: inline-flex; }
+  }
+
+  @container at-swatches (width < 344px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="8"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="8"] { display: inline-flex; }
+  }
+
+  @container at-swatches (width < 388px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="9"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="9"] { display: inline-flex; }
+  }
+
+  @container at-swatches (width < 432px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="10"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="10"] { display: inline-flex; }
+  }
+
+  @container at-swatches (width < 476px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="11"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="11"] { display: inline-flex; }
+  }
+
+  @container at-swatches (width < 520px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="12"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="12"] { display: inline-flex; }
+  }
+
+  @container at-swatches (width < 564px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="13"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="13"] { display: inline-flex; }
+  }
+
+  @container at-swatches (width < 608px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="14"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="14"] { display: inline-flex; }
+  }
+
+  @container at-swatches (width < 652px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="15"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="15"] { display: inline-flex; }
+  }
+
+  @container at-swatches (width < 696px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="16"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="16"] { display: inline-flex; }
+  }
+
+  @container at-swatches (width < 740px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="17"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="17"] { display: inline-flex; }
+  }
+
+  @container at-swatches (width < 784px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="18"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="18"] { display: inline-flex; }
+  }
+
+  @container at-swatches (width < 828px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="19"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="19"] { display: inline-flex; }
+  }
+
+  @container at-swatches (width < 872px) {
+    .at-pdp .variant-option--swatches[data-at-fold]:not([data-at-open]) > .variant-option__button-label[data-at-mc="20"]:not(:has(input:checked)) { display: none; }
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle[data-at-all-fit="20"] { display: inline-flex; }
+  }
+
+  /* Without anchor positioning it simply follows the swatches. */
+  /* Hidden once every colour fits in two rows (rules below); colours past 40 always need it. */
+  .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+    min-block-size: var(--minimum-touch-target, 44px);
+    margin-block-start: calc((1.6em - var(--minimum-touch-target, 44px)) / 2);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--at-pdp-accent);
+    font-family: var(--font-body--family);
+    font-size: var(--font-size--sm, 0.875rem);
+    font-weight: 600;
+    line-height: 1.6;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .at-pdp .at-swatch-toggle__icon svg {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    transition: transform var(--animation-speed, 0.2s) ease;
+  }
+
+  .at-pdp .at-swatch-toggle[aria-expanded='true'] .at-swatch-toggle__icon svg {
+    transform: rotate(180deg);
+  }
+
+  /* On the Color line, right-aligned (a fieldset's own box starts below its legend, so the
+     button is anchored to the legend rather than positioned in the fieldset). */
+  @supports (anchor-name: --a) and (position-anchor: --a) {
+    .at-pdp .variant-option--swatches[data-at-fold] > legend {
+      anchor-name: --at-color-legend;
+      inline-size: 100%;
+      padding-inline-end: 8.5rem;
+    }
+
+    .at-pdp .variant-option--swatches[data-at-fold] > .at-swatch-toggle {
+      position: absolute;
+      position-anchor: --at-color-legend;
+      inset-block-start: anchor(center);
+      inset-inline-end: anchor(right);
+      translate: 0 -50%;
+      margin: 0;
+    }
+  }
+}
+
+.at-pdp .at-swatch-toggle:focus-visible {
+  outline: 2px solid var(--at-pdp-accent);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------
+ * "Size guide" on the Size line instead of its own row below the sizes.
+ * Anchored to the Size legend (CSS anchor positioning); browsers without it,
+ * and products whose last option is the colour, keep it below.
+ * ------------------------------------------------------------------ */
+@supports (anchor-name: --a) and (position-anchor: --a) {
+  .at-pdp .product-details .variant-picker fieldset:last-of-type:not(.variant-option--swatches) > legend {
+    anchor-name: --at-size-legend;
+    inline-size: 100%;
+  }
+
+  .at-pdp .product-details:has(.variant-picker fieldset:last-of-type:not(.variant-option--swatches)) .variant-picker ~ .size-guide-popup {
+    position: absolute;
+    position-anchor: --at-size-legend;
+    inset-block-start: anchor(center);
+    inset-inline-end: anchor(right);
+    translate: 0 -50%;
+    margin: 0;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Phones: "Bulk add to cart" pinned to the bottom while the real button is
+ * off-screen (assets/at-bulk-dock.js). The page gets matching bottom room
+ * so the dock never covers the end of the page.
+ * ------------------------------------------------------------------ */
+.at-bulk-dock[hidden] {
+  display: none;
+}
+
+@media screen and (max-width: 749px) {
+  .at-bulk-dock {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 20;
+    padding: 0.625rem max(1rem, env(safe-area-inset-right, 0px)) max(0.625rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+    background: var(--color-background);
+    box-shadow: 0 -1px 0 var(--at-pdp-line, rgb(0 0 0 / 0.1)), 0 -6px 16px rgb(0 0 0 / 0.06);
+  }
+
+  .at-bulk-dock__button {
+    width: 100%;
+    min-height: var(--height-buy-buttons, 3rem);
+  }
+
+  html.at-bulk-dock-shown body {
+    padding-block-end: 4.5rem;
+  }
+}
+
+/* The warm page surface from the first paint. Elsewhere it comes from
+   main:has(.at-style-info--tile) (blocks/_product-card-style-info.liquid), but the product
+   page's only cards are the recommendations, which load later, so the breadcrumbs above
+   the gallery started white and turned peach only once they arrived. */
+.at-pdp main.content-for-layout {
+  background: var(--at-membership-surface, #fcf0e5);
+}
+
+/* ------------------------------------------------------------------
+ * Gallery as a photo sitting on the page: a faint warm ring and a soft
+ * shadow make the white product photography read as a framed print on the
+ * peach surface. Phones inset it to the text column (it ran edge to edge
+ * with its rounded corners cut off by the screen).
+ * ------------------------------------------------------------------ */
+.at-pdp .product-information media-gallery slideshow-container {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgb(187 152 124 / 0.18),
+    0 2px 4px rgb(60 40 20 / 0.05),
+    0 10px 28px rgb(60 40 20 / 0.1);
+}
+
+@media screen and (max-width: 749px) {
+  /* On the column, not the slideshow: padding the slideshow widened the page by 16px. */
+  .at-pdp .product-information__media {
+    box-sizing: border-box;
+    padding-inline: 1rem;
+  }
+}
+
+/* Thumbnails: small framed prints to match the main photo. The selected one gets a green
+   ring instead of the thin dark outline; the list gets a little padding so rings and
+   shadows aren't clipped by its scroll box. */
+.at-pdp .product-information .slideshow-controls__thumbnails {
+  padding: 4px 6px 12px;
+}
+
+.at-pdp .product-information .slideshow-controls__thumbnail {
+  border-radius: 8px;
+  overflow: hidden;
+  outline: none;
+  box-shadow:
+    0 0 0 1px rgb(187 152 124 / 0.22),
+    0 1px 2px rgb(60 40 20 / 0.05),
+    0 4px 10px rgb(60 40 20 / 0.07);
+  transition: box-shadow var(--animation-speed, 0.2s) ease;
+}
+
+.at-pdp .product-information .slideshow-controls__thumbnail img {
+  border-radius: inherit;
+}
+
+.at-pdp .product-information .slideshow-controls__thumbnail[aria-selected='true'] {
+  /* Beats the theme's selected outline (.slideshow-controls__thumbnails .slideshow-control:is([aria-selected])). */
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--at-pdp-accent),
+    0 4px 12px rgb(60 40 20 / 0.12);
+}
+
+.at-pdp .product-information .slideshow-controls__thumbnail:focus-visible {
+  outline: 2px solid var(--at-pdp-accent);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------
+ * Vertical rhythm: 8px inside a group (name to price, Add to cart to Bulk add),
+ * 24px between groups (title + price, photo, options, buy buttons, Description).
+ * The template sets the 24px column gap and 16px above the page body; these
+ * rules remove the extras that stacked on top of it.
+ * ------------------------------------------------------------------ */
+
+/* The divider between price and options splits its 24px gap (12px each side). */
+.at-pdp .product-details .divider {
+  margin-block: -0.75rem;
+}
+
+/* Nothing to show (e.g. Pro, Wholesale): the empty slot would add a second gap above the buttons. */
+.at-pdp .at-discount-progress-block:not(:has(> :not(link, script, style))) {
+  display: none;
+}
+
+/* Phones: the title and price sit above the photo, so the divider opens the details column:
+   photo, 12px, line, 12px, colours. */
+@media screen and (max-width: 749px) {
+  .at-pdp .product-details {
+    padding-block-start: 0.75rem;
+  }
+
+  .at-pdp .product-details .divider {
+    margin-block: 0 -0.75rem;
+  }
+}
+
+/* Tier line under the price: 8px, like the other steps inside the title group. The desktop price
+   block uses a heading preset, whose "> :not(.tax-note) { margin-block: 0 }" would otherwise
+   win, so the selector is doubled. On phones a two-line tier line (Members, Pros) carries 4px
+   of padding of its own, so it takes 4px of margin. */
+.at-pdp product-price.text-block > .at-mbar.at-mbar {
+  margin-block-start: 0.5rem;
+}
+
+@media screen and (max-width: 749px) {
+  .at-pdp product-price.text-block > .at-mbar.at-mbar:has(> .at-mbar__open--full) {
+    margin-block-start: 0.25rem;
   }
 }

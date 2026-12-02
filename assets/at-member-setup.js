@@ -19,11 +19,18 @@
  * At most MAX_RELOADS automatic reloads per browser session, so it can never loop. After about
  * 3 minutes it stops, asks the customer to refresh later, and stays quiet for 15 minutes.
  * Each check is logged to the console as `[at-member-setup]`.
+ *
+ * Membership is a choice (Wagner `MEMBER_JOIN_BY_CHOICE`): a signed-in customer without a
+ * location is usually a customer at guest prices, so this starts only with a sign of joining:
+ * the snippet's `data-at-join-signal` (tier metafield, join tag or business answer), or a join
+ * click this browser session (`at-join-pending:<customer id>`, from assets/at-join.js and the
+ * project cards), for JOIN_PENDING_FOR_MS.
  */
 const DELAYS_MS = [1500, 2000, 2000, 2000, 2000, 3000, 3000, 5000, 5000, 10000, 15000, 30000, 30000, 30000, 30000];
 const FALLBACK_RELOAD_AFTER_MS = [8000, 25000];
 const MAX_RELOADS = 2;
 const STOP_FOR_MS = 15 * 60 * 1000;
+const JOIN_PENDING_FOR_MS = 15 * 60 * 1000;
 
 const notice = document.querySelector('[data-at-member-setup-notice]');
 
@@ -39,6 +46,9 @@ function start(el) {
   const switchKey = `at-member-setup-switched:${customer}`;
   const startKey = `at-member-setup-started:${customer}`;
   const reloadsKey = `at-member-setup-reloads:${customer}`;
+  const joinedAt = Number(read(`at-join-pending:${customer}`) || 0);
+  const joining = el.dataset.atJoinSignal === 'true' || (joinedAt > 0 && Date.now() - joinedAt < JOIN_PENDING_FOR_MS);
+  if (!joining) return;
   const text = el.querySelector('[data-at-member-setup-text]');
   const close = el.querySelector('[data-at-member-setup-close]');
   const root = el.dataset.sectionUrl || '/';

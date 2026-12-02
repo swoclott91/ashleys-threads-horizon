@@ -43,7 +43,7 @@
   <script src="{{ 'dialog.js' | asset_url }}" type="module"></script>
   {% render 'dialog-styles' %}
   <div class="section section--page-width">
-    <div class="at-tiles" data-at-tiles{% if tile_audience == 'guest' %} data-at-guest-tiles{% endif %}{% if at_tiles_save %} data-at-save-q1="/apps/wagner/answers"{% endif %}>
+    <div class="at-tiles" data-at-tiles{% if tile_audience == 'guest' %} data-at-guest-tiles{% endif %}{% if at_tiles_save %} data-at-save-q1="/apps/wagner/answers" data-at-customer="{{ customer.id }}"{% endif %}>
       <div class="at-tiles__head">
         <h2 class="at-tiles__title h3" id="AtTiles-{{ section.id }}">{{ section.settings.heading }}</h2>
         {%- if section.settings.helper != blank -%}
@@ -103,6 +103,13 @@
             .then(async (response) => {
               const data = await response.json().catch(() => null);
               if (!response.ok || data?.ok !== true) return;
+              // A business project joins (Wagner MEMBER_JOIN_BY_CHOICE): the Member setup notice
+              // on the next page waits for the tier and reloads (assets/at-member-setup.js).
+              if (data.member === 'joining') {
+                try {
+                  sessionStorage.setItem(`at-join-pending:${root.dataset.atCustomer || ''}`, String(Date.now()));
+                } catch (e) {}
+              }
               const previous = readPending();
               const answers = { ...(previous?.answers || {}), ...body };
               try {

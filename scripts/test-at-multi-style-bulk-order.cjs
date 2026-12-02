@@ -52,6 +52,7 @@ test('normalizes a style: string IDs, merged duplicate colors, invalid colors dr
     imageUrl: '//cdn.shopify.com/x.jpg',
     brandImageUrl: '',
     brandName: '',
+    specs: '',
     colorOptionPosition: 1,
     colorCount: 0,
     sources: ['purchase', 'favorite'],

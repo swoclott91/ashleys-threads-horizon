@@ -1,0 +1,214 @@
+/**
+ * Colour photo gallery shared by the bulk quantity grids:
+ *   - assets/at-bulk-grid.js              (one product, "Add multiple colors & sizes")
+ *   - assets/at-multi-style-quantities.js (several styles, bulk order page)
+ *
+ * Photos come from sections/at-bulk-color-gallery.liquid (the colour's variant gallery, 3D
+ * included), fetched once per product + colour. The layer covers its positioned parent (the
+ * grid or the dialog), so quantities stay put underneath; Escape closes the photos only.
+ * Styles: .at-bulk-grid__gallery* in assets/at-bulk-grid.css.
+ */
+
+function escapeAttr(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+let galleryCount = 0;
+
+/** Gallery layer markup; place it inside a positioned container. */
+export function colorGalleryMarkup() {
+  const titleId = `at-bulk-gallery-title-${++galleryCount}`;
+  return `
+  <div class="at-bulk-grid__gallery" data-at-bulk-gallery role="dialog" aria-modal="true" aria-labelledby="${titleId}" hidden>
+    <div class="at-bulk-grid__gallery-panel">
+      <div class="at-bulk-grid__gallery-head">
+        <p class="at-bulk-grid__gallery-title" id="${titleId}" data-at-bulk-gallery-title></p>
+        <span class="at-bulk-grid__gallery-count" data-at-bulk-gallery-count></span>
+        <button type="button" class="at-bulk-grid__gallery-close" data-at-bulk-gallery-close aria-label="Close photos">&times;</button>
+      </div>
+      <div class="at-bulk-grid__gallery-stage">
+        <button type="button" class="at-bulk-grid__gallery-nav" data-at-bulk-gallery-prev aria-label="Previous photo">&larr;</button>
+        <img class="at-bulk-grid__gallery-main" data-at-bulk-gallery-main alt="">
+        <button type="button" class="at-bulk-grid__gallery-nav" data-at-bulk-gallery-next aria-label="Next photo">&rarr;</button>
+      </div>
+      <div class="at-bulk-grid__gallery-thumbs" data-at-bulk-gallery-thumbs></div>
+    </div>
+  </div>`;
+}
+
+/** Per-colour gallery responses, keyed by product + colour option value id. */
+const colorGalleryCache = new Map();
+
+/**
+ * Every photo for one colour, or the fallback photo when the request fails.
+ * @param {{ productId: string, productUrl: string, colorId: string, colorName: string, fallback?: string }} source
+ * @returns {Promise<Array<{ src: string, thumb?: string, alt?: string, type?: 'model', model?: string }>>}
+ */
+export async function fetchColorGallery({ productId, productUrl, colorId, colorName, fallback = '' }) {
+  const key = `${productId}:${colorId}`;
+  if (colorGalleryCache.has(key)) return colorGalleryCache.get(key);
+  let images = fallback ? [{ src: fallback, thumb: fallback, alt: colorName }] : [];
+  try {
+    const url = new URL(productUrl, window.location.origin);
+    url.searchParams.set('sections', 'at-bulk-color-gallery');
+    url.searchParams.set('option_values', colorId);
+    const response = await fetch(url);
+    if (response.ok) {
+      const html = (await response.json())['at-bulk-color-gallery'] || '';
+      const script = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-at-bulk-color-gallery]');
+      const data = script ? JSON.parse(script.textContent) : null;
+      // Shopify falls back to another colour when the requested one is gone; only trust a match.
+      if (data && data.color === colorName && Array.isArray(data.images) && data.images.length) images = data.images;
+    }
+  } catch (error) {
+    console.warn('[at-bulk-gallery] colour gallery failed', error);
+  }
+  // Only cache real answers; a failed request can be retried by opening the colour again.
+  if (images.length) colorGalleryCache.set(key, images);
+  return images;
+}
+
+/**
+ * Shopify's 3D controls stylesheet. The product page links it from the media gallery
+ * (same id); other pages, such as the bulk order page, need it added here.
+ */
+function ensureModelViewerStyles() {
+  if (document.getElementById('ModelViewerStyle')) return;
+  const link = document.createElement('link');
+  link.id = 'ModelViewerStyle';
+  link.rel = 'stylesheet';
+  link.href = 'https://cdn.shopify.com/shopifycloud/model-viewer-ui/assets/v1.0/model-viewer-ui.css';
+  document.head.append(link);
+}
+
+/**
+ * Wire a gallery layer made from colorGalleryMarkup().
+ * @param {HTMLElement} gallery
+ * @returns {{ open: (source: { title: string, productId: string, productUrl: string, colorId: string, colorName: string, fallback?: string }, trigger?: HTMLElement | null) => Promise<void>, close: () => void }}
+ */
+export function createColorGallery(gallery) {
+  const main = gallery.querySelector('[data-at-bulk-gallery-main]');
+  const thumbs = gallery.querySelector('[data-at-bulk-gallery-thumbs]');
+  const title = gallery.querySelector('[data-at-bulk-gallery-title]');
+  const counter = gallery.querySelector('[data-at-bulk-gallery-count]');
+  const stage = gallery.querySelector('.at-bulk-grid__gallery-stage');
+  let images = [];
+  let index = 0;
+  let returnFocus = null;
+  let request = 0;
+
+  /** 3D items use Shopify's model-viewer (same loader as the product page gallery). */
+  const showModel = (item) => {
+    ensureModelViewerStyles();
+    let viewer = stage.querySelector('model-viewer');
+    if (!viewer) {
+      viewer = document.createElement('model-viewer');
+      viewer.className = 'at-bulk-grid__gallery-model';
+      viewer.setAttribute('camera-controls', '');
+      viewer.setAttribute('auto-rotate', '');
+      viewer.setAttribute('interaction-prompt', 'none');
+      // Same feature version as Shopify's model_viewer_tag on the product gallery.
+      viewer.setAttribute('data-shopify-feature', '1.12');
+      main.after(viewer);
+    }
+    if (!customElements.get('model-viewer')) {
+      window.Shopify?.loadFeatures?.([{ name: 'model-viewer', version: '1.12', onLoad: () => {} }]);
+    }
+    viewer.setAttribute('poster', item.src);
+    viewer.setAttribute('src', item.model);
+    viewer.setAttribute('alt', item.alt || title.textContent);
+    // Shopify's ModelViewerUI brings in the model-viewer element itself when attached (as media.js does).
+    const attach = () => {
+      if (!viewer.isConnected || viewer.dataset.atUi || !window.Shopify?.ModelViewerUI) return;
+      viewer.dataset.atUi = 'true';
+      try {
+        new window.Shopify.ModelViewerUI(viewer);
+      } catch (error) {
+        console.warn('[at-bulk-gallery] 3D viewer failed', error);
+      }
+    };
+    if (window.Shopify?.ModelViewerUI) attach();
+    else window.Shopify?.loadFeatures?.([{ name: 'model-viewer-ui', version: '1.0', onLoad: (errors) => !errors && attach() }]);
+  };
+
+  const show = (next) => {
+    if (!images.length) return;
+    index = (next + images.length) % images.length;
+    const item = images[index];
+    const isModel = item.type === 'model' && item.model;
+    stage.classList.toggle('is-model', !!isModel);
+    if (isModel) showModel(item);
+    else stage.querySelector('model-viewer')?.remove();
+    main.src = item.src;
+    main.alt = item.alt || title.textContent;
+    counter.textContent = images.length > 1 ? `${index + 1} / ${images.length}` : '';
+    thumbs.querySelectorAll('button').forEach((button, i) => button.setAttribute('aria-current', String(i === index)));
+  };
+
+  const close = () => {
+    if (gallery.hidden) return;
+    request++;
+    gallery.hidden = true;
+    stage.querySelector('model-viewer')?.remove();
+    stage.classList.remove('is-model');
+    if (returnFocus?.isConnected) returnFocus.focus();
+  };
+
+  const open = async (source, trigger = null) => {
+    const current = ++request;
+    returnFocus = trigger;
+    title.textContent = source.title || source.colorName;
+    images = [];
+    thumbs.innerHTML = '';
+    counter.textContent = '';
+    main.removeAttribute('src');
+    main.alt = '';
+    gallery.hidden = false;
+    gallery.querySelector('[data-at-bulk-gallery-close]').focus();
+    gallery.classList.add('is-loading');
+    if (source.fallback) main.src = source.fallback;
+    const loaded = await fetchColorGallery(source);
+    if (current !== request) return;
+    images = loaded;
+    gallery.classList.remove('is-loading');
+    thumbs.innerHTML = images.length > 1
+      ? images
+          .map(
+            (image, i) =>
+              `<button type="button" class="at-bulk-grid__gallery-thumb" data-at-bulk-gallery-index="${i}" aria-label="${image.type === 'model' ? '3D view' : 'Photo'} ${i + 1} of ${images.length}"><img src="${escapeAttr(image.thumb || image.src)}" alt="" loading="lazy">${image.type === 'model' ? '<span class="at-bulk-grid__gallery-3d" aria-hidden="true">3D</span>' : ''}</button>`
+          )
+          .join('')
+      : '';
+    show(0);
+  };
+
+  gallery.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    // Clicks inside the photos stay here, so the surrounding dialog does not act on them.
+    event.stopPropagation();
+    if (target.closest('[data-at-bulk-gallery-close]') || target === gallery) close();
+    else if (target.closest('[data-at-bulk-gallery-prev]')) show(index - 1);
+    else if (target.closest('[data-at-bulk-gallery-next]')) show(index + 1);
+    else {
+      const thumb = target.closest('[data-at-bulk-gallery-index]');
+      if (thumb) show(Number(thumb.dataset.atBulkGalleryIndex));
+    }
+  });
+
+  gallery.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      // Close the photos only; keep the bulk dialog (and the quantities in it) open.
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    } else if (event.key === 'ArrowLeft') show(index - 1);
+    else if (event.key === 'ArrowRight') show(index + 1);
+  });
+
+  return { open, close };
+}

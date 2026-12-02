@@ -2667,13 +2667,6 @@
       },
       {
         "type": "number",
-        "id": "at_pro_price_per_100",
-        "label": "Pro price of $100 at Member prices (cents)",
-        "default": 8553,
-        "info": "8553 means $100 of merchandise at Member prices costs about $85.53 at Pro prices (target margins Member 35%, Pro 24%). Used by the calculator and labeled price estimates."
-      },
-      {
-        "type": "number",
         "id": "at_pro_cash_rate",
         "label": "Pro Threads Cash rate (%)",
         "default": 2
@@ -2707,7 +2700,7 @@
         "id": "at_pro_history_min_value",
         "label": "Smallest personal estimate to show ($)",
         "default": 20,
-        "info": "Below this, the Pro page sells the opportunity instead of showing a small historical number."
+        "info": "The Pro page shows a Member’s own Pro pricing figure only at or above this amount, and the homepage Pro tile shows its number only from here."
       },
       {
         "type": "header",
@@ -2732,12 +2725,18 @@
           }
         ],
         "default": "preview",
-        "info": "Keep on editor preview until the guarantee terms are final."
+        "info": "Keep on editor preview until the guarantee terms and refund process are final. The Promise counts Threads Cash and shipping savings only, never Pro pricing savings."
       },
       {
         "type": "url",
         "id": "at_pro_promise_terms_url",
         "label": "Pro Promise terms page"
+      },
+      {
+        "type": "url",
+        "id": "at_pro_restock_url",
+        "label": "Pro restock link",
+        "info": "Where “Start a restock” goes when a Pro member’s monthly shipping credit is ready. Defaults to all products."
       }
     ]
   }

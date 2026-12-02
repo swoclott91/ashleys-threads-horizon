@@ -1,0 +1,54 @@
+{%- doc -%}
+  "Become a member" control. Membership is a choice, not a side effect of signing in.
+
+  - Signed in, not a member yet: a button that joins through Wagner (assets/at-join.js).
+  - Not signed in: a link to the membership page, where the join form is
+    (`settings.at_membership_page_url`, sections/at-join.liquid).
+  - Member, Pro or Wholesale: nothing.
+
+  The theme editor's "Preview tier as" setting applies (through `at-member-tier`).
+
+  @param {string} [label] - Visible label (defaults to at_member.join_free)
+  @param {string} [class] - Classes for the button or link, e.g. 'button' or 'at-mbar__link button-unstyled'
+  @param {string} [wrapper_class] - Extra classes on the wrapper
+
+  @example
+  {% render 'at-join-cta', class: 'button' %}
+{%- enddoc -%}
+{%- capture at_join_tier -%}{% render 'at-member-tier' %}{%- endcapture -%}
+{%- assign at_join_tier = at_join_tier | strip -%}
+{%- if at_join_tier == 'guest' -%}
+  {%- assign at_join_label = 'at_member.join_free' | t -%}
+  {%- if label != blank -%}{%- assign at_join_label = label -%}{%- endif -%}
+  <span class="at-join-cta {{ wrapper_class }}" data-at-join-root>
+    {%- if customer -%}
+      <button
+        type="button"
+        class="{{ class | default: 'button' }}"
+        data-at-join="/apps/wagner/answers"
+        data-at-join-customer="{{ customer.id }}"
+      >
+        {{- at_join_label | escape -}}
+      </button>
+      <span class="at-join-cta__status" data-at-join-status role="status" aria-live="polite" hidden></span>
+      <script src="{{ 'at-join.js' | asset_url }}" type="module" fetchpriority="low"></script>
+    {%- else -%}
+      <a class="{{ class | default: 'button' }}" href="{{ settings.at_membership_page_url | default: '/pages/membership' }}">
+        {{- at_join_label | escape -}}
+      </a>
+    {%- endif -%}
+  </span>
+{%- endif -%}
+
+{% stylesheet %}
+  .at-join-cta__status {
+    display: block;
+    margin-block-start: 8px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .at-join-cta__status[hidden] {
+    display: none;
+  }
+{% endstylesheet %}

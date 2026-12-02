@@ -155,7 +155,7 @@
         },
         "membership": {
           "type": "group",
-          "name": "Member savings",
+          "name": "Membership",
           "static": true,
           "settings": {
             "content_direction": "column",
@@ -204,7 +204,7 @@
               "type": "text",
               "name": "Membership heading",
               "settings": {
-                "text": "<h2>Unlock Member Savings</h2>",
+                "text": "<h2>The maker’s advantage.</h2>",
                 "width": "100%",
                 "max_width": "none",
                 "alignment": "left",
@@ -240,7 +240,7 @@
             },
             "savings": {
               "type": "group",
-              "name": "Save 10% on non-sale styles",
+              "name": "Exclusive Member pricing",
               "settings": {
                 "content_direction": "row",
                 "vertical_on_mobile": false,
@@ -298,9 +298,9 @@
                 },
                 "copy": {
                   "type": "text",
-                  "name": "Save 10% on non-sale styles",
+                  "name": "Exclusive Member pricing",
                   "settings": {
-                    "text": "<p>Save 10% on non-sale styles</p>",
+                    "text": "<p>Exclusive Member pricing</p>",
                     "width": "100%",
                     "max_width": "none",
                     "alignment": "left",
@@ -330,7 +330,7 @@
             },
             "favorites": {
               "type": "group",
-              "name": "Save favorite styles &amp; colors",
+              "name": "Save your favorite styles &amp; colors",
               "settings": {
                 "content_direction": "row",
                 "vertical_on_mobile": false,
@@ -388,9 +388,9 @@
                 },
                 "copy": {
                   "type": "text",
-                  "name": "Save favorite styles &amp; colors",
+                  "name": "Save your favorite styles &amp; colors",
                   "settings": {
-                    "text": "<p>Save favorite styles &amp; colors</p>",
+                    "text": "<p>Save your favorite styles &amp; colors</p>",
                     "width": "100%",
                     "max_width": "none",
                     "alignment": "left",
@@ -420,7 +420,7 @@
             },
             "ordering": {
               "type": "group",
-              "name": "Order multiple styles in one screen",
+              "name": "Build orders in one place",
               "settings": {
                 "content_direction": "row",
                 "vertical_on_mobile": false,
@@ -478,9 +478,9 @@
                 },
                 "copy": {
                   "type": "text",
-                  "name": "Order multiple styles in one screen",
+                  "name": "Build orders in one place",
                   "settings": {
-                    "text": "<p>Order multiple styles in one screen</p>",
+                    "text": "<p>Build orders in one place</p>",
                     "width": "100%",
                     "max_width": "none",
                     "alignment": "left",
@@ -509,32 +509,69 @@
               ]
             },
             "join": {
-              "type": "button",
-              "name": "Create account",
+              "type": "at-join-card",
+              "name": "Become a member",
               "settings": {
-                "label": "Create your free account",
-                "link": "/account/register",
-                "open_in_new_tab": false,
-                "style_class": "button-secondary",
-                "custom_button_background": "#fff0d7",
-                "custom_button_text": "#103823",
-                "custom_button_border": "#fff0d7",
-                "link_text_color": "",
-                "width": "custom",
-                "custom_width": 100,
-                "width_mobile": "custom",
-                "custom_width_mobile": 100
+                "label": "Become a free Member",
+                "style_class": "button-secondary"
               },
-              "blocks": {}
+              "blocks": {
+                "join_form": {
+                  "type": "shopify://apps/forms/blocks/inline/8744a304-fcb1-4347-b211-bb6b4759a76a",
+                  "settings": {
+                    "form_id": "1288344",
+                    "text_color": "#fff0d7",
+                    "button_background_color": "#fff0d7",
+                    "button_label_color": "#174532",
+                    "links_color": "#fff0d7",
+                    "errors_color": "#ffc2b3",
+                    "text_alignment": "center",
+                    "form_alignment": "center",
+                    "padding_top": 0,
+                    "padding_bottom": 0,
+                    "padding_right": 0,
+                    "padding_left": 0
+                  }
+                }
+              },
+              "block_order": [
+                "join_form"
+              ]
             },
             "signin": {
               "type": "text",
               "name": "Member sign-in",
               "settings": {
-                "text": "<p>Already a member? <a href=\"/account/login\">Sign in</a></p>",
+                "text": "<p>Already a Member? <a href=\"/account/login\">Sign in</a></p>",
                 "width": "100%",
                 "max_width": "none",
                 "alignment": "center",
+                "type_preset": "rte",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "lede": {
+              "type": "text",
+              "name": "Membership lede",
+              "settings": {
+                "text": "<p>Making, selling or outfitting a group?</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
                 "type_preset": "rte",
                 "font": "var(--font-body--family)",
                 "font_size": "1rem",
@@ -556,6 +593,7 @@
           },
           "block_order": [
             "title",
+            "lede",
             "divider",
             "savings",
             "favorites",
@@ -910,7 +948,7 @@
         "collection": "",
         "link": "",
         "button_label": "Shop holiday fleece",
-        "guest_heading": "THE EASYEST PLACE TO ORDER BLANK APPAREL",
+        "guest_heading": "THE EASIEST PLACE TO ORDER BLANK APPAREL",
         "guest_text": "Ships from U.S. warehouses. No minimums.",
         "member_heading": "The Holiday Fleece Edit",
         "member_text": "Crewnecks, hoodies, and beanies for holiday orders.",
@@ -1000,7 +1038,7 @@
           "settings": {
             "project": "use:apparel-brand",
             "label": "My own label",
-            "image": "shopify://shop_images/ashleys-my-own-label.png",
+            "image": "shopify://shop_images/My_Label_4ac5ee0a-1677-4b08-a81c-0d0202f30976.jpg",
             "collection": "building-your-apparel-brand"
           },
           "blocks": {
@@ -1062,7 +1100,7 @@
           "settings": {
             "project": "use:business-merch",
             "label": "Company apparel",
-            "image": "shopify://shop_images/L663_SterlingGy-S663_SterlingGy_WW26_WkwrProductGuide_Lifestyle_Model_1.jpg",
+            "image": "shopify://shop_images/Company_apparel_576e070d-2acc-4506-88d7-a12b406d5163.jpg",
             "collection": "staff-and-company-events"
           },
           "blocks": {
@@ -1092,8 +1130,8 @@
           "type": "_at-make-tile",
           "settings": {
             "project": "use:personal",
-            "label": "Me and my family",
-            "image": "shopify://shop_images/BC3719_DF25_ProductGuide_BC_003_Lifestyle_Model_2.jpg",
+            "label": "Wearing blank",
+            "image": "shopify://shop_images/me_and_my_family_800fdfb3-c946-471b-b812-528a73d18cda.jpg",
             "collection": "family-matching-sets"
           },
           "blocks": {
@@ -1241,11 +1279,11 @@
           "settings": {
             "product_card_gap": 4,
             "background_color": "",
-            "border": "solid",
+            "border": "none",
             "border_width": 1,
             "border_opacity": 28,
             "border_color": "#987b63",
-            "border_radius": 12,
+            "border_radius": 0,
             "padding-block-start": 0,
             "padding-block-end": 0,
             "padding-inline-start": 0,
@@ -1279,37 +1317,10 @@
               },
               "blocks": {}
             },
-            "product_card_short_title_PWhwVX": {
-              "type": "_product-card-short-title",
-              "name": "t:names.product_card_short_title",
-              "settings": {
-                "width": "fit-content",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "h6",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "text_color": "",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 12,
-                "padding-inline-end": 12
-              },
-              "blocks": {}
-            },
-            "price_HUpmkd": {
+            "price": {
               "type": "price",
-              "name": "t:names.product_price",
               "settings": {
                 "show_sale_price_first": true,
-                "at_show_member_bar": true,
                 "show_installments": false,
                 "show_tax_info": false,
                 "type_preset": "h4",
@@ -1320,32 +1331,43 @@
                 "line_height": "normal",
                 "letter_spacing": "normal",
                 "case": "none",
-                "text_color": "{{ settings.color_palette.color5 }}",
                 "padding-block-start": 0,
                 "padding-block-end": 0,
-                "padding-inline-start": 12,
-                "padding-inline-end": 12
+                "padding-inline-start": 0,
+                "padding-inline-end": 0,
+                "at_discount_pill": true
+              },
+              "blocks": {}
+            },
+            "style_info": {
+              "type": "_product-card-style-info",
+              "name": "Style info",
+              "settings": {
+                "show_vendor": true,
+                "show_specs": true,
+                "tile": true
               },
               "blocks": {}
             },
             "swatches": {
               "type": "swatches",
+              "name": "t:names.swatches",
               "settings": {
                 "product_swatches_alignment": "flex-start",
                 "product_swatches_alignment_mobile": "flex-start",
                 "hide_padding": false,
                 "product_swatches_padding_top": 4,
-                "product_swatches_padding_bottom": 8,
-                "product_swatches_padding_left": 12,
-                "product_swatches_padding_right": 12
+                "product_swatches_padding_bottom": 0,
+                "product_swatches_padding_left": 0,
+                "product_swatches_padding_right": 0
               },
               "blocks": {}
             }
           },
           "block_order": [
             "gallery",
-            "product_card_short_title_PWhwVX",
-            "price_HUpmkd",
+            "price",
+            "style_info",
             "swatches"
           ]
         }

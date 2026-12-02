@@ -8,7 +8,16 @@ import { formatMoney } from '@theme/money-formatting';
 import { CartLinesUpdateEvent } from '@shopify/events';
 import { onAnimationEnd, yieldToMainThread, preloadImage } from '@theme/utilities';
 import { fetchBulkVariantBatch, postBulkCartItems } from '@theme/at-bulk-transport';
+import { colorGalleryMarkup, createColorGallery } from '@theme/at-bulk-gallery';
 import '@theme/at-favorite-colors';
+import {
+  DEEP_STOCK_LABEL,
+  stockAriaLabel,
+  stockNoteHtml as sharedStockNoteHtml,
+  stockState,
+  stockSummary,
+  usualPrice,
+} from '@theme/at-bulk-display';
 
 const BULK_GRID_SELECTORS = {
   container: '[data-at-bulk-grid]',
@@ -310,6 +319,13 @@ const BULK_ADD_TO_CART_BUTTON_MARKUP =
   CHECKMARK_BURST_SVG +
   '</span></span>';
 
+/** Footer wording per member tier (the colour comes from [data-at-tier] in at-bulk-grid.css). */
+const BULK_TIER_WORDING = {
+  member: { subtotal: 'Member subtotal', savings: ' in member savings' },
+  pro: { subtotal: 'Pro subtotal', savings: ' in Pro savings' },
+  wholesale: { subtotal: 'Wholesale subtotal', savings: ' in wholesale savings' },
+};
+
 /**
  * Enriched footer: item count • subtotal • projected discount %, plus the primary CTA.
  * Values populated by updateBulkSummary(); button starts disabled until a quantity is entered.
@@ -318,12 +334,18 @@ const BULK_ADD_TO_CART_BUTTON_MARKUP =
 const BULK_GRID_ACTIONS_MARKUP =
   '<div class="at-bulk-grid__actions">' +
   '<span role="alert" class="at-bulk-grid__cart-error" data-at-bulk-cart-error></span>' +
+  // "MEMBER SUBTOTAL · 18 ITEMS" over "$242.10  [$105.84 in member savings]" (same as the bulk order page).
   '<div class="at-bulk-grid__summary" data-at-bulk-summary>' +
-  '<span class="at-bulk-grid__summary-count" data-at-bulk-count>0 items</span>' +
-  '<span class="at-bulk-grid__summary-sep at-bulk-grid__summary-sep--count" aria-hidden="true">•</span>' +
+  '<span class="at-bulk-grid__summary-label"><span data-at-bulk-summary-label>Subtotal</span>' +
+  '<span class="at-bulk-grid__summary-count" data-at-bulk-count>0 items</span></span>' +
+  '<span class="at-bulk-grid__summary-values">' +
+  '<s class="at-bulk-grid__summary-compare" data-at-bulk-compare hidden>' +
+  '<span class="visually-hidden">Regular price </span><span data-at-bulk-compare-amount></span></s>' +
   '<span class="at-bulk-grid__summary-subtotal" data-at-bulk-subtotal></span>' +
+  '<span class="at-bulk-grid__savings-tag" data-at-bulk-savings hidden></span>' +
   '<span class="at-bulk-grid__summary-sep at-bulk-grid__summary-sep--discount" aria-hidden="true" data-at-bulk-discount-sep hidden>•</span>' +
   '<span class="at-bulk-grid__summary-discount" data-at-bulk-discount hidden></span>' +
+  '</span>' +
   '</div>' +
   '<button type="button" class="button add-to-cart-button button-primary at-bulk-grid__add" data-at-bulk-add-to-cart disabled>' +
   BULK_ADD_TO_CART_BUTTON_MARKUP +
@@ -516,12 +538,46 @@ async function fetchDeferredVariants(config) {
  * @param {string} policy
  * @returns {string}
  */
-function availabilityBand(qty, available, inventory, policy) {
-  if (!available) return 'Out';
-  if (policy !== 'deny' || inventory === null || inventory === undefined) return 'In stock';
-  if (inventory <= 0) return 'Out';
-  if (inventory < 1000) return String(inventory);
-  return '1000+';
+/** Shared stock state (assets/at-bulk-display.js) for a grid variant. */
+function variantStock(variant) {
+  return stockState({
+    available: variant.available,
+    quantity: variant.inventory_quantity,
+    policy: variant.inventory_policy || '',
+  });
+}
+
+/** Stock note: green dot (desktop cell) or short text (phone row) for deep stock; words for low/out. */
+function stockNoteHtml(variant, layout = 'cell') {
+  return sharedStockNoteHtml(variantStock(variant), layout);
+}
+
+/** Screen-reader stock wording for a quantity input's label. */
+function stockLabel(variant) {
+  return stockAriaLabel(variantStock(variant));
+}
+
+/** One line of stock for a colour, for the photo panel. */
+function colorStockSummary(color, sizeValues, group, getVariant) {
+  return stockSummary(
+    sizeValues.map((size) => {
+      const v = getVariant(color, size, group);
+      return v ? { size, state: variantStock(v) } : null;
+    })
+  );
+}
+
+/** The usual price (and compare-at) per size column; headers carry it, cells only differences. */
+function columnPrices(sizeValues, colors, group, getVariant) {
+  return sizeValues.map((size) => {
+    const prices = [];
+    colors.forEach((color) => {
+      const v = getVariant(color, size, group);
+      if (v) prices.push({ price: v.price, compareAt: v.compare_at_price || 0 });
+    });
+    const usual = usualPrice(prices);
+    return usual ? { price: usual.price, compare_at_price: usual.compareAt } : null;
+  });
 }
 
 /**
@@ -620,6 +676,7 @@ function readBulkQuantity(input) {
 function updateBulkSummary(container, config) {
   let count = 0;
   let subtotalCents = 0;
+  let savingsCents = 0;
 
   container.querySelectorAll('[data-at-bulk-qty]').forEach((input) => {
     if (!(input instanceof HTMLInputElement)) return;
@@ -629,6 +686,9 @@ function updateBulkSummary(container, config) {
     count += q;
     const price = parseInt(input.getAttribute('data-at-bulk-variant-price') || '0', 10) || 0;
     subtotalCents += q * price;
+    // Sale savings against the crossed-out price, so a mixed size run is exact.
+    const compareAt = parseInt(input.getAttribute('data-at-bulk-variant-compare') || '0', 10) || 0;
+    if (compareAt > price) savingsCents += q * (compareAt - price);
   });
 
   // Per-color item counts + selected-row tint (mobile accordions; no-ops on desktop).
@@ -655,6 +715,28 @@ function updateBulkSummary(container, config) {
 
   if (countEl) countEl.textContent = count === 1 ? '1 item' : count + ' items';
   if (subtotalEl) subtotalEl.textContent = formatBulkMoney(subtotalCents, config);
+  // What the same items cost at the regular (guest) price, crossed out before the subtotal.
+  const compareEl = container.querySelector('[data-at-bulk-compare]');
+  if (compareEl instanceof HTMLElement) {
+    const amountEl = compareEl.querySelector('[data-at-bulk-compare-amount]');
+    if (amountEl) amountEl.textContent = savingsCents > 0 ? formatBulkMoney(subtotalCents + savingsCents, config) : '';
+    compareEl.hidden = savingsCents <= 0;
+  }
+  // Members see their savings as membership savings; everyone else sees a plain sale saving.
+  const labelEl = container.querySelector('[data-at-bulk-summary-label]');
+  const tier = config?.member ? BULK_TIER_WORDING[config.tier] || BULK_TIER_WORDING.member : null;
+  if (labelEl) labelEl.textContent = tier ? tier.subtotal : 'Subtotal';
+  const summaryEl = container.querySelector('[data-at-bulk-summary]');
+  if (summaryEl instanceof HTMLElement) {
+    if (tier) summaryEl.dataset.atTier = config.tier in BULK_TIER_WORDING ? config.tier : 'member';
+    else delete summaryEl.dataset.atTier;
+  }
+  const savingsEl = container.querySelector('[data-at-bulk-savings]');
+  if (savingsEl instanceof HTMLElement) {
+    const amount = formatBulkMoney(savingsCents, config);
+    savingsEl.textContent = savingsCents > 0 ? (tier ? amount + tier.savings : 'You save ' + amount) : '';
+    savingsEl.hidden = savingsCents <= 0;
+  }
 
   const bar = findBulkDiscountBar(container);
   const cartSubtotal = bar ? Number(bar.dataset.subtotal) || 0 : 0;
@@ -726,8 +808,87 @@ function getGridOptions(config) {
       const background = rowOption.valueDetails?.find((detail) => detail?.name === color)?.swatchBackground;
       return background ? escapeAttr('background:' + background + ';') : '';
     },
+    /** The colour's lead photo (config valueDetails.image), or '' when there is none. */
+    getColorImage(color) {
+      if (colorIndex < 0) return '';
+      return rowOption.valueDetails?.find((detail) => detail?.name === color)?.image || '';
+    },
+    /** The colour selected on the product page when the grid opened, if any. */
+    selectedColor: colorIndex >= 0 ? rowOption.valueDetails?.find((detail) => detail?.selected)?.name || null : null,
   };
 }
+
+const PREVIEW_HINT = 'View all photos';
+
+/**
+ * Colour preview + gallery for both layouts.
+ * - Desktop: the side panel follows the row under the pointer or holding keyboard focus.
+ * - Both: [data-at-bulk-gallery-open] opens that colour's full gallery over the grid.
+ */
+function wireColorPreview(container, config, { colorIds, getColorImage, selectedColor, sizeValues, groups, getVariant }) {
+  const preview = container.querySelector('[data-at-bulk-preview]');
+  const gallery = container.querySelector('[data-at-bulk-gallery]');
+  let activeColor = null;
+
+  const setPreview = (color) => {
+    if (!preview || !color || color === activeColor) return;
+    activeColor = color;
+    const img = preview.querySelector('[data-at-bulk-preview-image]');
+    const src = getColorImage(color);
+    if (img) {
+      img.hidden = !src;
+      if (src) {
+        img.src = src;
+        img.alt = color;
+      }
+    }
+    preview.querySelector('[data-at-bulk-preview-name]').textContent = color;
+    preview.querySelector('[data-at-bulk-gallery-open]').dataset.color = color;
+    const stockEl = preview.querySelector('[data-at-bulk-preview-stock]');
+    if (stockEl) {
+      const group = groups.find(({ colors }) => colors.includes(color))?.value;
+      const { text, allDeep } = colorStockSummary(color, sizeValues, group, getVariant);
+      stockEl.textContent = text;
+      stockEl.classList.toggle('is-deep', allDeep);
+    }
+    container.querySelectorAll('[data-at-bulk-color-row].is-previewed').forEach((row) => row.classList.remove('is-previewed'));
+    container
+      .querySelector(`[data-at-bulk-color-row][data-at-bulk-color-value="${CSS.escape(color)}"]`)
+      ?.classList.add('is-previewed');
+  };
+
+  const rowColor = (target) => target.closest?.('[data-at-bulk-color-row]')?.dataset.atBulkColorValue;
+  container.addEventListener('pointerover', (event) => setPreview(rowColor(event.target)));
+  container.addEventListener('focusin', (event) => setPreview(rowColor(event.target)));
+
+  const firstRow = container.querySelector('[data-at-bulk-color-row]');
+  const startColor = selectedColor || firstRow?.dataset.atBulkColorValue;
+  if (startColor) {
+    setPreview(startColor);
+    // Open on the colour picked on the product page, so the grid continues that decision.
+    const row = container.querySelector(`[data-at-bulk-color-row][data-at-bulk-color-value="${CSS.escape(startColor)}"]`);
+    const wrapper = container.querySelector('.at-bulk-grid__table-wrapper');
+    if (selectedColor && row && wrapper && row !== firstRow) {
+      requestAnimationFrame(() => {
+        wrapper.scrollTop = Math.max(0, row.offsetTop - wrapper.clientHeight / 3);
+      });
+    }
+  }
+
+  if (!gallery) return;
+  const photos = createColorGallery(gallery);
+  container.addEventListener('click', (event) => {
+    const opener = event.target.closest('[data-at-bulk-gallery-open]');
+    if (!opener || !opener.dataset.color) return;
+    event.preventDefault();
+    const color = opener.dataset.color;
+    photos.open(
+      { title: color, productId: config.productId, productUrl: config.productUrl, colorId: colorIds.get(color), colorName: color, fallback: getColorImage(color) },
+      opener
+    );
+  });
+}
+
 
 /**
  * @param {HTMLElement} container
@@ -740,20 +901,44 @@ function renderDesktopGrid(container, config, sectionId) {
     return;
   }
 
-  const { optionRowName, optionColName, sizeValues, groups, colorIds, getVariant, getSwatchStyle } = getGridOptions(config);
+  const gridOptions = getGridOptions(config);
+  const { optionRowName, optionColName, sizeValues, groups, colorIds, getVariant, getSwatchStyle, getColorImage } = gridOptions;
+  const hasColorPhotos = groups.some(({ colors }) => colors.some((color) => getColorImage(color)));
 
   let html = '';
   html += '<div class="at-bulk-grid__body">';
   html += '<div class="at-bulk-grid__search-wrap">';
   html += `<input type="search" class="at-bulk-grid__search" placeholder="Search ${escapeAttr(optionRowName)}..." data-at-bulk-search aria-label="Search ${escapeAttr(optionRowName)}">`;
+  html +=
+    '<p class="at-bulk-grid__legend"><span class="at-bulk-grid__stock-dot" aria-hidden="true"></span>' +
+    DEEP_STOCK_LABEL +
+    '</p>';
   html += '</div>';
+  html += '<div class="at-bulk-grid__workspace' + (hasColorPhotos ? ' at-bulk-grid__workspace--preview' : '') + '">';
+  if (hasColorPhotos) {
+    html +=
+      '<aside class="at-bulk-grid__preview" data-at-bulk-preview>' +
+      '<button type="button" class="at-bulk-grid__preview-media" data-at-bulk-gallery-open data-color="">' +
+      '<img data-at-bulk-preview-image alt="" hidden>' +
+      '<span class="at-bulk-grid__preview-hint">' + PREVIEW_HINT + '</span>' +
+      '</button>' +
+      '<p class="at-bulk-grid__preview-name" data-at-bulk-preview-name aria-live="polite"></p>' +
+      '<p class="at-bulk-grid__preview-stock" data-at-bulk-preview-stock></p>' +
+      '</aside>';
+  }
   html += '<div class="at-bulk-grid__table-wrapper">';
   for (const { value, label, colors } of groups) {
     html += '<table class="at-bulk-grid__table">';
     if (label) html += '<caption>' + escapeHtml(label) + '</caption>';
+    const usual = columnPrices(sizeValues, colors, value, getVariant);
     html += '<thead><tr><th>' + escapeHtml(optionRowName) + '</th>';
-    sizeValues.forEach((size) => {
-      html += '<th>' + escapeHtml(size || optionColName) + '</th>';
+    sizeValues.forEach((size, i) => {
+      html +=
+        '<th><span class="at-bulk-grid__col-size">' +
+        escapeHtml(size || optionColName) +
+        '</span>' +
+        (usual[i] ? formatVariantPriceHtml(usual[i], config).replace('at-bulk-grid__price', 'at-bulk-grid__price at-bulk-grid__col-price') : '') +
+        '</th>';
     });
     html += '</tr></thead><tbody>';
 
@@ -761,48 +946,47 @@ function renderDesktopGrid(container, config, sectionId) {
       const swatchStyle = getSwatchStyle(color);
       html += '<tr data-at-bulk-color-row data-at-bulk-color-value="' + escapeAttr(color) + '">';
       html += '<td class="at-bulk-grid__color-cell"><div class="at-bulk-grid__color-cell-inner">';
-      if (swatchStyle) {
-        html += '<span class="at-bulk-grid__swatch swatch" style="' + swatchStyle + '" aria-hidden="true"></span>';
-      }
-      html += '<span class="at-bulk-grid__color-name">' + escapeHtml(color) + '</span>';
+      const colorLabel =
+        (swatchStyle ? '<span class="at-bulk-grid__swatch swatch" style="' + swatchStyle + '" aria-hidden="true"></span>' : '') +
+        '<span class="at-bulk-grid__color-name">' + escapeHtml(color) + '</span>';
+      html += getColorImage(color)
+        ? '<button type="button" class="at-bulk-grid__color-button" data-at-bulk-gallery-open data-color="' +
+          escapeAttr(color) +
+          '" aria-label="' +
+          escapeAttr(color + ': view photos') +
+          '">' +
+          colorLabel +
+          '</button>'
+        : colorLabel;
       html += favoriteButton(config, colorIds.get(color), color) + '</div></td>';
-      sizeValues.forEach((size) => {
+      sizeValues.forEach((size, i) => {
         const v = getVariant(color, size, value);
         if (!v) {
           html += '<td>—</td>';
           return;
         }
-        const band = availabilityBand(
-          v.inventory_quantity,
-          v.available,
-          v.inventory_quantity,
-          v.inventory_policy || ''
-        );
-        const bandClass =
-          band === 'Out'
-            ? 'at-bulk-grid__availability--out'
-            : band === '1000+' || band === 'In stock'
-              ? 'at-bulk-grid__availability--in-stock'
-              : 'at-bulk-grid__availability--low';
-        const priceHtml = formatVariantPriceHtml(v, config);
+        // Price lives in the column header; a cell repeats one only when this colour costs differently.
+        const priceHtml =
+          usual[i] && usual[i].price === v.price
+            ? ''
+            : '<span class="at-bulk-grid__price at-bulk-grid__price--exception"><span class="price">' +
+              escapeHtml(formatBulkMoney(v.price, config)) +
+              '</span></span>';
         html +=
           '<td data-at-bulk-cell data-variant-id="' +
           v.id +
           '">' +
           '<div class="at-bulk-grid__cell-inner">' +
-          '<input type="number" class="at-bulk-grid__qty-input" min="0" value="" placeholder="0" data-at-bulk-qty data-at-bulk-variant-price="' +
+          '<input type="number" class="at-bulk-grid__qty-input" min="0" value="" placeholder="0" data-at-bulk-qty data-at-bulk-variant-compare="' + (v.compare_at_price || 0) + '" data-at-bulk-variant-price="' +
           v.price +
           '" data-variant-id="' +
           v.id +
           '" aria-label="Quantity ' +
-          escapeAttr([color, size, label].filter(Boolean).join(' ')) +
+          escapeAttr([color, size, label].filter(Boolean).join(' ') + ', ' + stockLabel(v)) +
           '">' +
           priceHtml +
-          '<span class="at-bulk-grid__availability ' +
-          bandClass +
-          '">' +
-          band +
-          '</span></div></td>';
+          stockNoteHtml(v) +
+          '</div></td>';
       });
       html += '</tr>';
     });
@@ -811,10 +995,13 @@ function renderDesktopGrid(container, config, sectionId) {
   }
   html += '</div>';
   html += '</div>';
+  html += '</div>';
   html += BULK_GRID_ACTIONS_MARKUP;
+  html += colorGalleryMarkup();
 
   container.innerHTML = html;
   container.dataset.atBulkGridSectionId = sectionId;
+  wireColorPreview(container, config, gridOptions);
 
   const searchEl = container.querySelector(BULK_GRID_SELECTORS.search);
   const addBtn = container.querySelector('[data-at-bulk-add-to-cart]');
@@ -893,7 +1080,8 @@ function renderMobileGrid(container, config, sectionId) {
     return;
   }
 
-  const { optionRowName, sizeValues, groups, colorIds, getVariant, getSwatchStyle } = getGridOptions(config);
+  const gridOptions = getGridOptions(config);
+  const { optionRowName, sizeValues, groups, colorIds, getVariant, getSwatchStyle, getColorImage } = gridOptions;
 
   let html = '';
   html += '<div class="at-bulk-grid__body">';
@@ -918,21 +1106,23 @@ function renderMobileGrid(container, config, sectionId) {
       html += '<span class="at-bulk-grid__color-name">' + escapeHtml(color) + '</span> <span class="at-bulk-grid__color-count" data-at-bulk-color-count aria-hidden="true"></span> <span class="svg-wrapper icon-caret icon-animated at-bulk-grid__accordion-icon" aria-hidden="true" data-at-bulk-accordion-icon>' + ICON_CARET_SVG + '</span>';
       html += '</button>' + favoriteButton(config, colorIds.get(color), color) + '</div>';
       html += '<div class="at-bulk-grid__mobile-accordion-content" hidden>';
+      const colorImage = getColorImage(color);
+      if (colorImage) {
+        // Loads only when the accordion opens (lazy image inside a hidden panel).
+        html +=
+          '<button type="button" class="at-bulk-grid__mobile-photo" data-at-bulk-gallery-open data-color="' +
+          escapeAttr(color) +
+          '" aria-label="' +
+          escapeAttr(color + ': view photos') +
+          '"><img src="' +
+          escapeAttr(colorImage) +
+          '" alt="" loading="lazy"><span class="at-bulk-grid__preview-hint">' +
+          PREVIEW_HINT +
+          '</span></button>';
+      }
       sizeValues.forEach((size) => {
         const v = getVariant(color, size, value);
         if (!v) return;
-        const band = availabilityBand(
-          v.inventory_quantity,
-          v.available,
-          v.inventory_quantity,
-          v.inventory_policy || ''
-        );
-        const bandClass =
-          band === 'Out'
-            ? 'at-bulk-grid__availability--out'
-            : band === '1000+' || band === 'In stock'
-              ? 'at-bulk-grid__availability--in-stock'
-              : 'at-bulk-grid__availability--low';
         const priceHtmlMobile = formatVariantPriceHtml(v, config);
         html +=
           '<div class="at-bulk-grid__mobile-size-row">' +
@@ -940,23 +1130,21 @@ function renderMobileGrid(container, config, sectionId) {
           escapeHtml(size) +
           ' ' +
           priceHtmlMobile +
-          ' <span class="at-bulk-grid__availability ' +
-          bandClass +
-          '">' +
-          band +
-          '</span></span>' +
+          ' ' +
+          stockNoteHtml(v, 'row') +
+          '</span>' +
           '<div class="quantity-selector-wrapper at-bulk-grid__qty-selector-wrapper">' +
           '<div class="quantity-selector at-bulk-grid__qty-selector">' +
           '<button type="button" class="button quantity-minus button-unstyled" aria-label="Decrease quantity" data-at-bulk-qty-minus>' +
           '<span class="visually-hidden">Decrease quantity</span><span class="svg-wrapper icon-plus">' +
           ICON_MINUS_SVG +
           '</span></button>' +
-          '<input type="number" class="at-bulk-grid__qty-input" min="0" value="" placeholder="0" data-at-bulk-qty data-at-bulk-variant-price="' +
+          '<input type="number" class="at-bulk-grid__qty-input" min="0" value="" placeholder="0" data-at-bulk-qty data-at-bulk-variant-compare="' + (v.compare_at_price || 0) + '" data-at-bulk-variant-price="' +
           v.price +
           '" data-variant-id="' +
           v.id +
           '" aria-label="Quantity ' +
-          escapeAttr([color, size, label].filter(Boolean).join(' ')) +
+          escapeAttr([color, size, label].filter(Boolean).join(' ') + ', ' + stockLabel(v)) +
           '">' +
           '<button type="button" class="button quantity-plus button-unstyled" aria-label="Increase quantity" data-at-bulk-qty-plus>' +
           '<span class="visually-hidden">Increase quantity</span><span class="svg-wrapper icon-plus">' +
@@ -972,9 +1160,11 @@ function renderMobileGrid(container, config, sectionId) {
   html += '</div>';
   html += '</div>';
   html += BULK_GRID_ACTIONS_MARKUP;
+  html += colorGalleryMarkup();
 
   container.innerHTML = html;
   container.dataset.atBulkGridSectionId = sectionId;
+  wireColorPreview(container, config, gridOptions);
   const body = container.querySelector('.at-bulk-grid__body');
 
   const updateTotal = () => {

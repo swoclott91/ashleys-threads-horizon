@@ -1,0 +1,79 @@
+{%- comment -%}
+  Data-only section: every photo for ONE colour, for the bulk grid's colour gallery
+  (assets/at-bulk-grid.js → openColorGallery).
+
+  Fetched via the Section Rendering API:
+    /products/<handle>?sections=at-bulk-color-gallery&option_values=<color option value id>
+
+  Uses the same per-variant gallery as the product page (custom.variant_gallery_images on the
+  selected variant), falling back to the variant's featured photo. Returns the colour Shopify
+  actually selected so the caller can ignore a fallback to a different colour.
+{%- endcomment -%}
+{%- if product != blank -%}
+  {%- liquid
+    assign at_variant = product.selected_or_first_available_variant
+    assign at_color = ''
+    for option in product.options_with_values
+      assign at_option_name = option.name | strip | downcase
+      if at_option_name == 'color' or at_option_name == 'colour'
+        for at_value in option.values
+          if at_value.selected
+            assign at_color = at_value.name
+            # With only the colour requested, Shopify may not settle on a variant of that colour
+            # (seen on one-size caps), so take one from the colour itself.
+            assign at_color_variant = at_value.variant
+            if at_color_variant == blank
+              for at_candidate in product.variants
+                if at_candidate.options contains at_color
+                  assign at_color_variant = at_candidate
+                  break
+                endif
+              endfor
+            endif
+            if at_color_variant != blank
+              assign at_variant = at_color_variant
+            endif
+            break
+          endif
+        endfor
+        break
+      endif
+    endfor
+
+    assign at_gallery = at_variant.metafields.custom.variant_gallery_images.value
+  -%}
+  {%- capture escaped_lt -%}<{%- endcapture -%}
+  {%- capture at_payload -%}
+    {"color":{{ at_color | json }},"images":[
+      {%- if at_gallery != blank and at_gallery.size > 0 -%}
+        {%- for at_media in at_gallery -%}
+          {%- liquid
+            # 3D models: return the GLB for model-viewer; src/thumb stay the still preview (poster).
+            assign at_model_src = ''
+            if at_media.media_type == 'model'
+              for at_source in at_media.sources
+                if at_source.format == 'glb'
+                  assign at_model_src = at_source.url
+                  break
+                endif
+              endfor
+            endif
+            assign at_still = at_media.preview_image | default: at_media
+          -%}
+          {"src":{{ at_still | image_url: width: 1200 | json }},"thumb":{{ at_still | image_url: width: 160 | json }},"alt":{{ at_media.alt | default: at_color | json }}
+          {%- if at_model_src != blank %},"type":"model","model":{{ at_model_src | json }}{% endif -%}
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      {%- elsif at_variant.featured_media -%}
+        {"src":{{ at_variant.featured_media | image_url: width: 1200 | json }},"thumb":{{ at_variant.featured_media | image_url: width: 160 | json }},"alt":{{ at_variant.featured_media.alt | default: at_color | json }}}
+      {%- endif -%}
+    ]}
+  {%- endcapture -%}
+  <script type="application/json" data-at-bulk-color-gallery>{{ at_payload | replace: '<', escaped_lt }}</script>
+{%- endif -%}
+{% schema %}
+{
+  "name": "AT Bulk Color Gallery",
+  "settings": []
+}
+{% endschema %}

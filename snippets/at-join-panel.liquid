@@ -1,0 +1,170 @@
+{%- doc -%}
+  The "Become a member" panel: a green card with the monogram, kicker, heading and text, then
+  the join form (or a join button), with "Already a Member? Sign in" under the card.
+  Used by blocks/at-join-card.liquid (popup) and sections/at-join.liquid (membership page).
+  Same palette as the homepage membership band (sections/at-guest-home.liquid).
+
+  The form is a Shopify Forms app block, which draws its fields inside a shadow root that theme
+  CSS can't reach. Its colors come from the block's own settings (text and button colors);
+  assets/at-join-form.js adds the field and button shapes inside the shadow root.
+
+  @param {string} [form] - Rendered form app block(s)
+  @param {string} [action] - Rendered action shown instead of a form (e.g. the one-click join)
+  @param {string} [kicker] - Small line above the heading
+  @param {string} [heading] - Heading
+  @param {string} [body] - Text under the heading (rich text or plain)
+  @param {boolean} [show_sign_in] - Show "Already a Member? Sign in" under the card (signed-out only)
+  @param {string} [heading_tag] - h1 or h2 (default h2)
+{%- enddoc -%}
+{%- assign at_jp_tag = heading_tag | default: 'h2' -%}
+<div class="at-join-panel">
+  <div class="at-join-panel__card">
+    <span class="at-join-panel__mark" aria-hidden="true">
+      {{- 'at-monogram.svg' | inline_asset_content -}}
+    </span>
+    {%- if kicker != blank -%}
+      <p class="at-join-panel__kicker">{{ kicker | escape }}</p>
+    {%- endif -%}
+    {%- if heading != blank -%}
+      <{{ at_jp_tag }} class="at-join-panel__heading">{{ heading | escape }}</{{ at_jp_tag }}>
+    {%- endif -%}
+    {%- if body != blank -%}
+      <div class="at-join-panel__body">{{ body }}</div>
+    {%- endif -%}
+    {%- if form != blank -%}
+      <div class="at-join-panel__form" data-at-join-form>{{ form }}</div>
+      <script src="{{ 'at-join-form.js' | asset_url }}" type="module" fetchpriority="low"></script>
+    {%- elsif action != blank -%}
+      <div class="at-join-panel__action">{{ action }}</div>
+    {%- endif -%}
+  </div>
+  {%- if show_sign_in and customer == blank -%}
+    <p class="at-join-panel__signin">
+      Already a Member? <a href="{{ routes.account_login_url }}">Sign in</a>
+    </p>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .at-join-panel {
+    --at-join-green: #174532;
+    --at-join-cream: #fff0d7;
+    --at-join-line: rgb(239 227 200 / 0.85);
+    /* Read inside the form's shadow root by assets/at-join-form.js. */
+    --at-join-field-bg: #efe6da;
+    --at-join-field-ink: #174532;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+    padding: 16px;
+    border-radius: 20px;
+    background: #efe6da;
+    color: var(--at-join-green);
+  }
+
+  .at-join-panel__card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 32px 24px 24px;
+    border-radius: 16px;
+    background: var(--at-join-green);
+    color: var(--at-join-cream);
+    text-align: center;
+  }
+
+  .at-join-panel__card::after {
+    position: absolute;
+    z-index: -1;
+    inset: 8px;
+    border: 2px dashed var(--at-join-line);
+    border-radius: 10px;
+    content: '';
+    pointer-events: none;
+  }
+
+  .at-join-panel__mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    margin-block-end: 8px;
+    border: 1.5px solid var(--at-join-line);
+    border-radius: 50%;
+  }
+
+  .at-join-panel__mark::before {
+    position: absolute;
+    inset: 5px;
+    border: 1.5px dotted var(--at-join-line);
+    border-radius: 50%;
+    content: '';
+  }
+
+  .at-join-panel__mark svg {
+    width: 42%;
+    height: auto;
+  }
+
+  .at-join-panel__kicker {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .at-join-panel__heading {
+    max-width: 16ch;
+    margin: 0;
+    color: inherit;
+    font-size: clamp(1.75rem, 5vw, 2.125rem);
+    line-height: 1.2;
+  }
+
+  .at-join-panel__body,
+  .at-join-panel__body p {
+    margin: 0;
+    color: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .at-join-panel__form,
+  .at-join-panel__action {
+    width: 100%;
+    margin-block-start: 8px;
+  }
+
+  .at-join-panel__action .button {
+    width: 100%;
+    min-height: 56px;
+    border-radius: 10px;
+    background: var(--at-join-cream);
+    color: var(--at-join-green);
+    font-size: 1.125rem;
+  }
+
+  .at-join-panel__action .at-join-cta__status {
+    color: var(--at-join-cream);
+  }
+
+  .at-join-panel__signin {
+    margin: 0;
+    text-align: center;
+    font-size: 1rem;
+  }
+
+  .at-join-panel__signin a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+{% endstylesheet %}

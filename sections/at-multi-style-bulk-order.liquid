@@ -343,9 +343,15 @@
       {%- liquid
         assign at_msq_heading_id = section.id | append: '-msq-heading'
         if at_tier_label != blank
-          assign at_msq_subtotal_label = 'at_bulk_order.dialog.member_subtotal' | t
+          # Member / Pro / Wholesale wording and colour (assets/at-bulk-grid.css, [data-at-tier]).
+          assign at_msq_tier = at_tier
+          assign at_msq_subtotal_key = 'at_bulk_order.dialog.' | append: at_tier | append: '_subtotal'
+          assign at_msq_subtotal_label = at_msq_subtotal_key | t
+          assign at_msq_savings_key = 'at_bulk_order.dialog.' | append: at_tier | append: '_savings'
         else
+          assign at_msq_tier = nil
           assign at_msq_subtotal_label = 'at_bulk_order.dialog.subtotal' | t
+          assign at_msq_savings_key = 'at_bulk_order.dialog.you_save'
         endif
       -%}
       <at-msbo-quantities
@@ -415,6 +421,10 @@
             "more_colors_count_one": {{ 'at_bulk_order.dialog.more_colors_count.one' | t: count: '[count]' | json }},
             "more_colors_count_other": {{ 'at_bulk_order.dialog.more_colors_count.other' | t: count: '[count]' | json }},
             "more_colors_hint": {{ 'at_bulk_order.dialog.more_colors_hint' | t | json }},
+            "view_photos": {{ 'at_bulk_order.dialog.view_photos' | t | json }},
+            "view_photos_of": {{ 'at_bulk_order.dialog.view_photos_of' | t: color: '[color]' | json }},
+            "view_all_photos": {{ 'at_bulk_order.dialog.view_all_photos' | t | json }},
+            "you_save": {{ at_msq_savings_key | t: amount: '[amount]' | json }},
             "search_colors": {{ 'at_bulk_order.dialog.search_colors' | t | json }},
             "no_matching_colors": {{ 'at_bulk_order.dialog.no_matching_colors' | t: query: '[query]' | json }},
             "colors_loading": {{ 'at_bulk_order.dialog.colors_loading' | t | json }},
@@ -447,14 +457,37 @@
               <p class="at-msq__prefill" data-at-msq-prefill hidden></p>
             </div>
             <div class="at-bulk-grid at-msq">
-              <div class="at-bulk-grid__body at-msq__body" data-at-msq-body></div>
+              <div class="at-msq__workspace">
+                {%- comment -%} Desktop: the photo of the colour under the pointer or focus (any style). {%- endcomment -%}
+                <aside class="at-msq__preview" data-at-msq-preview hidden>
+                  <button type="button" class="at-bulk-grid__preview-media at-msq__preview-media" data-at-msq-photos>
+                    <img data-at-msq-preview-image alt="" hidden>
+                    <span class="at-bulk-grid__preview-hint" aria-hidden="true">{{ 'at_bulk_order.dialog.view_all_photos' | t }}</span>
+                  </button>
+                  <p class="at-msq__preview-style" data-at-msq-preview-style></p>
+                  <p class="at-bulk-grid__preview-name" data-at-msq-preview-name aria-live="polite"></p>
+                  <p class="at-bulk-grid__preview-stock" data-at-msq-preview-stock></p>
+                </aside>
+                <div class="at-bulk-grid__body at-msq__body" data-at-msq-body></div>
+              </div>
               <div class="at-bulk-grid__actions at-msq__actions">
                 <p class="at-bulk-grid__cart-error at-msq__message" role="alert" data-at-msq-message></p>
-                <div class="at-msq__summary">
-                  <span class="at-msq__summary-label">{{ at_msq_subtotal_label }}</span>
-                  <span class="at-msq__summary-values">
-                    <span class="at-msq__subtotal" data-at-msq-subtotal></span>
+                <div class="at-msq__summary"{% if at_msq_tier != blank %} data-at-tier="{{ at_msq_tier }}"{% endif %}>
+                  {%- comment -%} "MEMBER SUBTOTAL · 18 UNITS" over "$242.10  [$105.84 in member savings]". {%- endcomment -%}
+                  <span class="at-msq__summary-label">
+                    {{- at_msq_subtotal_label -}}
                     <span class="at-msq__count" data-at-msq-count></span>
+                  </span>
+                  <span class="at-msq__summary-values">
+                    <s class="at-bulk-grid__summary-compare" data-at-msq-compare hidden>
+                      {{- '' -}}
+                      <span class="visually-hidden">{{ 'at_bulk_order.dialog.regular_total' | t }} </span>
+                      {{- '' -}}
+                      <span data-at-msq-compare-amount></span>
+                      {{- '' -}}
+                    </s>
+                    <span class="at-msq__subtotal" data-at-msq-subtotal></span>
+                    <span class="at-bulk-grid__savings-tag at-msq__savings" data-at-msq-savings hidden></span>
                   </span>
                 </div>
                 <button

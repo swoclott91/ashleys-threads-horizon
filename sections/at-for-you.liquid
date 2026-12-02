@@ -128,7 +128,7 @@
       <h1 class="h2">For you</h1>
       {%- if customer -%}
         <p>Join as a Member to see picks for what you make, at member prices. Membership is free.</p>
-        <p><a class="button" href="{{ membership_url }}">Become a Member</a></p>
+        <p>{% render 'at-join-cta', label: 'Become a Member', class: 'button' %}</p>
       {%- else -%}
         <p>Sign in to see picks for what you make, at your member prices. Membership is free.</p>
         <p><a class="button" href="{{ routes.account_login_url }}">Sign in</a></p>

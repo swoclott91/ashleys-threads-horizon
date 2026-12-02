@@ -156,6 +156,48 @@
     display: none;
   }
 
+  /*
+   * AR control as a small pill over the top-left of the 3D slide. In the slide it sat beside
+   * the model poster and stretched into a tall column. iPhone shows the Quick Look link
+   * (snippets/product-media.liquid) in place of Shopify's button.
+   */
+  .product-media:has(> product-model) {
+    position: relative;
+  }
+
+  .product-media > :is(.button-shopify-xr, .at-ar-quick-look) {
+    position: absolute;
+    inset-block-start: var(--margin-sm, 0.75rem);
+    inset-inline-start: var(--margin-sm, 0.75rem);
+    z-index: var(--layer-raised, 2);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    inline-size: auto;
+    min-block-size: 2.25rem;
+    padding: 0.375rem 0.875rem 0.375rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+  }
+
+  .product-media > .button-shopify-xr > svg {
+    margin-inline-end: 0;
+  }
+
+  .product-media > .at-ar-quick-look img {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .product-media > .button-shopify-xr[data-shopify-xr-hidden],
+  .product-media > .at-ar-quick-look[hidden],
+  .product-media:has(> .at-ar-quick-look:not([hidden])) > .button-shopify-xr {
+    display: none;
+  }
+
   product-model .deferred-media__poster-icon {
     position: absolute;
     top: 50%;

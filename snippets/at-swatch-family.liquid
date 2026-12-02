@@ -1,0 +1,63 @@
+{%- doc -%}
+  Outputs "family:score" for one swatch colour, e.g. "red:62".
+
+  Family is the colour's base colour, guessed from its hue, saturation and lightness:
+  black, white, grey, neutral (beige / brown / tan), red, orange, yellow, green, blue,
+  purple, pink. Score ranks how well a colour represents its family (vivid, mid-lightness
+  colours score highest; for black the darkest, for white the lightest), so the folded
+  swatch list on phones shows a lively sampler (snippets/variant-main-picker.liquid).
+
+  Shopify's own base colour (the swatch metaobject's color taxonomy) isn't readable from a
+  product option value in Liquid, so this works from the hex. Borderline colours (teal,
+  slate, maroon) can land in a neighbouring family, which only changes which swatch
+  represents a family.
+
+  @param {object} color - A color object (product_option_value.swatch.color).
+
+  @example
+  {% render 'at-swatch-family', color: value.swatch.color %}
+{%- enddoc -%}
+{%- liquid
+  if color == blank
+    echo 'other:0'
+  else
+    assign h = color.hue | plus: 0
+    assign s = color.saturation | plus: 0
+    assign l = color.lightness | plus: 0
+    assign from_mid = l | minus: 50 | abs
+    assign score = s | minus: from_mid
+
+    if l <= 18 and s < 25
+      assign family = 'black'
+      assign score = 100 | minus: l
+    elsif l >= 93
+      assign family = 'white'
+      assign score = l
+    elsif s < 12
+      assign family = 'grey'
+      assign score = 100 | minus: from_mid
+    elsif h >= 15 and h < 60 and s < 45
+      assign family = 'neutral'
+    elsif h >= 15 and h < 50 and l >= 78
+      assign family = 'neutral'
+    elsif h < 12 or h >= 345
+      assign family = 'red'
+    elsif h >= 325 and l < 35
+      assign family = 'red'
+    elsif h < 38
+      assign family = 'orange'
+    elsif h < 70
+      assign family = 'yellow'
+    elsif h < 165
+      assign family = 'green'
+    elsif h < 250
+      assign family = 'blue'
+    elsif h < 290
+      assign family = 'purple'
+    else
+      assign family = 'pink'
+    endif
+
+    echo family | append: ':' | append: score
+  endif
+-%}

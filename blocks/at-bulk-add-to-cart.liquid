@@ -54,6 +54,34 @@
       </span>
     </button>
 
+    {%- if template.name == 'product' and product.id == closest.product.id -%}
+      {%- comment -%}
+        Phones: the same trigger pinned to the bottom of the screen while the button above is
+        out of view (assets/at-bulk-dock.js), so a long colour list doesn't hide it.
+      {%- endcomment -%}
+      <div class="at-bulk-dock" data-at-bulk-dock hidden>
+        <button
+          type="button"
+          on:click="/showDialog"
+          class="at-bulk-dock__button {{ style_class }} {{ scoped_class }}"
+          tabindex="-1"
+        >
+          <span class="add-to-cart-text">
+            <span
+              aria-hidden="true"
+              class="svg-wrapper add-to-cart-icon"
+            >
+              {{- 'at-bulk-add-to-cart.svg' | inline_asset_content -}}
+            </span>
+            <span class="add-to-cart-text__content">
+              {{ trigger_label }}
+            </span>
+          </span>
+        </button>
+      </div>
+      <script src="{{ 'at-bulk-dock.js' | asset_url }}" type="module"></script>
+    {%- endif -%}
+
     <dialog
       ref="dialog"
       class="at-buy-buttons__bulk-dialog dialog-modal color-custom-popover{% if block_settings.at_bulk_behavior == 'drawer' %} at-buy-buttons__bulk-dialog--drawer dialog-drawer{% endif %}"
@@ -69,8 +97,7 @@
             {% render 'at-discount-progress',
               context: 'bulk-modal',
               layout: 'drawer_header',
-              section_id: at_bulk_dp_section_id,
-              non_sale_collection_url: settings.at_non_sale_collection_url
+              section_id: at_bulk_dp_section_id
             %}
           </div>
         {% endif %}

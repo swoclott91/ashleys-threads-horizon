@@ -1520,6 +1520,10 @@
   width: 100%;
 }
 
+.at-products__body:not(:has(.at-products__columns)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* Flat (top-level) panels: align content with theme page margins + submenu spacing */
 .at-products-panel--flat .at-products__body {
   padding-inline: var(--page-margin);
@@ -1579,11 +1583,14 @@
 }
 
 .at-products__featured {
-  border-inline-start: 1px solid rgb(var(--color-foreground-rgb) / 0.1);
+  border-inline-start: var(--style-border-width) solid var(--at-header-line, var(--color-border));
   padding: var(--padding-md);
   min-height: 0;
-  overflow: hidden;
-  display: flex;
+  min-width: 0;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: var(--gap-sm);
 }
 
 .at-products-panel--flat .at-products__featured {
@@ -1592,78 +1599,73 @@
 }
 
 .at-products__featured-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  flex: 1 1 auto;
-  min-height: 16rem;
+  display: grid;
   text-decoration: none;
   color: var(--color-foreground);
   overflow: hidden;
-  border-radius: 2px;
-  background: rgb(var(--color-foreground-rgb) / 0.06);
+  border-radius: var(--style-border-radius-buttons-primary);
+  background: color-mix(in srgb, var(--at-header-accent, var(--color-foreground)) 9%, var(--color-background));
 }
 
-.at-products__featured-img,
-.at-products__featured-placeholder {
-  position: absolute;
-  inset: 0;
+.at-products__featured-img {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.at-products__featured-placeholder {
-  background: rgb(var(--color-foreground-rgb) / 0.08);
+  height: 7rem;
+  object-fit: contain;
 }
 
 .at-products__featured-copy {
-  position: relative;
-  z-index: 1;
-  margin-block-start: 30%;
-  padding: var(--padding-sm) var(--padding-md);
-  text-align: center;
-  background: rgb(255 255 255 / 0.92);
-  max-width: 90%;
+  min-width: 0;
+  padding: var(--padding-sm);
+  overflow-wrap: anywhere;
 }
 
 .at-products__featured-eyebrow {
   margin: 0;
-  font-size: 0.65rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-weight: 600;
+  font-family: var(--font-body--family);
+  font-size: var(--font-size--2xs);
+  line-height: 1.4;
 }
 
 .at-products__featured-title {
-  margin: 0.25rem 0 0;
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  line-height: 1.15;
+  margin: var(--margin-2xs) 0 0;
+  font-family: var(--font-heading--family);
+  font-size: var(--font-size--lg);
+  font-weight: var(--font-heading--weight);
+  line-height: 1.25;
+}
+
+.at-products__featured-cta,
+.at-products__browse {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  color: var(--at-header-accent, var(--color-foreground));
+  font-family: var(--font-body--family);
+  font-size: var(--font-size--sm);
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 .at-products__featured-cta {
-  position: relative;
-  z-index: 1;
-  margin-block-end: var(--padding-md);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 5.5rem;
-  padding: 0.55rem 1.25rem;
-  background: #fff;
-  color: #111;
-  border: 1px solid rgb(0 0 0 / 0.15);
-  font-size: var(--font-size--small);
-  font-weight: 600;
+  margin-block-start: var(--margin-sm);
 }
 
-.at-products__empty {
-  padding: var(--padding-lg);
+.at-products__browse {
+  justify-self: start;
+  min-height: 2rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.at-products__featured-card:hover .at-products__featured-cta {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+:is(.at-products__featured-card, .at-products__browse):focus-visible {
+  outline-offset: -2px;
 }
 
 .at-products--mobile .at-products__body {
@@ -1675,14 +1677,20 @@
 .at-products--mobile .at-products__columns {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   padding: var(--padding-sm) var(--drawer-inline-padding);
+  overflow: visible;
 }
 
 .at-products--mobile .at-products__featured {
   padding-inline: var(--drawer-inline-padding);
   border-inline-start: none;
-  border-block-start: 1px solid rgb(var(--color-foreground-rgb) / 0.1);
+  border-block-end: var(--style-border-width) solid var(--at-header-line, var(--color-border));
+  overflow: visible;
   order: -1;
-  max-height: 14rem;
+}
+
+.at-products--mobile .at-products__featured-card:has(.at-products__featured-img) {
+  grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
+  align-items: center;
 }
 
 @media screen and (max-width: 989px) {

@@ -134,6 +134,27 @@
             {{ media | model_viewer_tag }}
           </template>
         </product-model>
+        {%- liquid
+          # iPhone / iPad: AR opens in Apple's Quick Look only from a direct tap on an <a rel="ar">
+          # (first child an <img>) pointing at the model's USDZ. Shopify's XR button opens it from
+          # script, which iOS treats as a plain tap, so it fell through to the 3D viewer. This link
+          # stays hidden until assets/at-ar-quick-look.js confirms the browser supports rel="ar",
+          # and then replaces the Shopify button (Android keeps Shopify's, which opens Scene Viewer).
+          assign at_usdz = media.sources | where: 'format', 'usdz' | first
+        -%}
+        {%- if at_usdz.url != blank -%}
+          <a
+            class="button button-secondary at-ar-quick-look"
+            href="{{ at_usdz.url }}"
+            rel="ar"
+            data-at-ar-quick-look
+            hidden
+          >
+            {{- media.preview_image | image_url: width: 80 | image_tag: alt: '', width: 20, height: 20, loading: 'lazy' -}}
+            <span>{{ 'actions.view_in_your_space' | t }}</span>
+          </a>
+          <script src="{{ 'at-ar-quick-look.js' | asset_url }}" type="module"></script>
+        {%- endif -%}
         <button
           class="button button-secondary button-shopify-xr"
           type="button"

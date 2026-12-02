@@ -64,8 +64,16 @@
       endif
     endif
     if at_tier != 'guest' and show_compare_price and customer.b2b? and customer.current_location != blank
-      assign at_tier_label_key = 'at_member.price_label.' | append: at_tier
-      assign at_tier_label = at_tier_label_key | t
+      # "Saving 45% with Pro": the tier price against the guest price (the catalog compare-at),
+      # both already on the page. Rounded down; falls back to "Pro price" under 1%.
+      assign at_save_percent = compare_at_price | minus: price | times: 100 | divided_by: compare_at_price
+      if at_save_percent >= 1
+        assign at_tier_label_key = 'at_member.price_saving.' | append: at_tier
+        assign at_tier_label = at_tier_label_key | t: percent: at_save_percent
+      else
+        assign at_tier_label_key = 'at_member.price_label.' | append: at_tier
+        assign at_tier_label = at_tier_label_key | t
+      endif
     endif
   endif
 
