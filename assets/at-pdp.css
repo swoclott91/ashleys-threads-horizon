@@ -133,10 +133,6 @@
   margin-block-end: 0;
 }
 
-.at-pdp .product-details .at-buy-buttons-block ~ .accordion {
-  margin-block-start: 0.5rem;
-}
-
 /* Preserve the accordion, feature icons, links and dialogs; refine type only. */
 .at-pdp .product-details .accordion .details__header {
   min-height: 3.25rem;
@@ -1181,4 +1177,33 @@ product-recommendations[data-intent='complementary'] .product-card:has(.at-style
 .at-pdp .product-information .slideshow-controls__thumbnail:focus-visible {
   outline: 2px solid var(--at-pdp-accent);
   outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------
+ * Vertical rhythm: 8px inside a group (name to price, Add to cart to Bulk add),
+ * 24px between groups (title + price, photo, options, buy buttons, Description).
+ * The template sets the 24px column gap and 16px above the page body; these
+ * rules remove the extras that stacked on top of it.
+ * ------------------------------------------------------------------ */
+
+/* The divider between price and options splits its 24px gap (12px each side). */
+.at-pdp .product-details .divider {
+  margin-block: -0.75rem;
+}
+
+/* Nothing to show (e.g. Pro, Wholesale): the empty slot would add a second gap above the buttons. */
+.at-pdp .at-discount-progress-block:not(:has(> :not(link, script, style))) {
+  display: none;
+}
+
+/* Phones: the title and price sit above the photo, so the divider opens the details column:
+   photo, 12px, line, 12px, colours. */
+@media screen and (max-width: 749px) {
+  .at-pdp .product-details {
+    padding-block-start: 0.75rem;
+  }
+
+  .at-pdp .product-details .divider {
+    margin-block: 0 -0.75rem;
+  }
 }
