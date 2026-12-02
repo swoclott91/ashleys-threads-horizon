@@ -1207,3 +1207,17 @@ product-recommendations[data-intent='complementary'] .product-card:has(.at-style
     margin-block: 0 -0.75rem;
   }
 }
+
+/* Tier line under the price: 8px, like the other steps inside the title group. The desktop price
+   block uses a heading preset, whose "> :not(.tax-note) { margin-block: 0 }" would otherwise
+   win, so the selector is doubled. On phones a two-line tier line (Members, Pros) carries 4px
+   of padding of its own, so it takes 4px of margin. */
+.at-pdp product-price.text-block > .at-mbar.at-mbar {
+  margin-block-start: 0.5rem;
+}
+
+@media screen and (max-width: 749px) {
+  .at-pdp product-price.text-block > .at-mbar.at-mbar:has(> .at-mbar__open--full) {
+    margin-block-start: 0.25rem;
+  }
+}
