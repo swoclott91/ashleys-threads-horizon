@@ -2,9 +2,12 @@
   "Become a member" control for anywhere blocks go (the homepage membership band first).
   Membership is a choice, not a side effect of signing in (Wagner `MEMBER_JOIN_BY_CHOICE`).
 
-  - Not signed in, with a Shopify Forms block inside: the button opens that form in a popup.
-    The form ("Become a member") has no fields, so "Continue with Shop" shows, and its settings
-    add the customer tag `join:member`, which Wagner turns into a Member account.
+  - Not signed in, with a Shopify Forms block inside: the form itself, right in the card it's
+    placed in (Display: "In the card", the default), or a button that opens it in the green
+    member popup (snippets/at-join-panel.liquid; Display: "Popup"). The form ("Become a member")
+    has no fields, so "Continue with Shop" shows, and its settings add the customer tag
+    `join:member`, which Wagner turns into a Member account. Its colors come from the form
+    block's settings; assets/at-join-form.js shapes the fields (the form is in a shadow root).
   - Not signed in, no form: links to the membership page (`settings.at_membership_page_url`).
   - Signed in, not a member yet: joins with one click (snippets/at-join-cta.liquid).
   - Member, Pro or Wholesale: renders nothing (in the theme editor too, with "Preview tier as").
@@ -21,7 +24,10 @@
   {%- capture at_jc_form -%}{% content_for 'blocks' %}{%- endcapture -%}
   {%- assign at_jc_form_check = at_jc_form | strip -%}
   <div class="at-join-card" {{ block.shopify_attributes }}>
-    {%- if customer == blank and at_jc_form_check != blank -%}
+    {%- if customer == blank and at_jc_form_check != blank and bs.display != 'popup' -%}
+      <div class="at-join-card__inline" data-at-join-form>{{ at_jc_form }}</div>
+      <script src="{{ 'at-join-form.js' | asset_url }}" type="module" fetchpriority="low"></script>
+    {%- elsif customer == blank and at_jc_form_check != blank -%}
       <dialog-component class="at-join-card__popup" data-at-join-popup>
         <button
           type="button"
@@ -91,6 +97,14 @@
     width: 100%;
   }
 
+  /* In a green card (the homepage membership band): cream fields with green text, read inside
+     the form's shadow root by assets/at-join-form.js. */
+  .at-join-card__inline {
+    --at-join-field-bg: #fff0d7;
+    --at-join-field-ink: #174532;
+    width: 100%;
+  }
+
   .at-join-card__dialog {
     width: min(520px, calc(100vw - 24px));
     max-height: var(--modal-max-height, 92dvh);
@@ -134,6 +148,16 @@
       "default": "Become a member"
     },
     {
+      "type": "select",
+      "id": "display",
+      "label": "Form display (signed-out guests)",
+      "options": [
+        { "value": "inline", "label": "In the card" },
+        { "value": "popup", "label": "Popup" }
+      ],
+      "default": "inline"
+    },
+    {
       "type": "text",
       "id": "kicker",
       "label": "Popup kicker",
@@ -163,7 +187,7 @@
     },
     {
       "type": "paragraph",
-      "content": "Add the Shopify Forms \"Become a member\" block here (no fields, so Continue with Shop shows; its settings add the tag join:member). Guests who aren't signed in see it in a popup. Signed-in customers who aren't members join with one click. Members don't see this block."
+      "content": "Add the Shopify Forms \"Become a member\" block here (no fields, so Continue with Shop shows; its settings add the tag join:member). Guests who aren't signed in see the form in the card, or in a popup with Display set to Popup. Signed-in customers who aren't members join with one click. Members don't see this block."
     }
   ],
   "presets": [{ "name": "Become a member" }]
