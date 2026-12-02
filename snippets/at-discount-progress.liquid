@@ -145,12 +145,15 @@
     data-i18n="{{ dp_i18n | strip_newlines | escape }}"
     data-testid="at-discount-progress-bar"
   ></at-discount-progress-bar>
-  {%- if customer == blank and dp_context == 'cart' -%}
+  {%- comment -%} Guests, signed in or not: membership is a choice, not a side effect of signing in. {%- endcomment -%}
+  {%- if dp_context == 'cart' -%}
     <p class="at-dp-member-prompt" data-testid="at-discount-progress-member-prompt">
       {{ 'at_member.cart.guest_prompt' | t }}
-      <a href="{{ settings.at_membership_page_url | default: '/pages/membership' }}">{{ 'at_member.join_free' | t }}</a>
-      <span aria-hidden="true">·</span>
-      <a href="{{ routes.account_login_url }}">{{ 'at_member.log_in' | t }}</a>
+      {% render 'at-join-cta', class: 'button-unstyled at-dp-member-prompt__join', wrapper_class: 'at-dp-member-prompt__cta' %}
+      {%- unless customer -%}
+        <span aria-hidden="true">·</span>
+        <a href="{{ routes.account_login_url }}">{{ 'at_member.log_in' | t }}</a>
+      {%- endunless -%}
     </p>
   {%- endif -%}
 {%- elsif dp_context == 'product' -%}

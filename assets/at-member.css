@@ -280,6 +280,25 @@
 }
 .at-dp-member-prompt a { color: inherit; text-decoration: underline; }
 
+/* "Join free" (snippets/at-join-cta.liquid): a button for signed-in guests, a link otherwise.
+   Kept inline with the text around it; the status line (errors, "Setting up…") wraps below. */
+.at-mbar__join {
+  display: contents;
+}
+.at-dp-member-prompt__cta {
+  display: inline;
+}
+.at-mbar__join .at-join-cta__status {
+  flex-basis: 100%;
+  margin-block-start: 4px;
+}
+.at-dp-member-prompt__join {
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* ---------- Tier line under the price (overrides the boxed bar above) ----------
    One quiet line instead of a bordered box: guests see "Members pay less · Join free",
    Members the Pro pitch, Pros and Wholesale their own benefit. The buttons keep a 44px touch

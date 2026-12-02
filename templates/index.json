@@ -509,21 +509,11 @@
               ]
             },
             "join": {
-              "type": "button",
-              "name": "Create account",
+              "type": "at-join-card",
+              "name": "Become a member",
               "settings": {
-                "label": "Create your free account",
-                "link": "/account/register",
-                "open_in_new_tab": false,
-                "style_class": "button-secondary",
-                "custom_button_background": "#fff0d7",
-                "custom_button_text": "#103823",
-                "custom_button_border": "#fff0d7",
-                "link_text_color": "",
-                "width": "custom",
-                "custom_width": 100,
-                "width_mobile": "custom",
-                "custom_width_mobile": 100
+                "label": "Become a member",
+                "style_class": "button-secondary"
               },
               "blocks": {}
             },

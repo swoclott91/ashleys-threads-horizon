@@ -144,7 +144,7 @@
           </span>
         {%- endif -%}
       </button>
-      <a class="at-mbar__link" href="{{ at_join_url }}">{{ 'at_member.join_free' | t }}</a>
+      {%- render 'at-join-cta', class: 'at-mbar__link button-unstyled', wrapper_class: 'at-mbar__join' -%}
       {%- unless customer -%}
         <span class="at-mbar__dot" aria-hidden="true">·</span>
         <a class="at-mbar__link" href="{{ routes.account_login_url }}">{{ 'at_member.log_in' | t }}</a>
@@ -298,7 +298,7 @@
 
     {%- if at_tier == 'guest' -%}
       <div class="at-pmodal__actions">
-        <a class="button" href="{{ at_join_url }}">{{ 'at_member.join_free' | t }}</a>
+        {%- render 'at-join-cta', class: 'button' -%}
         {%- unless customer -%}
           <a class="button button-secondary" href="{{ routes.account_login_url }}">{{ 'at_member.log_in' | t }}</a>
         {%- endunless -%}

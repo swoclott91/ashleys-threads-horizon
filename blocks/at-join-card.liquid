@@ -1,0 +1,146 @@
+{%- doc -%}
+  "Become a member" control for anywhere blocks go (the homepage membership band first).
+  Membership is a choice, not a side effect of signing in (Wagner `MEMBER_JOIN_BY_CHOICE`).
+
+  - Not signed in, with a Shopify Forms block inside: the button opens that form in a popup.
+    The form ("Become a member") has no fields, so "Continue with Shop" shows, and its settings
+    add the customer tag `join:member`, which Wagner turns into a Member account.
+  - Not signed in, no form: links to the membership page (`settings.at_membership_page_url`).
+  - Signed in, not a member yet: joins with one click (snippets/at-join-cta.liquid).
+  - Member, Pro or Wholesale: renders nothing (in the theme editor too, with "Preview tier as").
+{%- enddoc -%}
+{%- capture at_jc_tier -%}{% render 'at-member-tier' %}{%- endcapture -%}
+{%- assign at_jc_tier = at_jc_tier | strip -%}
+{%- if at_jc_tier == 'guest' -%}
+  {%- liquid
+    assign bs = block.settings
+    assign at_jc_label = bs.label | default: 'Become a member'
+    assign at_jc_class = bs.style_class | default: 'button'
+    assign at_jc_cta_class = at_jc_class | append: ' at-join-card__action'
+  -%}
+  {%- capture at_jc_form -%}{% content_for 'blocks' %}{%- endcapture -%}
+  {%- assign at_jc_form_check = at_jc_form | strip -%}
+  <div class="at-join-card" {{ block.shopify_attributes }}>
+    {%- if customer == blank and at_jc_form_check != blank -%}
+      <dialog-component class="at-join-card__popup" data-at-join-popup>
+        <button
+          type="button"
+          class="{{ at_jc_class }} at-join-card__action"
+          on:click="/showDialog"
+          aria-haspopup="dialog"
+        >
+          {{- at_jc_label | escape -}}
+        </button>
+        <dialog
+          ref="dialog"
+          class="at-join-card__dialog dialog-modal color-custom-popover"
+          scroll-lock
+          aria-label="{{ at_jc_label | escape }}"
+        >
+          <div class="at-join-card__dialog-inner">
+            <div class="at-join-card__form">{{ at_jc_form }}</div>
+            <p class="at-join-card__signin">
+              Already a member? <a href="{{ routes.account_login_url }}">Sign in</a>
+            </p>
+          </div>
+          <button
+            type="button"
+            ref="closeButton"
+            on:click="/closeDialog"
+            class="button button-unstyled close-button at-join-card__close"
+            aria-label="{{ 'accessibility.close_dialog' | t }}"
+          >
+            {{- 'icon-close.svg' | inline_asset_content -}}
+          </button>
+        </dialog>
+      </dialog-component>
+      <script src="{{ 'dialog.js' | asset_url }}" type="module"></script>
+      {% render 'dialog-styles' %}
+      {%- if request.design_mode -%}
+        <script>
+          // Theme editor: open the popup while its form block is selected.
+          (() => {
+            const popup = document.currentScript.previousElementSibling?.previousElementSibling;
+            if (!popup?.matches?.('[data-at-join-popup]')) return;
+            document.addEventListener('shopify:block:select', (event) => {
+              if (popup.contains(event.target) && event.target.closest('dialog')) popup.showDialog?.();
+            });
+            document.addEventListener('shopify:block:deselect', (event) => {
+              if (popup.contains(event.target)) popup.closeDialog?.();
+            });
+          })();
+        </script>
+      {%- endif -%}
+    {%- else -%}
+      {%- render 'at-join-cta', label: at_jc_label, class: at_jc_cta_class -%}
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .at-join-card {
+    width: 100%;
+  }
+
+  .at-join-card .at-join-cta {
+    display: block;
+  }
+
+  .at-join-card__action {
+    width: 100%;
+  }
+
+  .at-join-card__dialog {
+    width: min(480px, calc(100vw - 32px));
+    padding: 32px 24px 24px;
+  }
+
+  .at-join-card__dialog-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .at-join-card__signin {
+    margin: 0;
+    text-align: center;
+    font-size: 0.875rem;
+  }
+
+  .at-join-card__close {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-end: 8px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Become a member",
+  "tag": null,
+  "blocks": [{ "type": "@app" }],
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Become a member"
+    },
+    {
+      "type": "select",
+      "id": "style_class",
+      "label": "Style",
+      "options": [
+        { "value": "button", "label": "Primary" },
+        { "value": "button-secondary", "label": "Secondary" }
+      ],
+      "default": "button"
+    },
+    {
+      "type": "paragraph",
+      "content": "Add the Shopify Forms \"Become a member\" block here (no fields, so Continue with Shop shows; its settings add the tag join:member). Guests who aren't signed in see it in a popup. Signed-in customers who aren't members join with one click. Members don't see this block."
+    }
+  ],
+  "presets": [{ "name": "Become a member" }]
+}
+{% endschema %}

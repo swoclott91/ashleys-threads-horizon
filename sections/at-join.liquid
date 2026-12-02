@@ -1,0 +1,141 @@
+{%- comment -%}
+  Membership page (templates/page.membership.json, `settings.at_membership_page_url`): where
+  every "Join free" link goes. Membership is a choice, not a side effect of signing in (Wagner
+  `MEMBER_JOIN_BY_CHOICE`).
+
+  - Not signed in: the "Become a member" Shopify Form, inline (an app block in this section;
+    no fields, so "Continue with Shop" shows; its settings add the tag `join:member`). Without
+    a form block: a sign-in button, after which the page offers the one-click join.
+  - Signed in, not a member yet: one-click join (snippets/at-join-cta.liquid). The Member setup
+    notice then waits for the tier and reloads.
+  - Member, Pro or Wholesale: a short "You're a member" with links to For you and the account.
+  The theme editor's "Preview tier as" setting applies.
+{%- endcomment -%}
+{%- capture at_join_tier -%}{% render 'at-member-tier' %}{%- endcapture -%}
+{%- assign at_join_tier = at_join_tier | strip -%}
+{%- capture at_join_form -%}{% content_for 'blocks' %}{%- endcapture -%}
+{%- assign at_join_form_check = at_join_form | strip -%}
+
+<div class="section section--page-width at-join">
+  <div class="at-join__inner">
+    {%- if at_join_tier == 'guest' -%}
+      <h1 class="h2 at-join__heading">{{ section.settings.heading | escape }}</h1>
+      {%- if section.settings.body != blank -%}
+        <div class="rte at-join__body">{{ section.settings.body }}</div>
+      {%- endif -%}
+
+      {%- if customer -%}
+        {%- render 'at-join-cta', label: section.settings.button_label, class: 'button at-join__action' -%}
+      {%- elsif at_join_form_check != blank -%}
+        <div class="at-join__form">{{ at_join_form }}</div>
+        <p class="at-join__signin">Already a member? <a href="{{ routes.account_login_url }}">Sign in</a></p>
+      {%- else -%}
+        <p>
+          <a class="button at-join__action" href="{{ routes.account_login_url }}">{{ section.settings.signed_out_label | escape }}</a>
+        </p>
+      {%- endif -%}
+    {%- else -%}
+      {%- case at_join_tier -%}
+        {%- when 'pro' -%}{%- assign at_join_tier_label = 'Pro member' -%}
+        {%- when 'wholesale' -%}{%- assign at_join_tier_label = 'Wholesale member' -%}
+        {%- else -%}{%- assign at_join_tier_label = 'Member' -%}
+      {%- endcase -%}
+      <h1 class="h2 at-join__heading">You're a {{ at_join_tier_label }}</h1>
+      <p>Your member prices show across the store while you're signed in.</p>
+      <p class="at-join__links">
+        {%- assign at_for_you_url = pages['for-you'].url -%}
+        {%- if at_for_you_url != blank -%}
+          <a class="button" href="{{ at_for_you_url }}">See your picks</a>
+        {%- endif -%}
+        <a class="button button-secondary" href="{{ routes.account_url }}">Your account</a>
+      </p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .at-join {
+    padding-block: 48px;
+  }
+
+  .at-join__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 560px;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .at-join__heading,
+  .at-join__body p {
+    margin: 0;
+  }
+
+  .at-join__body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .at-join__action {
+    min-width: 240px;
+  }
+
+  .at-join__form {
+    text-align: start;
+  }
+
+  .at-join__signin {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+
+  .at-join__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Become a member",
+  "tag": "section",
+  "class": "at-join-section",
+  "blocks": [{ "type": "@app" }],
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Become a member"
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Text",
+      "default": "<p>Membership is free, for shops, decorators, brands, groups and companies. Members see lower prices on most styles and get a free-shipping code for their first order.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Join button (signed-in customers)",
+      "default": "Become a member"
+    },
+    {
+      "type": "text",
+      "id": "signed_out_label",
+      "label": "Sign-in button (when no form is added)",
+      "default": "Sign in to join"
+    },
+    {
+      "type": "paragraph",
+      "content": "Add the Shopify Forms \"Become a member\" block here for guests who aren't signed in (no fields, so Continue with Shop shows; its settings add the tag join:member)."
+    }
+  ],
+  "presets": [{ "name": "Become a member" }]
+}
+{% endschema %}

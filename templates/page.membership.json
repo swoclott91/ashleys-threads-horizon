@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "join": {
+      "type": "at-join",
+      "settings": {}
+    }
+  },
+  "order": [
+    "join"
+  ]
+}
