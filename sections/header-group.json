@@ -46,8 +46,8 @@
         "announcement_dxbimV": {
           "type": "_announcement",
           "settings": {
-            "text": "Bulk Savings Start at $150",
-            "link": "",
+            "text": "The maker’s advantage: become a free Member",
+            "link": "shopify://pages/membership",
             "font": "var(--font-subheading--family)",
             "font_size": "0.75rem",
             "weight": "",

@@ -155,7 +155,7 @@
         },
         "membership": {
           "type": "group",
-          "name": "Member savings",
+          "name": "Membership",
           "static": true,
           "settings": {
             "content_direction": "column",
@@ -204,7 +204,7 @@
               "type": "text",
               "name": "Membership heading",
               "settings": {
-                "text": "<h2>Unlock Member Savings</h2>",
+                "text": "<h2>The maker’s advantage.</h2>",
                 "width": "100%",
                 "max_width": "none",
                 "alignment": "left",
@@ -240,7 +240,7 @@
             },
             "savings": {
               "type": "group",
-              "name": "Save 10% on non-sale styles",
+              "name": "Exclusive Member pricing",
               "settings": {
                 "content_direction": "row",
                 "vertical_on_mobile": false,
@@ -298,9 +298,9 @@
                 },
                 "copy": {
                   "type": "text",
-                  "name": "Save 10% on non-sale styles",
+                  "name": "Exclusive Member pricing",
                   "settings": {
-                    "text": "<p>Save 10% on non-sale styles</p>",
+                    "text": "<p>Exclusive Member pricing</p>",
                     "width": "100%",
                     "max_width": "none",
                     "alignment": "left",
@@ -330,7 +330,7 @@
             },
             "favorites": {
               "type": "group",
-              "name": "Save favorite styles &amp; colors",
+              "name": "Save your favorite styles &amp; colors",
               "settings": {
                 "content_direction": "row",
                 "vertical_on_mobile": false,
@@ -388,9 +388,9 @@
                 },
                 "copy": {
                   "type": "text",
-                  "name": "Save favorite styles &amp; colors",
+                  "name": "Save your favorite styles &amp; colors",
                   "settings": {
-                    "text": "<p>Save favorite styles &amp; colors</p>",
+                    "text": "<p>Save your favorite styles &amp; colors</p>",
                     "width": "100%",
                     "max_width": "none",
                     "alignment": "left",
@@ -420,7 +420,7 @@
             },
             "ordering": {
               "type": "group",
-              "name": "Order multiple styles in one screen",
+              "name": "Build orders in one place",
               "settings": {
                 "content_direction": "row",
                 "vertical_on_mobile": false,
@@ -478,9 +478,9 @@
                 },
                 "copy": {
                   "type": "text",
-                  "name": "Order multiple styles in one screen",
+                  "name": "Build orders in one place",
                   "settings": {
-                    "text": "<p>Order multiple styles in one screen</p>",
+                    "text": "<p>Build orders in one place</p>",
                     "width": "100%",
                     "max_width": "none",
                     "alignment": "left",
@@ -512,7 +512,7 @@
               "type": "at-join-card",
               "name": "Become a member",
               "settings": {
-                "label": "Become a member",
+                "label": "Become a free Member",
                 "style_class": "button-secondary"
               },
               "blocks": {
@@ -542,10 +542,36 @@
               "type": "text",
               "name": "Member sign-in",
               "settings": {
-                "text": "<p>Already a member? <a href=\"/account/login\">Sign in</a></p>",
+                "text": "<p>Already a Member? <a href=\"/account/login\">Sign in</a></p>",
                 "width": "100%",
                 "max_width": "none",
                 "alignment": "center",
+                "type_preset": "rte",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "lede": {
+              "type": "text",
+              "name": "Membership lede",
+              "settings": {
+                "text": "<p>Making, selling or outfitting a group?</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
                 "type_preset": "rte",
                 "font": "var(--font-body--family)",
                 "font_size": "1rem",
@@ -567,6 +593,7 @@
           },
           "block_order": [
             "title",
+            "lede",
             "divider",
             "savings",
             "favorites",
@@ -921,7 +948,7 @@
         "collection": "",
         "link": "",
         "button_label": "Shop holiday fleece",
-        "guest_heading": "THE EASYEST PLACE TO ORDER BLANK APPAREL",
+        "guest_heading": "THE EASIEST PLACE TO ORDER BLANK APPAREL",
         "guest_text": "Ships from U.S. warehouses. No minimums.",
         "member_heading": "The Holiday Fleece Edit",
         "member_text": "Crewnecks, hoodies, and beanies for holiday orders.",

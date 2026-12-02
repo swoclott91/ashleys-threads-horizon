@@ -79,13 +79,9 @@
   endif
 
   comment
-    Guest bulk entry point: first guest milestone (Shopify discount), else today's $150.
+    Guest row: the free-shipping threshold ($200; the bulk discount ladder is retired).
   endcomment
-  assign at_bulk_from = 15000
-  assign at_guest_first = at_tt.guest.milestones.first.threshold
-  if at_guest_first != blank
-    assign at_bulk_from = at_guest_first | times: 100 | round
-  endif
+  assign at_bulk_from = 20000
   assign at_bulk_from_money = at_bulk_from | money_without_trailing_zeros
 
   comment

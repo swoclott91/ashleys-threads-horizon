@@ -1,11 +1,10 @@
 {%- doc -%}
-  Access Threads: member tier discount progress bar (cart, drawer, PDP, bulk modal).
+  Ashley's Threads: free-shipping and member tier progress strip (cart, drawer, PDP, bulk modal).
 
   @param {string} context - 'cart' | 'bulk-modal' | 'product' — all use the same condensed strip + “Bulk savings” sheet (PDP includes pending line in preview; bulk sums grid qty)
   @param {string} [section_id] - Unique id suffix for a11y (popover). Defaults to 'cart'.
   @param {number} [product_price] - Selected variant price in cents (product context).
   @param {object} [product] - Product for data-product-id (product context).
-  @param {string} [non_sale_collection_url] - Link for qualifying items in info panel.
   @param {string} [customer_account_menu] - Menu handle for shopify-account (default matches header: customer-account-main-menu).
   @param {string} [layout] - 'drawer_header' for cart drawer / bulk modal strips (same banner row as PDP/cart; tighter prompt type). Default is the PDP/cart logged-out banner.
   @param {string} [login_style_class] - Button style class for the logged-out Log in control (defaults to theme setting).
@@ -16,7 +15,8 @@
   @param {object} [login_link_text_color] - Link color when style is button-unstyled.
 
   AT member pricing (design §13 "Cart strip"), by tier from `at-member-tier`:
-  - guest (logged out, or signed in without a tier): the SMART bulk bar. Milestones come from
+  - guest (logged out, or signed in without a tier): free-shipping progress (the bulk discount ladder is
+    retired) and the Member invitation in the cart. Milestones come from
     `shop.metafields.wagner.tier_thresholds.guest.milestones` (amounts are strings in shop currency),
     falling back to the hard-coded list below.
   - member / pro: free-shipping progress (`tier_thresholds.<tier>.free_shipping`) and Threads Cash earned
@@ -30,7 +30,11 @@
   assign dp_context = context | default: 'cart'
   assign dp_section = section_id | default: 'global'
   assign dp_uid = dp_section | append: '-' | append: dp_context | handleize
-  assign dp_non_sale_url = non_sale_collection_url | default: settings.at_non_sale_collection_url
+  comment
+    No "qualifying items" link: it pointed at non-sale items for the retired percentage discounts
+    (the non_sale_collection_url param went with it).
+  endcomment
+  assign dp_non_sale_url = ''
   assign dp_empty_track = settings.at_discount_progress_empty_track | default: 'tinted'
   assign dp_subtotal = cart.items_subtotal_price
   assign dp_product_price = product_price | default: 0
@@ -57,7 +61,11 @@
   endif
   assign at_tt = shop.metafields.wagner.tier_thresholds.value
 
-  assign default_milestones_json = '[{"threshold":15000,"name":"12% Bulk Discount","benefitShort":"off non-sale items","benefitLabel":"12%"},{"threshold":20000,"name":"Free shipping","benefitShort":"Free shipping","benefitLabel":"Free ship","kind":"shipping"},{"threshold":30000,"name":"15% Bulk Discount","benefitShort":"off non-sale items","benefitLabel":"15%"},{"threshold":75000,"name":"18% Bulk Discount","benefitShort":"off non-sale items","benefitLabel":"18%"},{"threshold":150000,"name":"20% Bulk Discount","benefitShort":"off non-sale items","benefitLabel":"20%"},{"threshold":300000,"name":"25% Bulk Discount","benefitShort":"off non-sale items","benefitLabel":"25%"}]'
+  comment
+    The bulk discount ladder (12–25%) is retired (docs/PRICING_AND_MEMBERSHIP_STRATEGY.md §9 in Wagner):
+    guests see free-shipping progress only. Membership pricing is the everyday saving.
+  endcomment
+  assign default_milestones_json = '[{"threshold":20000,"name":"Free shipping","benefitShort":"Free shipping","benefitLabel":"Free ship","kind":"shipping"}]'
   assign milestones_json = default_milestones_json
   assign at_guest_ms = at_tt.guest.milestones
   if at_guest_ms != blank and at_guest_ms.size > 0
