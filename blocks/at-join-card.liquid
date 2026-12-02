@@ -37,12 +37,13 @@
           scroll-lock
           aria-label="{{ at_jc_label | escape }}"
         >
-          <div class="at-join-card__dialog-inner">
-            <div class="at-join-card__form">{{ at_jc_form }}</div>
-            <p class="at-join-card__signin">
-              Already a member? <a href="{{ routes.account_login_url }}">Sign in</a>
-            </p>
-          </div>
+          {%- render 'at-join-panel',
+            form: at_jc_form,
+            kicker: bs.kicker,
+            heading: bs.heading,
+            body: bs.body,
+            show_sign_in: true
+          -%}
           <button
             type="button"
             ref="closeButton"
@@ -91,26 +92,32 @@
   }
 
   .at-join-card__dialog {
-    width: min(480px, calc(100vw - 32px));
-    padding: 32px 24px 24px;
+    width: min(520px, calc(100vw - 24px));
+    max-height: var(--modal-max-height, 92dvh);
+    padding: 0;
+    border: none;
+    border-radius: 20px;
+    background: #efe6da;
+    box-shadow: var(--shadow-popover);
   }
 
-  .at-join-card__dialog-inner {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+  .at-join-card__dialog[open] {
+    animation: modalSlideInTop var(--animation-speed) var(--animation-easing) forwards;
   }
 
-  .at-join-card__signin {
-    margin: 0;
-    text-align: center;
-    font-size: 0.875rem;
+  .at-join-card__dialog.dialog-closing {
+    animation: modalSlideOutTop var(--animation-speed) var(--animation-easing) forwards;
   }
 
+  /* Over the green card's corner, so cream like the card's text. */
   .at-join-card__close {
     position: absolute;
-    inset-block-start: 8px;
-    inset-inline-end: 8px;
+    z-index: 2;
+    inset-block-start: 26px;
+    inset-inline-end: 26px;
+    color: #fff0d7;
+    opacity: 0.85;
+    animation: none;
   }
 {% endstylesheet %}
 
@@ -125,6 +132,24 @@
       "id": "label",
       "label": "Label",
       "default": "Become a member"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Popup kicker",
+      "default": "Ashley’s Membership"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Popup heading",
+      "default": "Unlock the maker’s advantage."
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Popup text",
+      "default": "<p>Join for free to unlock exclusive Member pricing and make sourcing apparel for your next project easier.</p>"
     },
     {
       "type": "select",

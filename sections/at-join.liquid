@@ -19,20 +19,37 @@
 <div class="section section--page-width at-join">
   <div class="at-join__inner">
     {%- if at_join_tier == 'guest' -%}
-      <h1 class="h2 at-join__heading">{{ section.settings.heading | escape }}</h1>
-      {%- if section.settings.body != blank -%}
-        <div class="rte at-join__body">{{ section.settings.body }}</div>
-      {%- endif -%}
-
       {%- if customer -%}
-        {%- render 'at-join-cta', label: section.settings.button_label, class: 'button at-join__action' -%}
+        {%- capture at_join_action -%}
+          {%- render 'at-join-cta', label: section.settings.button_label, class: 'button' -%}
+        {%- endcapture -%}
+        {%- render 'at-join-panel',
+          action: at_join_action,
+          kicker: section.settings.kicker,
+          heading: section.settings.heading,
+          body: section.settings.body,
+          heading_tag: 'h1'
+        -%}
       {%- elsif at_join_form_check != blank -%}
-        <div class="at-join__form">{{ at_join_form }}</div>
-        <p class="at-join__signin">Already a member? <a href="{{ routes.account_login_url }}">Sign in</a></p>
+        {%- render 'at-join-panel',
+          form: at_join_form,
+          kicker: section.settings.kicker,
+          heading: section.settings.heading,
+          body: section.settings.body,
+          heading_tag: 'h1',
+          show_sign_in: true
+        -%}
       {%- else -%}
-        <p>
-          <a class="button at-join__action" href="{{ routes.account_login_url }}">{{ section.settings.signed_out_label | escape }}</a>
-        </p>
+        {%- capture at_join_action -%}
+          <a class="button" href="{{ routes.account_login_url }}">{{ section.settings.signed_out_label | escape }}</a>
+        {%- endcapture -%}
+        {%- render 'at-join-panel',
+          action: at_join_action,
+          kicker: section.settings.kicker,
+          heading: section.settings.heading,
+          body: section.settings.body,
+          heading_tag: 'h1'
+        -%}
       {%- endif -%}
     {%- else -%}
       {%- case at_join_tier -%}
@@ -67,28 +84,8 @@
     text-align: center;
   }
 
-  .at-join__heading,
-  .at-join__body p {
+  .at-join__heading {
     margin: 0;
-  }
-
-  .at-join__body {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .at-join__action {
-    min-width: 240px;
-  }
-
-  .at-join__form {
-    text-align: start;
-  }
-
-  .at-join__signin {
-    margin: 0;
-    font-size: 0.875rem;
   }
 
   .at-join__links {
@@ -109,21 +106,27 @@
   "settings": [
     {
       "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Ashley’s Membership"
+    },
+    {
+      "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "Become a member"
+      "default": "Unlock the maker’s advantage."
     },
     {
       "type": "richtext",
       "id": "body",
       "label": "Text",
-      "default": "<p>Membership is free, for shops, decorators, brands, groups and companies. Members see lower prices on most styles and get a free-shipping code for their first order.</p>"
+      "default": "<p>Join for free to unlock exclusive Member pricing and make sourcing apparel for your next project easier.</p>"
     },
     {
       "type": "text",
       "id": "button_label",
       "label": "Join button (signed-in customers)",
-      "default": "Become a member"
+      "default": "Become a free Member"
     },
     {
       "type": "text",
