@@ -203,7 +203,7 @@
       "color10": "{{ settings.color_palette.background }}",
       "color11": "#ffffff",
       "color12": "#fffdf8",
-      "color13": "#6C2639"
+      "color13": "#6c2639"
     }
   },
   "presets": {
