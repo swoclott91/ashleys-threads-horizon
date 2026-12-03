@@ -15,4 +15,8 @@
   }
 {% endstyle %}
 {{ 'at-pdp.css' | asset_url | stylesheet_tag }}
+{%- comment -%} Consumer bundles: only products with derived native bundle contents. {%- endcomment -%}
+{%- if product.metafields.bundle.contents != blank -%}
+  {{ 'at-bundle-pdp.css' | asset_url | stylesheet_tag }}
+{%- endif -%}
 <script src="{{ 'at-swatch-collapse.js' | asset_url }}" type="module"></script>

@@ -1,0 +1,47 @@
+{%- doc -%}
+  Ashley's Threads bundles: image for one included garment style.
+
+  Order of preference:
+  1. The bundle_component presentation entry's image override (for consistent,
+     garment-focused merchandising photography).
+  2. The component product's variant image for the first included color.
+  3. The component product's featured image.
+  4. A neutral apparel placeholder.
+
+  @param {object} component - Entry from bundle.contents.components
+  @param {object} [item] - Matching bundle_component metaobject, if any
+  @param {object} component_product - The component product
+  @param {number} width - Largest rendered width in px
+  @param {string} sizes - The image sizes attribute
+  @param {string} [class] - Class for the img element
+  @param {string} [alt] - Alt text. Default: the product title
+
+  @example
+  {% render 'at-bundle-component-image', component: component, item: item, component_product: p, width: 120, sizes: '60px' %}
+{%- enddoc -%}
+{%- liquid
+  assign image = item.image.value
+  if image == blank
+    assign first_fixed = component.fixed.first.options.first
+    if first_fixed
+      for value in component_product.options_by_name[first_fixed.name].values
+        if value.name == first_fixed.value
+          assign image = value.variant.featured_image | default: value.variant.featured_media.preview_image
+          break
+        endif
+      endfor
+    endif
+  endif
+  if image == blank
+    assign image = component_product.featured_image
+  endif
+  assign alt = alt | default: component_product.title
+  assign widths = width | times: 0.5 | ceil | append: ', ' | append: width
+  assign double = width | times: 2
+  assign widths = widths | append: ', ' | append: double
+-%}
+{%- if image != blank -%}
+  {{ image | image_url: width: double | image_tag: widths: widths, sizes: sizes, loading: 'lazy', alt: alt, class: class }}
+{%- else -%}
+  {{ 'product-apparel-1' | placeholder_svg_tag: class }}
+{%- endif -%}

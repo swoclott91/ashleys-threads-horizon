@@ -25,6 +25,7 @@ All definitions are on products in the `bundle` namespace, with storefront read 
 | `bundle.highlights` | list of single line | Why the wardrobe is useful. |
 | `bundle.fit_guidance` | rich text | General sizing guidance. |
 | `bundle.shipping_message` | single line | Per-bundle shipping line; blank shows nothing. |
+| `bundle.editorial_image` | file (image) | Image beside "Why these pieces belong together". Blank shows the theme placeholder. |
 | `bundle.components` | list of `bundle_component` metaobjects | Presentation only: display name, summary labels, role, fabric/construction details, fit note, optional image, link toggle. List order is display order. |
 
 Longer copy uses the product description.
@@ -46,18 +47,25 @@ styles, colors or quantities. Option names are read from the product; nothing is
 
 New blocks (all render nothing on products without `bundle.contents`):
 
-- `at-bundle-summary`: "9 pieces included / 5 work tees · 2 cargo pants · …".
+- `at-bundle-summary`: "9 pieces included" with a small image, quantity and label per garment (or a one-line text layout).
 - `at-bundle-shipping`: the shipping message.
-- `at-bundle-fit-guide`: which garments each size selector controls; fit notes, general guidance and component size-guide dialogs sit behind a collapsed disclosure.
+- `at-bundle-fit-guide`: fit notes, general guidance and component size-guide dialogs behind a collapsed disclosure. Its size-to-garment list is off on `product.bundles` because the variant picker now says the same thing.
 - `at-bundle-highlights`: the highlights list.
-- `at-bundle-showcase`: one card per garment style, with colors grouped.
+- `at-bundle-showcase`: one card per garment style: "5 Work tees", purpose, color chips, features, and the manufacturer product name and link small at the bottom. Two columns on mobile show the first features only (setting).
+- `snippets/at-bundle-order`: component ids in display order (presentation list first).
+- `snippets/at-bundle-component-image`: a garment's image: the presentation `image` override, else the first included color's variant image, else the product image.
 - `snippets/at-bundle-summary-line`: shared by the summary block, the fit guide and the cart.
 
 Shared files changed, with no effect when the new settings are blank:
 
+- `variant-picker` / `variant-main-picker`: on products with `bundle.contents`, options are listed in garment display order (tops, bottoms, outerwear for the test product) and each gets a "For 5 work tees, 1 hoodie" hint. Option value ids and the variant lookup are untouched; only the fieldsets' order changes. Settings: "Bundle size hints", "Hint prefix".
+- `layout/theme.liquid` adds `at-pdp--bundle` to the body, and `at-pdp-styles` then loads `at-bundle-pdp.css` (title, price and hint sizing). Other products load neither.
+
 - `at-product-title`: optional `eyebrow` setting replaces the brand/style label.
 - `add-to-cart`: optional `label` setting ("Add all [count] pieces to cart"); sold-out and unavailable text unchanged.
 - `cart-products`: only the `item_components` branch. It now shows the piece count, selected sizes, the summary and a collapsed native component list. Standalone lines are unchanged.
+
+Section order on `product.bundles.json`: product, "What's included" (showcase), "Why these pieces belong together" (the theme's media-with-content section: editorial image, caption, heading, description, highlights), recommendations.
 
 `product.bundles.json` removes the bulk-order shipping progress, the single-product size
 guide, maker membership price bar, feature badges and the algorithmic "related"

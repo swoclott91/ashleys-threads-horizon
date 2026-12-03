@@ -1,0 +1,72 @@
+/* ------------------------------------------------------------------
+ * Bundle PDP refinements (loaded by snippets/at-pdp-styles.liquid only for
+ * products with bundle.contents; body class .at-pdp--bundle).
+ *
+ * Builds on at-pdp.css and the theme tokens: no new colors, fonts or
+ * spacing scale. Ordinary product pages never load this file.
+ * ------------------------------------------------------------------ */
+
+/* Header: eyebrow, title, proposition, price, read as one stack. */
+.at-pdp--bundle .at-pdp-title__heading {
+  gap: 0.5rem;
+}
+
+.at-pdp--bundle .at-pdp-title__eyebrow--editorial {
+  font-size: var(--font-size--sm, 0.875rem);
+  letter-spacing: 0.1em;
+  color: var(--at-pdp-accent, currentColor);
+}
+
+.at-pdp--bundle .at-pdp-title__name {
+  font-size: clamp(1.875rem, 1.2rem + 1.6vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.08;
+}
+
+.at-pdp--bundle [class*='text-block--bundle_subtitle'],
+.at-pdp--bundle [class*='text-block--bundle_subtitle'] p {
+  max-width: 36rem;
+  font-size: var(--font-size--lg, 1.125rem);
+  line-height: 1.45;
+  color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text, 0.75));
+}
+
+.at-pdp--bundle .at-pdp-price,
+.at-pdp--bundle .at-pdp-price .price {
+  font-size: clamp(1.625rem, 1.3rem + 0.8vw, 2rem);
+  font-weight: 700;
+}
+
+.at-pdp--bundle .at-pdp-price .compare-at-price {
+  font-size: var(--font-size--md, 1rem);
+}
+
+/* Size selectors: "For 5 work tees" under each option name. */
+.variant-option__at-hint {
+  display: block;
+  margin-block-start: 0.125rem;
+  font-family: var(--font-body--family);
+  font-size: var(--font-size--sm, 0.875rem);
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.35;
+  text-transform: none;
+  color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text, 0.75));
+}
+
+@media screen and (max-width: 749px) {
+  .at-pdp--bundle .at-pdp-title__name {
+    font-size: 1.75rem;
+  }
+
+  .at-pdp--bundle .at-pdp-price,
+  .at-pdp--bundle .at-pdp-price .price {
+    font-size: 1.5rem;
+  }
+
+  .at-pdp--bundle [class*='text-block--bundle_subtitle'],
+  .at-pdp--bundle [class*='text-block--bundle_subtitle'] p,
+  .at-pdp--bundle [class*='text-block--bundle_subtitle_mobile'] p {
+    font-size: var(--font-size--md, 1rem);
+  }
+}
