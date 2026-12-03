@@ -10,6 +10,9 @@
   "Heading" to "h1" on one and "role" on the other, which keeps a level-1 heading for screen
   readers on both layouts without a second <h1> in the page.
 
+  Eyebrow: optional text (usually connected to a metafield such as bundle.eyebrow). When it
+  resolves to text, it replaces the brand and style label; when blank, the block is unchanged.
+
   Style number: the first word of the title when it contains a digit and more words follow
   (same rule as assets/at-bulk-display.js splitStyleTitle). A title that starts with the
   brand ("Gildan 64000 ...") has the brand removed first.
@@ -46,6 +49,7 @@
   endif
 
   assign at_brand_collection = product.metafields.custom.brand.value.collection.value
+  assign at_eyebrow = block.settings.eyebrow | strip_html | strip
 -%}
 {%- if product != blank -%}
   <div class="at-pdp-title" {{ block.shopify_attributes }}>
@@ -54,7 +58,10 @@
     {%- else -%}
       <h1 class="at-pdp-title__heading">
     {%- endif -%}
-    {%- if at_vendor != blank or at_style != blank -%}
+    {%- if at_eyebrow != blank -%}
+      <span class="at-pdp-title__eyebrow at-pdp-title__eyebrow--editorial">{{ at_eyebrow | escape }}</span>
+      {{- ' ' -}}
+    {%- elsif at_vendor != blank or at_style != blank -%}
       <span class="at-pdp-title__eyebrow">
         {%- if at_vendor != blank -%}
           {%- if at_brand_collection.url != blank -%}
@@ -91,6 +98,12 @@
         { "value": "role", "label": "role (level 1, not an h1 tag)" }
       ],
       "default": "h1"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "info": "Optional. Replaces the brand and style label, e.g. connect to the bundle collection label metafield."
     }
   ],
   "presets": [

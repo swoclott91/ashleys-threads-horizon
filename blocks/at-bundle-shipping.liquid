@@ -1,0 +1,89 @@
+{%- doc -%}
+  Ashley's Threads bundles: one concise shipping line, e.g. "Free standard shipping".
+
+  Connect "Message" to the product's bundle.shipping_message metafield so each bundle states
+  its own terms; the block renders nothing when the message is blank. It never calculates
+  shipping and does not change rates, profiles or thresholds.
+
+  @example
+  {% content_for 'block', type: 'at-bundle-shipping', id: 'bundle-shipping' %}
+{%- enddoc -%}
+{%- assign message = block.settings.message | strip_html | strip -%}
+{%- if message != blank -%}
+  <p
+    class="at-bundle-shipping"
+    {{ block.shopify_attributes }}
+  >
+    <svg
+      class="at-bundle-shipping__icon"
+      viewBox="0 0 20 20"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {%- render 'icon', icon: 'truck' -%}
+    </svg>
+    <span>{{ message | escape }}</span>
+    {%- assign detail = block.settings.detail | strip_html | strip -%}
+    {%- if detail != blank -%}
+      <span class="at-bundle-shipping__detail">{{ detail | escape }}</span>
+    {%- endif -%}
+  </p>
+
+{%- endif -%}
+
+{% stylesheet %}
+  .at-bundle-shipping {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.5rem;
+    row-gap: 0.125rem;
+    width: 100%;
+    margin: 0;
+    font-size: var(--font-size--sm, 0.875rem);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--at-pdp-accent, var(--color-foreground));
+  }
+
+  .at-bundle-shipping__icon {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .at-bundle-shipping__detail {
+    font-weight: 400;
+    color: color-mix(in srgb, var(--color-foreground) 72%, var(--color-background));
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "AT Bundle shipping",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "message",
+      "label": "Message",
+      "info": "Connect to the Bundle shipping message metafield. Only state terms the bundle actually qualifies for."
+    },
+    {
+      "type": "text",
+      "id": "detail",
+      "label": "Detail",
+      "info": "Optional secondary text, e.g. a delivery estimate."
+    }
+  ],
+  "presets": [
+    {
+      "name": "AT Bundle shipping",
+      "settings": {
+        "message": "{{ closest.product.metafields.bundle.shipping_message.value }}"
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,479 @@
+{%- doc -%}
+  Ashley's Threads bundles: visual "what's included" cards, one per garment style, with every
+  included color of that style grouped on one card.
+
+  Quantities and colors come from bundle.contents, derived from the native bundle components
+  by scripts/sync-bundle-contents.cjs. Names, copy, details, fit notes, image overrides and
+  order come from the bundle.components presentation metaobjects; a style without one still
+  gets a card from its product data. Images default to the component product's variant image
+  for the first included color. Nothing here affects what is added to the cart.
+
+  Works for same-style multipacks (one card), coordinated outfits and mixed wardrobes.
+  Renders nothing on products without bundle.contents.
+
+  @example
+  {% content_for 'block', type: 'at-bundle-showcase', id: 'bundle-showcase' %}
+{%- enddoc -%}
+{%- liquid
+  assign product = closest.product
+  if request.visual_preview_mode and product == blank
+    assign product = collections.all.products.first
+  endif
+  assign contents = product.metafields.bundle.contents.value
+  assign presentation = product.metafields.bundle.components.value
+
+  # Card order: presentation order first, then any native component without presentation.
+  assign ordered_ids = ''
+  for item in presentation
+    assign item_id_text = item.product.value.id | append: ''
+    for component in contents.components
+      assign component_id_text = component.product_id | append: ''
+      if component_id_text == item_id_text
+        assign ordered_ids = ordered_ids | append: component_id_text | append: ','
+        break
+      endif
+    endfor
+  endfor
+  for component in contents.components
+    assign token = component.product_id | append: ','
+    assign padded = ',' | append: ordered_ids
+    assign padded_token = ',' | append: token
+    unless padded contains padded_token
+      assign ordered_ids = ordered_ids | append: token
+    endunless
+  endfor
+  assign ordered_ids = ordered_ids | split: ','
+
+  if block.settings.image_ratio == 'portrait'
+    assign image_ratio = '4 / 5'
+  else
+    assign image_ratio = '1 / 1'
+  endif
+-%}
+{%- if contents.components.size > 0 -%}
+  <div
+    class="at-bundle-showcase"
+    style="--at-showcase-columns: {{ block.settings.columns_desktop }}; --at-showcase-columns-mobile: {{ block.settings.columns_mobile }}; --at-showcase-ratio: {{ image_ratio }};"
+    {{ block.shopify_attributes }}
+  >
+    {%- if block.settings.heading != blank or block.settings.intro != blank -%}
+      <div class="at-bundle-showcase__header">
+        {%- if block.settings.heading != blank -%}
+          <h2 class="at-bundle-showcase__heading {{ block.settings.heading_preset }}">
+            {{- block.settings.heading | escape -}}
+          </h2>
+        {%- endif -%}
+        {%- if block.settings.intro != blank -%}
+          <div class="at-bundle-showcase__intro">{{ block.settings.intro }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <ul class="at-bundle-showcase__grid list-unstyled">
+      {%- for product_id_text in ordered_ids -%}
+        {%- liquid
+          assign component = nil
+          for candidate in contents.components
+            assign candidate_id_text = candidate.product_id | append: ''
+            if candidate_id_text == product_id_text
+              assign component = candidate
+              break
+            endif
+          endfor
+
+          assign item = nil
+          for candidate in presentation
+            assign candidate_id_text = candidate.product.value.id | append: ''
+            if candidate_id_text == product_id_text
+              assign item = candidate
+              break
+            endif
+          endfor
+
+          if item
+            assign component_product = item.product.value
+            assign title = item.display_title.value | default: component.title
+          else
+            assign component_product = all_products[component.handle]
+            assign title = component.title
+          endif
+
+          # Image: override, then the first included color's variant image, then the product's.
+          assign image = item.image.value
+          if image == blank
+            assign first_fixed = component.fixed.first.options.first
+            if first_fixed
+              assign option_values = component_product.options_by_name[first_fixed.name].values
+              for value in option_values
+                if value.name == first_fixed.value
+                  assign image = value.variant.featured_image | default: value.variant.featured_media.preview_image
+                  break
+                endif
+              endfor
+            endif
+          endif
+          if image == blank
+            assign image = component_product.featured_image
+          endif
+        -%}
+        {%- if component -%}
+          <li class="at-bundle-showcase__card">
+            <div class="at-bundle-showcase__media">
+              {%- if image != blank -%}
+                {{
+                  image
+                  | image_url: width: 900
+                  | image_tag:
+                    widths: '300, 450, 600, 900',
+                    sizes: '(min-width: 990px) calc(100vw / 4), (min-width: 750px) calc(100vw / 2), 50vw',
+                    loading: 'lazy',
+                    alt: title,
+                    class: 'at-bundle-showcase__image'
+                }}
+              {%- else -%}
+                {{ 'product-apparel-1' | placeholder_svg_tag: 'at-bundle-showcase__image at-bundle-showcase__image--placeholder' }}
+              {%- endif -%}
+              <span class="at-bundle-showcase__qty">
+                {{- component.quantity }}<span class="visually-hidden"> included</span>
+              </span>
+            </div>
+
+            <div class="at-bundle-showcase__body">
+              <h3 class="at-bundle-showcase__title">
+                <span class="at-bundle-showcase__count">{{ component.quantity }} ×</span>
+                {{ title | escape }}
+              </h3>
+
+              <ul
+                class="at-bundle-showcase__colors list-unstyled"
+                aria-label="Included colors"
+              >
+                {%- for group in component.fixed -%}
+                  {%- liquid
+                    assign swatch = nil
+                    assign group_label = group.options | map: 'value' | join: ' / '
+                    assign first_option = group.options.first
+                    if first_option
+                      for value in component_product.options_by_name[first_option.name].values
+                        if value.name == first_option.value
+                          assign swatch = value.swatch
+                          break
+                        endif
+                      endfor
+                    endif
+                  -%}
+                  <li class="at-bundle-showcase__color">
+                    {%- if swatch.color or swatch.image -%}
+                      <span
+                        class="at-bundle-showcase__swatch"
+                        aria-hidden="true"
+                        style="{% if swatch.image %}background-image: url({{ swatch.image | image_url: width: 40 }});{% else %}background-color: {{ swatch.color }};{% endif %}"
+                      ></span>
+                    {%- endif -%}
+                    {%- if group.options.size > 0 -%}
+                      {{ group.quantity }} {{ group_label | escape }}
+                    {%- endif -%}
+                  </li>
+                {%- endfor -%}
+              </ul>
+
+              {%- if block.settings.show_role and item.role.value != blank -%}
+                <p class="at-bundle-showcase__role">{{ item.role.value | escape }}</p>
+              {%- endif -%}
+
+              {%- if block.settings.show_details and item.details.value.size > 0 -%}
+                <ul class="at-bundle-showcase__details">
+                  {%- for detail in item.details.value -%}
+                    <li>{{ detail | escape }}</li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+
+              {%- if block.settings.show_fit_note and item.fit_note.value != blank -%}
+                <p class="at-bundle-showcase__fit">{{ item.fit_note.value | escape }}</p>
+              {%- endif -%}
+
+              {%- liquid
+                assign show_link = block.settings.show_links
+                if item and item.show_link.value == false
+                  assign show_link = false
+                endif
+              -%}
+              {%- if show_link and component_product.url != blank -%}
+                <a
+                  class="at-bundle-showcase__link"
+                  href="{{ component_product.url }}"
+                >
+                  {{- 'View ' | append: title | escape -}}
+                </a>
+              {%- endif -%}
+            </div>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+
+{%- endif -%}
+
+{% stylesheet %}
+  .at-bundle-showcase {
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2rem);
+    width: 100%;
+  }
+
+  .at-bundle-showcase__header {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 42rem;
+  }
+
+  .at-bundle-showcase__heading,
+  .at-bundle-showcase__intro p {
+    margin: 0;
+  }
+
+  .at-bundle-showcase__intro {
+    color: color-mix(in srgb, var(--color-foreground) 78%, var(--color-background));
+  }
+
+  .at-bundle-showcase__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--at-showcase-columns-mobile, 2), minmax(0, 1fr));
+    gap: 1.5rem 0.875rem;
+    margin: 0;
+  }
+
+  @media screen and (min-width: 750px) {
+    .at-bundle-showcase__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem 1.5rem;
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .at-bundle-showcase__grid {
+      grid-template-columns: repeat(var(--at-showcase-columns, 4), minmax(0, 1fr));
+    }
+  }
+
+  .at-bundle-showcase__card {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 0.875rem;
+    min-width: 0;
+  }
+
+  .at-bundle-showcase__media {
+    position: relative;
+    aspect-ratio: var(--at-showcase-ratio, 1 / 1);
+    overflow: hidden;
+    border-radius: var(--style-border-radius-inputs, 0.5rem);
+    background: color-mix(in srgb, var(--color-background) 70%, #ffffff);
+  }
+
+  .at-bundle-showcase__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .at-bundle-showcase__qty {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding-inline: 0.5rem;
+    border-radius: 999px;
+    background: var(--at-pdp-accent, var(--color-primary-button-background));
+    color: var(--at-pdp-on-accent, var(--color-primary-button-text));
+    font-size: var(--font-size--sm, 0.875rem);
+    font-weight: 700;
+  }
+
+  .at-bundle-showcase__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+    font-size: var(--font-size--sm, 0.875rem);
+    line-height: 1.45;
+  }
+
+  .at-bundle-showcase__title {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-size: clamp(1rem, 1.4vw, 1.125rem);
+    font-weight: 600;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .at-bundle-showcase__count {
+    color: var(--at-pdp-accent, currentColor);
+  }
+
+  .at-bundle-showcase__colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+    color: color-mix(in srgb, var(--color-foreground) 80%, var(--color-background));
+  }
+
+  .at-bundle-showcase__color {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .at-bundle-showcase__swatch {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+    background-size: cover;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18);
+  }
+
+  .at-bundle-showcase__role,
+  .at-bundle-showcase__fit {
+    margin: 0;
+  }
+
+  .at-bundle-showcase__fit {
+    color: color-mix(in srgb, var(--color-foreground) 70%, var(--color-background));
+  }
+
+  .at-bundle-showcase__details {
+    display: grid;
+    gap: 0.125rem;
+    margin: 0;
+    padding-inline-start: 1.1em;
+    color: color-mix(in srgb, var(--color-foreground) 78%, var(--color-background));
+  }
+
+  .at-bundle-showcase__link {
+    margin-block-start: auto;
+    padding-block-start: 0.25rem;
+    color: var(--at-pdp-accent, currentColor);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media screen and (max-width: 749px) {
+    .at-bundle-showcase[style*='--at-showcase-columns-mobile: 2'] .at-bundle-showcase__details {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "AT Bundle contents",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "One card per garment style. Quantities and colors come from the native bundle (bundle.contents); names, copy and order from the Bundle component presentation metafield."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What's included"
+    },
+    {
+      "type": "select",
+      "id": "heading_preset",
+      "label": "Heading style",
+      "options": [
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" }
+      ],
+      "default": "h3"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "Introduction"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on mobile",
+      "info": "With two columns, the fabric and construction list is hidden on mobile.",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image shape",
+      "options": [
+        { "value": "square", "label": "Square" },
+        { "value": "portrait", "label": "Portrait" }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_role",
+      "label": "Show role in the wardrobe",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_details",
+      "label": "Show fabric and construction details",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_fit_note",
+      "label": "Show fit notes",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_links",
+      "label": "Link to individual products",
+      "info": "Each garment's presentation entry can also turn its link off.",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "AT Bundle contents"
+    }
+  ]
+}
+{% endschema %}

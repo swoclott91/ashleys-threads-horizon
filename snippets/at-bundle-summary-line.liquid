@@ -1,0 +1,60 @@
+{%- doc -%}
+  Ashley's Threads bundles: one-line garment summary, "5 work tees · 2 cargo pants · 1 hoodie".
+
+  Quantities always come from the caller, which reads them from Shopify's native bundle data:
+  the derived bundle.contents metafield on the product page, or item_components in the cart.
+  The bundle.components presentation metaobjects only supply labels and display order; a
+  component without one falls back to its product title, and presentation entries for
+  products the bundle does not contain are ignored.
+
+  @param {object} product - The bundle (parent) product
+  @param {string} entries - Components in native order, "product_id::quantity::title" joined by "~~"
+  @param {string} [separator] - Text between groups. Default: " · "
+
+  @example
+  {% render 'at-bundle-summary-line', product: product, entries: '123::5::CS440P Tee~~456::2::PT88 Pant' %}
+{%- enddoc -%}
+{%- liquid
+  assign separator = separator | default: ' · '
+  assign entry_list = entries | split: '~~'
+  assign presentation = product.metafields.bundle.components.value
+  assign used_ids = ','
+  assign parts = ''
+
+  for item in presentation
+    assign item_product_id = item.product.value.id | append: ''
+    for entry in entry_list
+      assign fields = entry | split: '::'
+      if fields[0] == item_product_id
+        assign quantity = fields[1] | plus: 0
+        if quantity == 1
+          assign label = item.summary_singular.value | default: item.display_title.value | default: fields[2]
+        else
+          assign label = item.summary_plural.value | default: item.summary_singular.value | default: item.display_title.value | default: fields[2]
+        endif
+        assign part = quantity | append: ' ' | append: label | escape
+        if parts != blank
+          assign parts = parts | append: separator
+        endif
+        assign parts = parts | append: part
+        assign used_ids = used_ids | append: item_product_id | append: ','
+        break
+      endif
+    endfor
+  endfor
+
+  for entry in entry_list
+    assign fields = entry | split: '::'
+    assign id_token = ',' | append: fields[0] | append: ','
+    unless used_ids contains id_token
+      assign part = fields[1] | append: ' ' | append: fields[2] | escape
+      if parts != blank
+        assign parts = parts | append: separator
+      endif
+      assign parts = parts | append: part
+      assign used_ids = used_ids | append: fields[0] | append: ','
+    endunless
+  endfor
+
+  echo parts
+-%}
