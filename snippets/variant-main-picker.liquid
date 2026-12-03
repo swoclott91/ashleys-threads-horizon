@@ -31,49 +31,22 @@
   assign at_options = product_resource.options_with_values
   assign at_bundle = product_resource.metafields.bundle.contents.value
   assign at_bundle_hints = false
+  assign at_bundle_garments = false
   if at_bundle.options.size > 0 and block_settings.at_bundle_guidance != false
     assign at_bundle_hints = true
-    assign at_presentation = product_resource.metafields.bundle.components.value
-    assign at_ranks = ''
-    for at_option in at_options
-      assign at_rank = 99
-      assign at_option_data = at_bundle.options | where: 'name', at_option.name | first
-      for at_pid in at_option_data.product_ids
-        assign at_pid_text = at_pid | append: ''
-        for at_item in at_presentation
-          assign at_item_id = at_item.product.value.id | append: ''
-          if at_item_id == at_pid_text and forloop.index0 < at_rank
-            assign at_rank = forloop.index0
-          endif
-        endfor
-        if at_presentation == blank
-          for at_component in at_bundle.components
-            assign at_component_id = at_component.product_id | append: ''
-            if at_component_id == at_pid_text and forloop.index0 < at_rank
-              assign at_rank = forloop.index0
-            endif
-          endfor
-        endif
-      endfor
-      assign at_ranks = at_ranks | append: at_rank | append: ','
-    endfor
-    assign at_rank_list = at_ranks | split: ','
+    # "garments" (default) shows each option's garments above its controls, in a bordered
+    # group under one "Your 9-piece wardrobe" heading; "text" keeps the one-line "For …" hint.
+    if block_settings.at_bundle_display != 'text'
+      assign at_bundle_garments = true
+    endif
+    capture at_names
+      render 'at-bundle-option-order', product: product_resource
+    endcapture
+    assign at_names = at_names | strip | split: '~~'
     assign at_ordered = at_options | where: 'name', '__at_none__'
-    for at_r in (0..30)
-      for at_option in at_options
-        assign at_option_rank = at_rank_list[forloop.index0] | plus: 0
-        if at_option_rank == at_r
-          assign at_match = at_options | where: 'name', at_option.name
-          assign at_ordered = at_ordered | concat: at_match
-        endif
-      endfor
-    endfor
-    for at_option in at_options
-      assign at_option_rank = at_rank_list[forloop.index0] | plus: 0
-      if at_option_rank > 30
-        assign at_match = at_options | where: 'name', at_option.name
-        assign at_ordered = at_ordered | concat: at_match
-      endif
+    for at_name in at_names
+      assign at_match = at_options | where: 'name', at_name
+      assign at_ordered = at_ordered | concat: at_match
     endfor
     if at_ordered.size == at_options.size
       assign at_options = at_ordered
@@ -116,12 +89,19 @@
         data-value-ids="{{ product_resource.metafields.custom.color_option_order.value.ids | json | escape }}"
       ></at-color-option-order>
     {% endif %}
-    <form class="variant-picker__form">
+    <form class="variant-picker__form{% if at_bundle_garments %} variant-picker__form--at-bundle{% endif %}">
+      {%- if at_bundle_garments and block_settings.at_bundle_heading != blank -%}
+        <p class="at-bundle-config__heading">
+          {{- block_settings.at_bundle_heading | replace: '[count]', at_bundle.total_quantity | escape -}}
+        </p>
+      {%- endif -%}
       {%- for product_option in at_options -%}
         {%- liquid
           assign at_hint = ''
+          assign at_option_ids = ''
           if at_bundle_hints
             assign at_option_data = at_bundle.options | where: 'name', product_option.name | first
+            assign at_option_ids = at_option_data.product_ids | join: ','
             assign at_entries = ''
             for at_pid in at_option_data.product_ids
               assign at_pid_text = at_pid | append: ''
@@ -136,6 +116,9 @@
                 endif
               endfor
             endfor
+            if at_bundle_garments
+              assign at_entries = ''
+            endif
             if at_entries != blank
               capture at_hint
                 render 'at-bundle-summary-line', product: product_resource, entries: at_entries, separator: ', '
@@ -265,9 +248,14 @@
             assign at_rank_list = at_ranked | split: ','
             # The button hides once every colour fits in two rows.
             assign at_all_fit = product_option.values.size | plus: 1 | divided_by: 2 | at_most: 21
+            assign at_group = false
+            if at_bundle_garments and at_option_ids != blank
+              assign at_group = true
+            endif
           -%}
+          {%- if at_group -%}<div class="at-bundle-option">{%- endif -%}
           <fieldset
-            class="variant-option variant-option--buttons{% if variant_style == 'swatch' %} variant-option--swatches{% else %} variant-option--{{ settings.variant_button_width }}{% endif %}"
+            class="variant-option variant-option--buttons{% if variant_style == 'swatch' %} variant-option--swatches{% else %} variant-option--{{ settings.variant_button_width }}{% endif %}{% if at_group %} variant-option--at-bundle{% endif %}"
             data-fieldset-index="{{ fieldset_index }}"
             ref="fieldsets[]"
             {{ option_id_attribute }}
@@ -282,6 +270,13 @@
                 <span class="variant-option__at-hint">
                   {{- block_settings.at_bundle_hint_prefix | default: 'For' | escape }} {{ at_hint -}}
                 </span>
+              {%- endif -%}
+              {%- if at_bundle_garments and at_option_ids != blank -%}
+                {%- render 'at-bundle-option-garments',
+                  product: product_resource,
+                  product_ids: at_option_ids,
+                  show_swatches: block_settings.at_bundle_show_swatches
+                -%}
               {%- endif -%}
             </legend>
             {%- for product_option_value in product_option.values -%}
@@ -426,6 +421,7 @@
               {% endstyle %}
             {% endif %}
           </fieldset>
+          {%- if at_group -%}</div>{%- endif -%}
           {%- assign fieldset_index = fieldset_index | plus: 1 -%}
         {%- elsif block_settings.variant_style == 'dropdowns' -%}
           {%
@@ -442,7 +438,7 @@
             endif
           %}
 
-          <div class="variant-option variant-option--dropdowns">
+          <div class="variant-option variant-option--dropdowns{% if at_bundle_garments and at_option_ids != blank %} variant-option--at-bundle at-bundle-option{% endif %}">
             <label for="Option-{{ block.id }}-{{ forloop.index0 }}">
               {{- product_option.name | escape -}}
               {%- if at_hint != blank -%}
@@ -451,6 +447,13 @@
                 </span>
               {%- endif -%}
             </label>
+            {%- if at_bundle_garments and at_option_ids != blank -%}
+              {%- render 'at-bundle-option-garments',
+                product: product_resource,
+                product_ids: at_option_ids,
+                show_swatches: block_settings.at_bundle_show_swatches
+              -%}
+            {%- endif -%}
             <div
               class="variant-option__select-wrapper"
               style="

@@ -47,7 +47,7 @@ styles, colors or quantities. Option names are read from the product; nothing is
 
 New blocks (all render nothing on products without `bundle.contents`):
 
-- `at-bundle-summary`: "9 pieces included" with a small image, quantity and label per garment (or a one-line text layout).
+- `at-bundle-summary`: "9 pieces included" with a small image, quantity and label per garment (or a one-line text layout). Disabled on `product.bundles` now that the variant picker shows the garments; kept for other templates.
 - `at-bundle-shipping`: the shipping message.
 - `at-bundle-fit-guide`: fit notes, general guidance and component size-guide dialogs behind a collapsed disclosure. Its size-to-garment list is off on `product.bundles` because the variant picker now says the same thing.
 - `at-bundle-highlights`: the highlights list.
@@ -58,7 +58,7 @@ New blocks (all render nothing on products without `bundle.contents`):
 
 Shared files changed, with no effect when the new settings are blank:
 
-- `variant-picker` / `variant-main-picker`: on products with `bundle.contents`, options are listed in garment display order (tops, bottoms, outerwear for the test product) and each gets a "For 5 work tees, 1 hoodie" hint. Option value ids and the variant lookup are untouched; only the fieldsets' order changes. Settings: "Bundle size hints", "Hint prefix".
+- `variant-picker` / `variant-main-picker`: on products with `bundle.contents`, options are listed in garment display order (tops, bottoms, outerwear for the test product; `snippets/at-bundle-option-order`). With "Garment display: Garments with images" (default) the picker opens with "Your [count]-piece wardrobe" and each option is a bordered group: the garments it sizes (`snippets/at-bundle-option-garments`: thumbnail, quantity, label, optional color dots, inside the option's legend), then its native size buttons. "One line of text" shows "For 5 work tees, 1 hoodie" instead. Option value ids and the variant lookup are untouched; only the order of the fieldsets changes, and the garments are not controls.
 - `layout/theme.liquid` adds `at-pdp--bundle` to the body, and `at-pdp-styles` then loads `at-bundle-pdp.css` (title, price and hint sizing). Other products load neither.
 
 - `at-product-title`: optional `eyebrow` setting replaces the brand/style label.
