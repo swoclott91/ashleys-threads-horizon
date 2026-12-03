@@ -1,12 +1,15 @@
 {%- doc -%}
   Ashley's Threads bundles: compact contents summary near the price or size selectors.
 
-    9 pieces included
-    5 work tees · 2 cargo pants · 1 hoodie · 1 jacket
+  Text layout:        9 pieces included
+                      5 work tees · 2 cargo pants · 1 hoodie · 1 jacket
+
+  Thumbnails layout:  9 pieces included
+                      [img] 5 work tees  [img] 2 cargo pants  [img] 1 hoodie  [img] 1 jacket
 
   The count and quantities come from bundle.contents, which scripts/sync-bundle-contents.cjs
-  derives from the product's native bundle components. Labels and order come from the
-  bundle.components presentation metaobjects. Renders nothing on products without
+  derives from the product's native bundle components. Labels, order and image overrides come
+  from the bundle.components presentation metaobjects. Renders nothing on products without
   bundle.contents, so it is safe on any product template.
 
   @example
@@ -18,6 +21,7 @@
     assign product = collections.all.products.first
   endif
   assign contents = product.metafields.bundle.contents.value
+  assign presentation = product.metafields.bundle.components.value
 
   assign entries = ''
   for component in contents.components
@@ -30,36 +34,99 @@
 -%}
 {%- if entries != blank -%}
   <div
-    class="at-bundle-summary at-bundle-summary--{{ block.settings.style }}"
+    class="at-bundle-summary at-bundle-summary--{{ block.settings.style }} at-bundle-summary--{{ block.settings.layout }}"
     {{ block.shopify_attributes }}
   >
     {%- if block.settings.show_count and contents.total_quantity > 0 -%}
       <p class="at-bundle-summary__count">
         {%- if block.settings.show_icon -%}
-          <span class="at-bundle-summary__icon" aria-hidden="true">
-            <svg viewBox="0 0 20 20" fill="currentColor" focusable="false">{%- render 'icon', icon: 'shirt' -%}</svg>
+          <span
+            class="at-bundle-summary__icon"
+            aria-hidden="true"
+          >
+            <svg
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              focusable="false"
+            >
+              {%- render 'icon', icon: 'shirt' -%}
+            </svg>
           </span>
         {%- endif -%}
         {{- block.settings.count_label | replace: '[count]', contents.total_quantity | escape -}}
       </p>
     {%- endif -%}
-    <p class="at-bundle-summary__list">
-      {%- render 'at-bundle-summary-line', product: product, entries: entries -%}
-    </p>
-  </div>
 
+    {%- if block.settings.layout == 'thumbnails' -%}
+      {%- capture ordered_ids -%}{% render 'at-bundle-order', product: product %}{%- endcapture -%}
+      {%- assign ordered_ids = ordered_ids | strip | split: ',' -%}
+      <ul class="at-bundle-summary__items list-unstyled">
+        {%- for product_id_text in ordered_ids -%}
+          {%- liquid
+            assign component = nil
+            for candidate in contents.components
+              assign candidate_id = candidate.product_id | append: ''
+              if candidate_id == product_id_text
+                assign component = candidate
+                break
+              endif
+            endfor
+            assign item = nil
+            for candidate in presentation
+              assign candidate_id = candidate.product.value.id | append: ''
+              if candidate_id == product_id_text
+                assign item = candidate
+                break
+              endif
+            endfor
+            if item
+              assign component_product = item.product.value
+            else
+              assign component_product = all_products[component.handle]
+            endif
+            if component.quantity == 1
+              assign label = item.summary_singular.value | default: item.display_title.value | default: component.title
+            else
+              assign label = item.summary_plural.value | default: item.summary_singular.value | default: item.display_title.value | default: component.title
+            endif
+          -%}
+          <li class="at-bundle-summary__item">
+            <span class="at-bundle-summary__thumb">
+              {%- render 'at-bundle-component-image',
+                component: component,
+                item: item,
+                component_product: component_product,
+                width: 96,
+                sizes: '48px',
+                alt: '',
+                class: 'at-bundle-summary__image'
+              -%}
+            </span>
+            <span class="at-bundle-summary__label">
+              <span class="at-bundle-summary__qty">{{ component.quantity }}</span>
+              {{ label | escape }}
+            </span>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- else -%}
+      <p class="at-bundle-summary__list">
+        {%- render 'at-bundle-summary-line', product: product, entries: entries -%}
+      </p>
+    {%- endif -%}
+  </div>
 {%- endif -%}
 
 {% stylesheet %}
   .at-bundle-summary {
     display: grid;
-    gap: 0.25rem;
+    gap: var(--gap-sm, 0.75rem);
     width: 100%;
     color: var(--color-foreground);
   }
 
   .at-bundle-summary--panel {
-    padding: 0.875rem 1rem;
+    padding: var(--padding-md, 1rem) var(--padding-lg, 1.25rem);
     border: 1px solid var(--at-pdp-line, rgb(var(--color-border-rgb) / 0.6));
     border-radius: var(--style-border-radius-inputs, 0.5rem);
     background: color-mix(in srgb, var(--color-background) 55%, #ffffff);
@@ -74,15 +141,15 @@
     align-items: center;
     gap: 0.5rem;
     font-family: var(--font-body--family);
-    font-size: var(--font-size--md, 1rem);
-    font-weight: 600;
-    line-height: 1.3;
+    font-size: var(--font-size--lg, 1.125rem);
+    font-weight: 700;
+    line-height: 1.25;
   }
 
   .at-bundle-summary__icon {
     display: inline-flex;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.375rem;
+    height: 1.375rem;
     color: var(--at-pdp-accent, currentColor);
   }
 
@@ -97,6 +164,50 @@
     color: color-mix(in srgb, var(--color-foreground) 78%, var(--color-background));
     text-wrap: pretty;
   }
+
+  .at-bundle-summary__items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-xs, 0.5rem) var(--gap-md, 1rem);
+    margin: 0;
+  }
+
+  .at-bundle-summary__item {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+  }
+
+  .at-bundle-summary__thumb {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    overflow: hidden;
+    border: 1px solid var(--at-pdp-line, rgb(var(--color-border-rgb) / 0.5));
+    border-radius: calc(var(--style-border-radius-inputs, 0.5rem) * 0.75);
+    background: #ffffff;
+  }
+
+  .at-bundle-summary__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .at-bundle-summary__label {
+    min-width: 0;
+    font-size: var(--font-size--sm, 0.875rem);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .at-bundle-summary__qty {
+    font-weight: 700;
+    color: var(--at-pdp-accent, currentColor);
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -106,7 +217,17 @@
   "settings": [
     {
       "type": "paragraph",
-      "content": "Quantities come from the native bundle (bundle.contents, derived by scripts/sync-bundle-contents.cjs). Labels and order come from the Bundle component presentation metafield."
+      "content": "Quantities come from the native bundle (bundle.contents, derived by scripts/sync-bundle-contents.cjs). Labels, order and images come from the Bundle component presentation metafield."
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        { "value": "text", "label": "Text" },
+        { "value": "thumbnails", "label": "Thumbnails" }
+      ],
+      "default": "thumbnails"
     },
     {
       "type": "checkbox",

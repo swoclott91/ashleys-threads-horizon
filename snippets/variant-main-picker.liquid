@@ -22,6 +22,63 @@
     assign has_custom_variant_buttons = true
   endif
   assign fieldset_index = 0
+
+  # Ashley's Threads consumer bundles (products with the derived bundle.contents metafield):
+  # options are shown in the editorial garment order of bundle.components (tops, bottoms,
+  # outerwear) and each option says which garments it sizes. Only the display order changes;
+  # the selected option value ids, and so the native parent variant, are unchanged.
+  # Products without bundle.contents keep the native order and markup.
+  assign at_options = product_resource.options_with_values
+  assign at_bundle = product_resource.metafields.bundle.contents.value
+  assign at_bundle_hints = false
+  if at_bundle.options.size > 0 and block_settings.at_bundle_guidance != false
+    assign at_bundle_hints = true
+    assign at_presentation = product_resource.metafields.bundle.components.value
+    assign at_ranks = ''
+    for at_option in at_options
+      assign at_rank = 99
+      assign at_option_data = at_bundle.options | where: 'name', at_option.name | first
+      for at_pid in at_option_data.product_ids
+        assign at_pid_text = at_pid | append: ''
+        for at_item in at_presentation
+          assign at_item_id = at_item.product.value.id | append: ''
+          if at_item_id == at_pid_text and forloop.index0 < at_rank
+            assign at_rank = forloop.index0
+          endif
+        endfor
+        if at_presentation == blank
+          for at_component in at_bundle.components
+            assign at_component_id = at_component.product_id | append: ''
+            if at_component_id == at_pid_text and forloop.index0 < at_rank
+              assign at_rank = forloop.index0
+            endif
+          endfor
+        endif
+      endfor
+      assign at_ranks = at_ranks | append: at_rank | append: ','
+    endfor
+    assign at_rank_list = at_ranks | split: ','
+    assign at_ordered = at_options | where: 'name', '__at_none__'
+    for at_r in (0..30)
+      for at_option in at_options
+        assign at_option_rank = at_rank_list[forloop.index0] | plus: 0
+        if at_option_rank == at_r
+          assign at_match = at_options | where: 'name', at_option.name
+          assign at_ordered = at_ordered | concat: at_match
+        endif
+      endfor
+    endfor
+    for at_option in at_options
+      assign at_option_rank = at_rank_list[forloop.index0] | plus: 0
+      if at_option_rank > 30
+        assign at_match = at_options | where: 'name', at_option.name
+        assign at_ordered = at_ordered | concat: at_match
+      endif
+    endfor
+    if at_ordered.size == at_options.size
+      assign at_options = at_ordered
+    endif
+  endif
 %}
 
 {% unless product_resource.has_only_default_variant %}
@@ -60,8 +117,32 @@
       ></at-color-option-order>
     {% endif %}
     <form class="variant-picker__form">
-      {%- for product_option in product_resource.options_with_values -%}
+      {%- for product_option in at_options -%}
         {%- liquid
+          assign at_hint = ''
+          if at_bundle_hints
+            assign at_option_data = at_bundle.options | where: 'name', product_option.name | first
+            assign at_entries = ''
+            for at_pid in at_option_data.product_ids
+              assign at_pid_text = at_pid | append: ''
+              for at_component in at_bundle.components
+                assign at_component_id = at_component.product_id | append: ''
+                if at_component_id == at_pid_text
+                  assign at_entry = at_component.product_id | append: '::' | append: at_component.quantity | append: '::' | append: at_component.title
+                  if at_entries != blank
+                    assign at_entries = at_entries | append: '~~'
+                  endif
+                  assign at_entries = at_entries | append: at_entry
+                endif
+              endfor
+            endfor
+            if at_entries != blank
+              capture at_hint
+                render 'at-bundle-summary-line', product: product_resource, entries: at_entries, separator: ', '
+              endcapture
+              assign at_hint = at_hint | strip
+            endif
+          endif
           assign swatch_count = product_option.values | map: 'swatch' | compact | size
           assign variant_style = block_settings.variant_style
 
@@ -197,6 +278,11 @@
               {%- if variant_style == 'swatch' -%}
                 <span class="variant-option__swatch-value">{{ product_option.selected_value }}</span>
               {%- endif %}
+              {%- if at_hint != blank -%}
+                <span class="variant-option__at-hint">
+                  {{- block_settings.at_bundle_hint_prefix | default: 'For' | escape }} {{ at_hint -}}
+                </span>
+              {%- endif -%}
             </legend>
             {%- for product_option_value in product_option.values -%}
               {%- liquid
@@ -357,7 +443,14 @@
           %}
 
           <div class="variant-option variant-option--dropdowns">
-            <label for="Option-{{ block.id }}-{{ forloop.index0 }}">{{ product_option.name | escape }}</label>
+            <label for="Option-{{ block.id }}-{{ forloop.index0 }}">
+              {{- product_option.name | escape -}}
+              {%- if at_hint != blank -%}
+                <span class="variant-option__at-hint">
+                  {{- block_settings.at_bundle_hint_prefix | default: 'For' | escape }} {{ at_hint -}}
+                </span>
+              {%- endif -%}
+            </label>
             <div
               class="variant-option__select-wrapper"
               style="

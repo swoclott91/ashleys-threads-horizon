@@ -23,26 +23,10 @@
   assign presentation = product.metafields.bundle.components.value
 
   # Card order: presentation order first, then any native component without presentation.
-  assign ordered_ids = ''
-  for item in presentation
-    assign item_id_text = item.product.value.id | append: ''
-    for component in contents.components
-      assign component_id_text = component.product_id | append: ''
-      if component_id_text == item_id_text
-        assign ordered_ids = ordered_ids | append: component_id_text | append: ','
-        break
-      endif
-    endfor
-  endfor
-  for component in contents.components
-    assign token = component.product_id | append: ','
-    assign padded = ',' | append: ordered_ids
-    assign padded_token = ',' | append: token
-    unless padded contains padded_token
-      assign ordered_ids = ordered_ids | append: token
-    endunless
-  endfor
-  assign ordered_ids = ordered_ids | split: ','
+  capture ordered_ids
+    render 'at-bundle-order', product: product
+  endcapture
+  assign ordered_ids = ordered_ids | strip | split: ','
 
   if block.settings.image_ratio == 'portrait'
     assign image_ratio = '4 / 5'
@@ -92,57 +76,48 @@
 
           if item
             assign component_product = item.product.value
-            assign title = item.display_title.value | default: component.title
           else
             assign component_product = all_products[component.handle]
-            assign title = component.title
           endif
+          assign title = item.display_title.value | default: component.title
 
-          # Image: override, then the first included color's variant image, then the product's.
-          assign image = item.image.value
-          if image == blank
-            assign first_fixed = component.fixed.first.options.first
-            if first_fixed
-              assign option_values = component_product.options_by_name[first_fixed.name].values
-              for value in option_values
-                if value.name == first_fixed.value
-                  assign image = value.variant.featured_image | default: value.variant.featured_media.preview_image
-                  break
-                endif
-              endfor
-            endif
+          # Consumer label: "5 Work tees". Falls back to the display title.
+          if component.quantity == 1
+            assign label = item.summary_singular.value | default: title
+          else
+            assign label = item.summary_plural.value | default: item.summary_singular.value | default: title
           endif
-          if image == blank
-            assign image = component_product.featured_image
-          endif
+          assign label = label | capitalize
+          assign details_limit = block.settings.details_limit
         -%}
         {%- if component -%}
           <li class="at-bundle-showcase__card">
             <div class="at-bundle-showcase__media">
-              {%- if image != blank -%}
-                {{
-                  image
-                  | image_url: width: 900
-                  | image_tag:
-                    widths: '300, 450, 600, 900',
-                    sizes: '(min-width: 990px) calc(100vw / 4), (min-width: 750px) calc(100vw / 2), 50vw',
-                    loading: 'lazy',
-                    alt: title,
-                    class: 'at-bundle-showcase__image'
-                }}
-              {%- else -%}
-                {{ 'product-apparel-1' | placeholder_svg_tag: 'at-bundle-showcase__image at-bundle-showcase__image--placeholder' }}
-              {%- endif -%}
-              <span class="at-bundle-showcase__qty">
-                {{- component.quantity }}<span class="visually-hidden"> included</span>
-              </span>
+              {%- render 'at-bundle-component-image',
+                component: component,
+                item: item,
+                component_product: component_product,
+                width: 600,
+                sizes: '(min-width: 990px) calc(100vw / 4), (min-width: 750px) calc(100vw / 2), 50vw',
+                alt: title,
+                class: 'at-bundle-showcase__image'
+              -%}
             </div>
 
             <div class="at-bundle-showcase__body">
               <h3 class="at-bundle-showcase__title">
-                <span class="at-bundle-showcase__count">{{ component.quantity }} ×</span>
-                {{ title | escape }}
+                <span class="at-bundle-showcase__count">{{ component.quantity }}</span>
+                <span class="at-bundle-showcase__label">{{ label | escape }}</span>
               </h3>
+              {%- assign label_down = label | downcase -%}
+              {%- assign title_down = title | downcase -%}
+              {%- if title_down != label_down -%}
+                <p class="at-bundle-showcase__subtitle">{{ title | escape }}</p>
+              {%- endif -%}
+
+              {%- if block.settings.show_role and item.role.value != blank -%}
+                <p class="at-bundle-showcase__role">{{ item.role.value | escape }}</p>
+              {%- endif -%}
 
               <ul
                 class="at-bundle-showcase__colors list-unstyled"
@@ -162,29 +137,38 @@
                       endfor
                     endif
                   -%}
-                  <li class="at-bundle-showcase__color">
-                    {%- if swatch.color or swatch.image -%}
+                  {%- if group.options.size > 0 -%}
+                    <li class="at-bundle-showcase__color">
                       <span
                         class="at-bundle-showcase__swatch"
                         aria-hidden="true"
-                        style="{% if swatch.image %}background-image: url({{ swatch.image | image_url: width: 40 }});{% else %}background-color: {{ swatch.color }};{% endif %}"
+                        {% if swatch.image %}
+                          style="background-image: url({{ swatch.image | image_url: width: 40 }});"
+                        {% elsif swatch.color %}
+                          style="background-color: {{ swatch.color }};"
+                        {% endif %}
                       ></span>
-                    {%- endif -%}
-                    {%- if group.options.size > 0 -%}
-                      {{ group.quantity }} {{ group_label | escape }}
-                    {%- endif -%}
-                  </li>
+                      {%- if component.fixed.size > 1 or group.quantity > 1 -%}
+                        <span class="at-bundle-showcase__color-qty">{{ group.quantity }}</span>
+                      {%- endif -%}
+                      {{ group_label | escape }}
+                    </li>
+                  {%- endif -%}
                 {%- endfor -%}
               </ul>
 
-              {%- if block.settings.show_role and item.role.value != blank -%}
-                <p class="at-bundle-showcase__role">{{ item.role.value | escape }}</p>
-              {%- endif -%}
-
               {%- if block.settings.show_details and item.details.value.size > 0 -%}
-                <ul class="at-bundle-showcase__details">
+                <ul class="at-bundle-showcase__details list-unstyled">
                   {%- for detail in item.details.value -%}
-                    <li>{{ detail | escape }}</li>
+                    <li{% if forloop.index > details_limit %} class="at-bundle-showcase__detail--extra"{% endif %}>
+                      <span
+                        class="at-bundle-showcase__check"
+                        aria-hidden="true"
+                      >
+                        {{- 'icon-checkmark.svg' | inline_asset_content -}}
+                      </span>
+                      {{ detail | escape }}
+                    </li>
                   {%- endfor -%}
                 </ul>
               {%- endif -%}
@@ -199,13 +183,21 @@
                   assign show_link = false
                 endif
               -%}
-              {%- if show_link and component_product.url != blank -%}
-                <a
-                  class="at-bundle-showcase__link"
-                  href="{{ component_product.url }}"
-                >
-                  {{- 'View ' | append: title | escape -}}
-                </a>
+              {%- if block.settings.show_source or show_link and component_product.url != blank -%}
+                <p class="at-bundle-showcase__source">
+                  {%- if block.settings.show_source -%}
+                    <span class="at-bundle-showcase__source-name">{{ component_product.title | escape }}</span>
+                  {%- endif -%}
+                  {%- if show_link and component_product.url != blank -%}
+                    <a
+                      class="at-bundle-showcase__link"
+                      href="{{ component_product.url }}"
+                      aria-label="{{ 'View ' | append: component_product.title | escape }}"
+                    >
+                      {{- block.settings.link_label | escape -}}
+                    </a>
+                  {%- endif -%}
+                </p>
               {%- endif -%}
             </div>
           </li>
@@ -219,14 +211,14 @@
 {% stylesheet %}
   .at-bundle-showcase {
     display: grid;
-    gap: clamp(1.25rem, 3vw, 2rem);
+    gap: var(--gap-2xl, 2rem);
     width: 100%;
   }
 
   .at-bundle-showcase__header {
     display: grid;
-    gap: 0.5rem;
-    max-width: 42rem;
+    gap: var(--gap-xs, 0.5rem);
+    max-width: 40rem;
   }
 
   .at-bundle-showcase__heading,
@@ -235,20 +227,21 @@
   }
 
   .at-bundle-showcase__intro {
-    color: color-mix(in srgb, var(--color-foreground) 78%, var(--color-background));
+    font-size: var(--font-size--lg, 1.125rem);
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text, 0.75));
   }
 
   .at-bundle-showcase__grid {
     display: grid;
     grid-template-columns: repeat(var(--at-showcase-columns-mobile, 2), minmax(0, 1fr));
-    gap: 1.5rem 0.875rem;
+    gap: var(--gap-2xl, 2rem) var(--gap-sm, 0.75rem);
     margin: 0;
   }
 
   @media screen and (min-width: 750px) {
     .at-bundle-showcase__grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 2rem 1.5rem;
+      gap: var(--gap-3xl, 2.5rem) var(--gap-xl, 1.5rem);
     }
   }
 
@@ -261,12 +254,11 @@
   .at-bundle-showcase__card {
     display: grid;
     grid-template-rows: auto 1fr;
-    gap: 0.875rem;
+    gap: var(--gap-md, 1rem);
     min-width: 0;
   }
 
   .at-bundle-showcase__media {
-    position: relative;
     aspect-ratio: var(--at-showcase-ratio, 1 / 1);
     overflow: hidden;
     border-radius: var(--style-border-radius-inputs, 0.5rem);
@@ -280,96 +272,149 @@
     object-fit: cover;
   }
 
-  .at-bundle-showcase__qty {
-    position: absolute;
-    inset-block-start: 0.5rem;
-    inset-inline-start: 0.5rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 2rem;
-    height: 2rem;
-    padding-inline: 0.5rem;
-    border-radius: 999px;
-    background: var(--at-pdp-accent, var(--color-primary-button-background));
-    color: var(--at-pdp-on-accent, var(--color-primary-button-text));
-    font-size: var(--font-size--sm, 0.875rem);
-    font-weight: 700;
-  }
-
   .at-bundle-showcase__body {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--gap-xs, 0.5rem);
     min-width: 0;
-    font-size: var(--font-size--sm, 0.875rem);
+    font-size: var(--font-size--md, 1rem);
     line-height: 1.45;
   }
 
+  .at-bundle-showcase__body p {
+    margin: 0;
+  }
+
   .at-bundle-showcase__title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4em;
     margin: 0;
     font-family: var(--font-heading--family);
-    font-size: clamp(1rem, 1.4vw, 1.125rem);
-    font-weight: 600;
-    line-height: 1.25;
+    font-size: var(--font-size--xl, 1.25rem);
+    font-weight: 700;
+    line-height: 1.2;
     overflow-wrap: anywhere;
   }
 
   .at-bundle-showcase__count {
     color: var(--at-pdp-accent, currentColor);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .at-bundle-showcase__subtitle {
+    margin-block-start: -0.25rem;
+    font-size: var(--font-size--sm, 0.875rem);
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text, 0.75));
+  }
+
+  .at-bundle-showcase__role {
+    font-size: var(--font-size--md, 1rem);
   }
 
   .at-bundle-showcase__colors {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 0.75rem;
+    gap: 0.375rem;
     margin: 0;
-    color: color-mix(in srgb, var(--color-foreground) 80%, var(--color-background));
   }
 
   .at-bundle-showcase__color {
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
+    padding: 0.25rem 0.625rem 0.25rem 0.375rem;
+    border: 1px solid var(--at-pdp-line, rgb(var(--color-border-rgb) / 0.6));
+    border-radius: 999px;
+    font-size: var(--font-size--sm, 0.875rem);
+    line-height: 1.2;
+  }
+
+  .at-bundle-showcase__color-qty {
+    font-weight: 700;
   }
 
   .at-bundle-showcase__swatch {
     flex: none;
-    width: 0.875rem;
-    height: 0.875rem;
+    width: 1rem;
+    height: 1rem;
     border-radius: 50%;
+    background-color: rgb(var(--color-foreground-rgb) / 0.12);
     background-size: cover;
     box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18);
   }
 
-  .at-bundle-showcase__role,
-  .at-bundle-showcase__fit {
-    margin: 0;
-  }
-
-  .at-bundle-showcase__fit {
-    color: color-mix(in srgb, var(--color-foreground) 70%, var(--color-background));
-  }
-
   .at-bundle-showcase__details {
     display: grid;
-    gap: 0.125rem;
+    gap: 0.25rem;
     margin: 0;
-    padding-inline-start: 1.1em;
-    color: color-mix(in srgb, var(--color-foreground) 78%, var(--color-background));
+    font-size: var(--font-size--sm, 0.875rem);
+  }
+
+  .at-bundle-showcase__details li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .at-bundle-showcase__check {
+    display: inline-flex;
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-block-start: 0.2rem;
+    color: var(--at-pdp-accent, currentColor);
+  }
+
+  .at-bundle-showcase__check svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .at-bundle-showcase__fit {
+    font-size: var(--font-size--sm, 0.875rem);
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text, 0.75));
+  }
+
+  .at-bundle-showcase__source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    margin-block-start: auto;
+    padding-block-start: var(--padding-sm, 0.75rem);
+    border-block-start: 1px solid var(--at-pdp-line, rgb(var(--color-border-rgb) / 0.5));
+    font-size: var(--font-size--xs, 0.8125rem);
+    line-height: 1.35;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text, 0.75));
   }
 
   .at-bundle-showcase__link {
-    margin-block-start: auto;
-    padding-block-start: 0.25rem;
-    color: var(--at-pdp-accent, currentColor);
+    color: inherit;
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
 
+  .at-bundle-showcase__link:hover,
+  .at-bundle-showcase__link:focus-visible {
+    color: var(--at-pdp-accent, currentColor);
+  }
+
   @media screen and (max-width: 749px) {
-    .at-bundle-showcase[style*='--at-showcase-columns-mobile: 2'] .at-bundle-showcase__details {
+    .at-bundle-showcase__title {
+      font-size: var(--font-size--lg, 1.125rem);
+    }
+
+    .at-bundle-showcase__body {
+      font-size: var(--font-size--sm, 0.875rem);
+    }
+
+    .at-bundle-showcase__role {
+      font-size: var(--font-size--sm, 0.875rem);
+    }
+
+    .at-bundle-showcase[style*='--at-showcase-columns-mobile: 2'] .at-bundle-showcase__detail--extra {
       display: none;
     }
   }
@@ -423,7 +468,7 @@
       "type": "select",
       "id": "columns_mobile",
       "label": "Columns on mobile",
-      "info": "With two columns, the fabric and construction list is hidden on mobile.",
+      "info": "With two columns, mobile cards show only the first features.",
       "options": [
         { "value": "1", "label": "1" },
         { "value": "2", "label": "2" }
@@ -457,6 +502,15 @@
       "default": true
     },
     {
+      "type": "range",
+      "id": "details_limit",
+      "label": "Features shown on mobile (two columns)",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 2
+    },
+    {
       "type": "checkbox",
       "id": "show_fit_note",
       "label": "Show fit notes",
@@ -467,6 +521,19 @@
       "id": "show_links",
       "label": "Link to individual products",
       "info": "Each garment's presentation entry can also turn its link off.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "default": "View product"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_source",
+      "label": "Show manufacturer product name",
+      "info": "Shown small, below the garment features.",
       "default": true
     }
   ],

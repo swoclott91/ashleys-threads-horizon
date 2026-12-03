@@ -159,10 +159,12 @@
       class="at-bundle-fit"
       {{ block.shopify_attributes }}
     >
-      {%- if block.settings.heading != blank -%}
-        <p class="at-bundle-fit__heading">{{ block.settings.heading | escape }}</p>
+      {%- if block.settings.show_mapping -%}
+        {%- if block.settings.heading != blank -%}
+          <p class="at-bundle-fit__heading">{{ block.settings.heading | escape }}</p>
+        {%- endif -%}
+        <dl class="at-bundle-fit__list">{{ rows }}</dl>
       {%- endif -%}
-      <dl class="at-bundle-fit__list">{{ rows }}</dl>
       {%- capture more -%}
         {%- if note_rows != blank -%}
           <ul class="at-bundle-fit__notes list-unstyled">{{ note_rows }}</ul>
@@ -314,6 +316,13 @@
     {
       "type": "paragraph",
       "content": "Shows which garments each size selector controls, from the native bundle (bundle.contents). The variant picker still makes the selection."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mapping",
+      "label": "Show size-to-garment list",
+      "info": "Turn off when the variant picker's bundle hints already say which garments each size sets.",
+      "default": true
     },
     {
       "type": "text",

@@ -533,6 +533,7 @@
             "bundle_fit": {
               "type": "at-bundle-fit-guide",
               "settings": {
+                "show_mapping": false,
                 "heading": "Which size sets what",
                 "show_notes": true,
                 "show_general": true,
@@ -899,101 +900,129 @@
       }
     },
     "bundle_story": {
-      "type": "section",
+      "type": "media-with-content",
       "blocks": {
-        "story_heading": {
-          "type": "text",
+        "media": {
+          "type": "_media-without-appearance",
+          "static": true,
           "settings": {
-            "text": "<h2>Why these pieces belong together</h2>",
-            "width": "100%",
-            "max_width": "normal",
-            "alignment": "left",
-            "type_preset": "h3",
-            "font": "var(--font-body--family)",
-            "font_size": "1rem",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "text_color": "",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
+            "media_type": "image",
+            "image": "{{ closest.product.metafields.bundle.editorial_image.value }}",
+            "image_position": "cover"
           },
           "blocks": {}
         },
-        "story_highlights": {
-          "type": "at-bundle-highlights",
+        "content": {
+          "type": "_content-without-appearance",
+          "static": true,
           "settings": {
-            "heading": "",
-            "heading_preset": "h4",
-            "layout": "grid"
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 20
           },
-          "blocks": {}
-        },
-        "story_text": {
-          "type": "text",
-          "settings": {
-            "text": "{{ closest.product.description }}",
-            "width": "100%",
-            "max_width": "normal",
-            "alignment": "left",
-            "type_preset": "rte",
-            "font": "var(--font-body--family)",
-            "font_size": "1rem",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "text_color": "",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
+          "blocks": {
+            "story_caption": {
+              "type": "text",
+              "settings": {
+                "text": "<p>{{ closest.product.metafields.bundle.eyebrow.value }}</p>",
+                "width": "100%",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "h6",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "story_heading": {
+              "type": "text",
+              "settings": {
+                "text": "<h2>Why these pieces belong together</h2>",
+                "width": "100%",
+                "max_width": "narrow",
+                "alignment": "left",
+                "type_preset": "h3",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "story_text": {
+              "type": "text",
+              "settings": {
+                "text": "{{ closest.product.description }}",
+                "width": "100%",
+                "max_width": "narrow",
+                "alignment": "left",
+                "type_preset": "rte",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "story_highlights": {
+              "type": "at-bundle-highlights",
+              "settings": {
+                "heading": "",
+                "heading_preset": "h4",
+                "layout": "list"
+              },
+              "blocks": {}
+            }
           },
-          "blocks": {}
+          "block_order": [
+            "story_caption",
+            "story_heading",
+            "story_text",
+            "story_highlights"
+          ]
         }
       },
-      "block_order": [
-        "story_heading",
-        "story_text",
-        "story_highlights"
-      ],
       "settings": {
-        "at_visibility": "all",
-        "content_direction": "column",
-        "vertical_on_mobile": true,
-        "horizontal_alignment": "flex-start",
-        "vertical_alignment": "center",
-        "align_baseline": false,
-        "horizontal_alignment_flex_direction_column": "flex-start",
-        "vertical_alignment_flex_direction_column": "center",
-        "gap": 20,
+        "media_position": "left",
+        "media_width": "medium",
+        "media_height": "auto",
         "section_width": "page-width",
-        "section_height": "",
-        "section_height_custom": 50,
-        "background_media": "none",
-        "background_color": "#fcf0e5",
-        "video_position": "cover",
-        "background_image_position": "cover",
-        "toggle_overlay": false,
-        "overlay_color": "#00000026",
-        "overlay_style": "solid",
-        "gradient_direction": "to top",
-        "border": "none",
-        "border_width": 1,
-        "border_opacity": 100,
-        "border_color": "",
-        "border_radius": 0,
+        "extend_media": false,
+        "background_color": "",
         "padding-block-start": 48,
-        "padding-block-end": 24
+        "padding-block-end": 48
       }
     },
     "bundle_contents": {
@@ -1045,7 +1074,7 @@
         "border_opacity": 100,
         "border_color": "",
         "border_radius": 0,
-        "padding-block-start": 24,
+        "padding-block-start": 48,
         "padding-block-end": 48
       }
     }
@@ -1054,8 +1083,8 @@
     "at_breadcrumbs",
     "section_RcFbtd",
     "main",
-    "bundle_story",
     "bundle_contents",
+    "bundle_story",
     "product_recommendations_qggXJq",
     "product_recommendations_WNCP9L",
     "1775022707a6a381f3"
