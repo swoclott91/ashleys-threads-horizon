@@ -1,0 +1,67 @@
+{%- doc -%}
+  Ashley's Threads bundles: the product's option names in garment display order, joined by
+  "~~". Each option ranks by the earliest bundle.components presentation entry among the
+  garments it sizes (bundle.contents.options[].product_ids); without presentation entries, by
+  native component order. Options without bundle data keep their place at the end.
+
+  Display order only: the variant picker still submits native option value ids.
+
+  @param {object} product - The bundle (parent) product
+
+  @example
+  {% capture names %}{% render 'at-bundle-option-order', product: product %}{% endcapture %}
+{%- enddoc -%}
+{%- liquid
+  assign at_bundle = product.metafields.bundle.contents.value
+  assign at_options = product.options_with_values
+  assign at_presentation = product.metafields.bundle.components.value
+  assign at_ranks = ''
+  for at_option in at_options
+    assign at_rank = 99
+    assign at_option_data = at_bundle.options | where: 'name', at_option.name | first
+    for at_pid in at_option_data.product_ids
+      assign at_pid_text = at_pid | append: ''
+      for at_item in at_presentation
+        assign at_item_id = at_item.product.value.id | append: ''
+        if at_item_id == at_pid_text and forloop.index0 < at_rank
+          assign at_rank = forloop.index0
+        endif
+      endfor
+      if at_presentation == blank
+        for at_component in at_bundle.components
+          assign at_component_id = at_component.product_id | append: ''
+          if at_component_id == at_pid_text and forloop.index0 < at_rank
+            assign at_rank = forloop.index0
+          endif
+        endfor
+      endif
+    endfor
+    assign at_ranks = at_ranks | append: at_rank | append: ','
+  endfor
+  assign at_rank_list = at_ranks | split: ','
+  assign at_ordered = at_options | where: 'name', '__at_none__'
+  for at_r in (0..30)
+    for at_option in at_options
+      assign at_option_rank = at_rank_list[forloop.index0] | plus: 0
+      if at_option_rank == at_r
+        assign at_match = at_options | where: 'name', at_option.name
+        assign at_ordered = at_ordered | concat: at_match
+      endif
+    endfor
+  endfor
+  for at_option in at_options
+    assign at_option_rank = at_rank_list[forloop.index0] | plus: 0
+    if at_option_rank > 30
+      assign at_match = at_options | where: 'name', at_option.name
+      assign at_ordered = at_ordered | concat: at_match
+    endif
+  endfor
+  assign at_out = ''
+  for at_option in at_ordered
+    if at_out != blank
+      assign at_out = at_out | append: '~~'
+    endif
+    assign at_out = at_out | append: at_option.name
+  endfor
+  echo at_out
+-%}

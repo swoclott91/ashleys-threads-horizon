@@ -1,0 +1,120 @@
+{%- doc -%}
+  Ashley's Threads bundles: the garments one bundle option sizes, shown inside that option of
+  the native variant picker ("[img] 5 work tees ● ● ●  [img] 1 hoodie ●").
+
+  Spans only, so it can sit inside the option's <legend> (the group's name then includes the
+  garments, and the native button grid below is untouched).
+
+  Context only: nothing here is a control or changes the selection. Quantities and colors come
+  from bundle.contents (derived from the native bundle components); labels, order and image
+  overrides from the bundle.components presentation metaobjects.
+
+  @param {object} product - The bundle (parent) product
+  @param {string} product_ids - Comma-separated component product ids this option sizes
+  @param {boolean} [show_swatches] - Show the included colors. Default: true
+
+  @example
+  {% render 'at-bundle-option-garments', product: product, product_ids: '1,2', show_swatches: true %}
+{%- enddoc -%}
+{%- liquid
+  assign contents = product.metafields.bundle.contents.value
+  assign presentation = product.metafields.bundle.components.value
+  assign wanted = ',' | append: product_ids | append: ','
+  capture ordered_ids
+    render 'at-bundle-order', product: product
+  endcapture
+  assign ordered_ids = ordered_ids | strip | split: ','
+-%}
+<span
+  class="at-bundle-garments"
+  role="list"
+>
+  {%- for product_id_text in ordered_ids -%}
+    {%- assign token = ',' | append: product_id_text | append: ',' -%}
+    {%- unless wanted contains token -%}{%- continue -%}{%- endunless -%}
+    {%- liquid
+      assign component = nil
+      for candidate in contents.components
+        assign candidate_id = candidate.product_id | append: ''
+        if candidate_id == product_id_text
+          assign component = candidate
+          break
+        endif
+      endfor
+      assign item = nil
+      for candidate in presentation
+        assign candidate_id = candidate.product.value.id | append: ''
+        if candidate_id == product_id_text
+          assign item = candidate
+          break
+        endif
+      endfor
+      if item
+        assign component_product = item.product.value
+      else
+        assign component_product = all_products[component.handle]
+      endif
+      if component.quantity == 1
+        assign label = item.summary_singular.value | default: item.display_title.value | default: component.title
+      else
+        assign label = item.summary_plural.value | default: item.summary_singular.value | default: item.display_title.value | default: component.title
+      endif
+    -%}
+    {%- if component -%}
+      <span
+        class="at-bundle-garments__item"
+        role="listitem"
+      >
+        <span class="at-bundle-garments__thumb">
+          {%- render 'at-bundle-component-image',
+            component: component,
+            item: item,
+            component_product: component_product,
+            width: 80,
+            sizes: '40px',
+            alt: '',
+            class: 'at-bundle-garments__image'
+          -%}
+        </span>
+        <span class="at-bundle-garments__text">
+          <span class="at-bundle-garments__label">
+            <span class="at-bundle-garments__qty">{{ component.quantity }}</span>
+            {{ label | escape -}}
+          </span>
+          {%- if show_swatches != false and component.fixed.size > 0 -%}
+            {%- capture swatches -%}
+              {%- for group in component.fixed -%}
+                {%- liquid
+                  assign swatch = nil
+                  assign first_option = group.options.first
+                  if first_option
+                    for value in component_product.options_by_name[first_option.name].values
+                      if value.name == first_option.value
+                        assign swatch = value.swatch
+                        break
+                      endif
+                    endfor
+                  endif
+                -%}
+                {%- if swatch.color or swatch.image -%}
+                  <span
+                    class="at-bundle-garments__swatch"
+                    title="{{ group.quantity }} {{ first_option.value | escape }}"
+                    style="{% if swatch.image %}background-image: url({{ swatch.image | image_url: width: 32 }});{% else %}background-color: {{ swatch.color }};{% endif %}"
+                  ></span>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endcapture -%}
+            {%- if swatches != blank -%}
+              {%- assign color_names = component.fixed | map: 'options' | map: 'value' | join: ', ' -%}
+              <span class="at-bundle-garments__swatches">
+                {{- swatches -}}
+                <span class="visually-hidden">{{ color_names | escape }}</span>
+              </span>
+            {%- endif -%}
+          {%- endif -%}
+        </span>
+      </span>
+    {%- endif -%}
+  {%- endfor -%}
+</span>

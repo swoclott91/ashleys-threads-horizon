@@ -336,7 +336,11 @@
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
-                "padding-inline-end": 0
+                "padding-inline-end": 0,
+                "at_bundle_guidance": true,
+                "at_bundle_display": "garments",
+                "at_bundle_heading": "Your [count]-piece wardrobe",
+                "at_bundle_show_swatches": true
               },
               "blocks": {}
             },
@@ -520,7 +524,8 @@
                 "show_icon": true,
                 "style": "panel"
               },
-              "blocks": {}
+              "blocks": {},
+              "disabled": true
             },
             "bundle_shipping": {
               "type": "at-bundle-shipping",
