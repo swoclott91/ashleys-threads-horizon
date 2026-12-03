@@ -1,0 +1,364 @@
+{%- doc -%}
+  Ashley's Threads bundles: explains which garments each native size selector controls.
+
+    Top size    5 work tees, 1 hoodie
+    Pant size   2 cargo pants · Not every inseam is made in every waist…
+    Jacket size 1 jacket
+
+  The option-to-garment mapping comes from bundle.contents, derived from the native bundle
+  components by scripts/sync-bundle-contents.cjs; option names are read, never assumed.
+  Fit notes come from the bundle.components presentation metaobjects and general guidance
+  from bundle.fit_guidance. Garments with a custom.size_guide get a measurements dialog that
+  reuses the theme's size guide markup.
+
+  The native variant picker stays responsible for the actual selection. Renders nothing on
+  products without bundle.contents.
+
+  @example
+  {% content_for 'block', type: 'at-bundle-fit-guide', id: 'bundle-fit' %}
+{%- enddoc -%}
+{%- liquid
+  assign product = closest.product
+  if request.visual_preview_mode and product == blank
+    assign product = collections.all.products.first
+  endif
+  assign contents = product.metafields.bundle.contents.value
+  assign presentation = product.metafields.bundle.components.value
+  assign general = product.metafields.bundle.fit_guidance
+-%}
+{%- if contents.options.size > 0 -%}
+  {%- assign note_rows = '' -%}
+  {%- capture rows -%}
+    {%- for option in product.options_with_values -%}
+      {%- liquid
+        assign option_data = contents.options | where: 'name', option.name | first
+        assign entries = ''
+        assign notes = ''
+        for product_id in option_data.product_ids
+          assign product_id_text = product_id | append: ''
+          for component in contents.components
+            assign component_id_text = component.product_id | append: ''
+            if component_id_text == product_id_text
+              assign entry = component.product_id | append: '::' | append: component.quantity | append: '::' | append: component.title
+              if entries != blank
+                assign entries = entries | append: '~~'
+              endif
+              assign entries = entries | append: entry
+            endif
+          endfor
+          for item in presentation
+            assign item_id_text = item.product.value.id | append: ''
+            if item_id_text == product_id_text and item.fit_note.value != blank
+              assign note = item.fit_note.value | escape
+              assign notes = notes | append: '<span class="at-bundle-fit__note">' | append: note | append: '</span>'
+            endif
+          endfor
+        endfor
+      -%}
+      {%- if entries != blank -%}
+        <div class="at-bundle-fit__row">
+          <dt class="at-bundle-fit__option">{{ option.name | escape }}</dt>
+          <dd class="at-bundle-fit__garments">
+            <span>{%- render 'at-bundle-summary-line', product: product, entries: entries, separator: ', ' -%}</span>
+          </dd>
+        </div>
+        {%- if block.settings.show_notes and notes != blank -%}
+          {%- capture note_rows -%}{{ note_rows }}<li><strong>{{ option.name | escape }}:</strong> {{ notes }}</li>{%- endcapture -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+
+  {%- capture measurements -%}
+    {%- if block.settings.show_measurements -%}
+      {%- for component in contents.components -%}
+        {%- liquid
+          assign component_id_text = component.product_id | append: ''
+          assign component_product = nil
+          assign label = component.title
+          for item in presentation
+            assign item_id_text = item.product.value.id | append: ''
+            if item_id_text == component_id_text
+              assign component_product = item.product.value
+              assign label = item.summary_singular.value | capitalize | default: item.display_title.value | default: component.title
+              break
+            endif
+          endfor
+          if component_product == nil
+            assign component_product = all_products[component.handle]
+          endif
+          assign guide = component_product.metafields.custom.size_guide.value
+        -%}
+        {%- if guide.sections != blank or guide.notes != blank -%}
+          {%- assign dialog_id = 'at-bundle-fit-' | append: block.id | append: '-' | append: component.product_id -%}
+          <li>
+            <dialog-component class="size-guide-popup">
+              <button
+                type="button"
+                on:click="/showDialog"
+                class="button button-unstyled size-guide-popup__trigger at-bundle-fit__link"
+                aria-haspopup="dialog"
+              >
+                {{- label | escape }} measurements
+              </button>
+              <dialog
+                id="{{ dialog_id }}"
+                ref="dialog"
+                class="popup-link__content dialog-modal size-guide-popup__dialog color-custom-popover"
+                scroll-lock
+                aria-labelledby="{{ dialog_id }}-heading"
+                aria-modal="true"
+              >
+                <div class="popup-link__inner size-guide-popup__inner">
+                  <div class="size-guide-popup__header">
+                    <h2
+                      id="{{ dialog_id }}-heading"
+                      class="size-guide__title h4"
+                    >
+                      {{- label | escape }}
+                    </h2>
+                  </div>
+                  <div class="size-guide-popup__body">
+                    {%- comment -%}
+                      The component product stands in for `block`: its id keeps the size guide's
+                      internal ids unique when several guides share this block.
+                    {%- endcomment -%}
+                    {% render 'size-guide-modal',
+                      product: component_product,
+                      size_guide_data: guide,
+                      layout_mode: 'content_only',
+                      block: component_product
+                    %}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  ref="closeButton"
+                  on:click="/closeDialog"
+                  class="button button-unstyled close-button popup-link__close"
+                  aria-label="{{ 'accessibility.close_dialog' | t }}"
+                >
+                  {{- 'icon-close.svg' | inline_asset_content -}}
+                </button>
+              </dialog>
+            </dialog-component>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- assign measurements = measurements | strip -%}
+
+  {%- if rows != blank -%}
+    {%- if measurements != blank -%}{% render 'popup-link-styles' %}{%- endif -%}
+    <script
+      src="{{ 'dialog.js' | asset_url }}"
+      type="module"
+    ></script>
+    <div
+      class="at-bundle-fit"
+      {{ block.shopify_attributes }}
+    >
+      {%- if block.settings.heading != blank -%}
+        <p class="at-bundle-fit__heading">{{ block.settings.heading | escape }}</p>
+      {%- endif -%}
+      <dl class="at-bundle-fit__list">{{ rows }}</dl>
+      {%- capture more -%}
+        {%- if note_rows != blank -%}
+          <ul class="at-bundle-fit__notes list-unstyled">{{ note_rows }}</ul>
+        {%- endif -%}
+        {%- if block.settings.show_general and general != blank -%}
+          <div class="at-bundle-fit__general rte">{{ general | metafield_tag }}</div>
+        {%- endif -%}
+        {%- if measurements != blank -%}
+          <ul class="at-bundle-fit__measurements list-unstyled">{{ measurements }}</ul>
+        {%- endif -%}
+      {%- endcapture -%}
+      {%- assign more = more | strip -%}
+      {%- if more != blank -%}
+        <details
+          class="at-bundle-fit__more"
+          {% unless block.settings.collapse_details %}
+            open
+          {% endunless %}
+        >
+          <summary class="at-bundle-fit__toggle">
+            <span>{{ block.settings.details_label | escape }}</span>
+            <span
+              class="svg-wrapper icon-caret"
+              aria-hidden="true"
+            >
+              {{- 'icon-caret.svg' | inline_asset_content -}}
+            </span>
+          </summary>
+          <div class="at-bundle-fit__more-body">{{ more }}</div>
+        </details>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+{%- endif -%}
+
+{% stylesheet %}
+  .at-bundle-fit {
+    display: grid;
+    gap: 0.625rem;
+    width: 100%;
+    font-size: var(--font-size--sm, 0.875rem);
+    line-height: 1.45;
+  }
+
+  .at-bundle-fit__heading {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-foreground) 72%, var(--color-background));
+  }
+
+  .at-bundle-fit__list {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  .at-bundle-fit__row {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, max-content) 1fr;
+    column-gap: 1rem;
+    padding-block-end: 0.5rem;
+    border-block-end: 1px solid var(--at-pdp-line, rgb(var(--color-border-rgb) / 0.5));
+  }
+
+  .at-bundle-fit__row:last-child {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+
+  .at-bundle-fit__option {
+    font-weight: 600;
+  }
+
+  .at-bundle-fit__garments {
+    display: grid;
+    gap: 0.125rem;
+    margin: 0;
+  }
+
+  .at-bundle-fit__note {
+    color: color-mix(in srgb, var(--color-foreground) 70%, var(--color-background));
+  }
+
+  .at-bundle-fit__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    width: fit-content;
+    min-height: var(--minimum-touch-target, 2.75rem);
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .at-bundle-fit__toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .at-bundle-fit__toggle .svg-wrapper {
+    width: 0.625rem;
+    height: 0.625rem;
+    transition: transform var(--animation-speed, 0.2s) ease;
+  }
+
+  .at-bundle-fit__more[open] .at-bundle-fit__toggle .svg-wrapper {
+    transform: rotate(180deg);
+  }
+
+  .at-bundle-fit__more-body {
+    display: grid;
+    gap: 0.625rem;
+    padding-block-end: 0.25rem;
+  }
+
+  .at-bundle-fit__notes {
+    display: grid;
+    gap: 0.375rem;
+    margin: 0;
+  }
+
+  .at-bundle-fit__general p {
+    margin: 0;
+  }
+
+  .at-bundle-fit__measurements {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+    margin: 0;
+  }
+
+  .at-bundle-fit__link {
+    font-size: inherit;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "AT Bundle fit guide",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shows which garments each size selector controls, from the native bundle (bundle.contents). The variant picker still makes the selection."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Which size sets what"
+    },
+    {
+      "type": "checkbox",
+      "id": "collapse_details",
+      "label": "Collapse fit notes and measurements",
+      "info": "Keeps the purchase button close to the size selectors, especially on mobile.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "details_label",
+      "label": "Fit notes label",
+      "default": "Fit notes & measurements"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_notes",
+      "label": "Show garment fit notes",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_general",
+      "label": "Show general fit guidance",
+      "info": "From the Bundle fit guidance metafield.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_measurements",
+      "label": "Show garment measurement links",
+      "info": "For included garments that have a size guide.",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "AT Bundle fit guide"
+    }
+  ]
+}
+{% endschema %}
