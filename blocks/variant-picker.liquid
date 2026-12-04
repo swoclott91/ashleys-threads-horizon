@@ -221,6 +221,14 @@
       "visible_if": "{{ block.settings.at_bundle_guidance and block.settings.at_bundle_display != 'text' }}"
     },
     {
+      "type": "checkbox",
+      "id": "at_bundle_photos",
+      "label": "Garment photos",
+      "info": "Hovering a garment's image previews its colors; clicking opens every photo of its included colors.",
+      "default": true,
+      "visible_if": "{{ block.settings.at_bundle_guidance and block.settings.at_bundle_display != 'text' }}"
+    },
+    {
       "type": "text",
       "id": "at_bundle_hint_prefix",
       "label": "Garment text prefix",

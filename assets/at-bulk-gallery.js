@@ -6,7 +6,9 @@
  * Photos come from sections/at-bulk-color-gallery.liquid (the colour's variant gallery, 3D
  * included), fetched once per product + colour. The layer covers its positioned parent (the
  * grid or the dialog), so quantities stay put underneath; Escape closes the photos only.
- * Styles: .at-bulk-grid__gallery* in assets/at-bulk-grid.css.
+ * Also used by the bundle product page (assets/at-bundle-gallery.js), which can pass several
+ * colours to open() and shows them one after another.
+ * Styles: .at-bulk-grid__gallery* in assets/at-bulk-gallery.css.
  */
 
 function escapeAttr(value) {
@@ -88,7 +90,9 @@ function ensureModelViewerStyles() {
 /**
  * Wire a gallery layer made from colorGalleryMarkup().
  * @param {HTMLElement} gallery
- * @returns {{ open: (source: { title: string, productId: string, productUrl: string, colorId: string, colorName: string, fallback?: string }, trigger?: HTMLElement | null) => Promise<void>, close: () => void }}
+ * A source with `colors` (each { productId, productUrl, colorId, colorName, fallback }) shows
+ * every listed colour in turn, titled "<title> · <colour>"; otherwise it is one colour.
+ * @returns {{ open: (source: { title: string, productId?: string, productUrl?: string, colorId?: string, colorName?: string, fallback?: string, colors?: Array<object> }, trigger?: HTMLElement | null) => Promise<void>, close: () => void }}
  */
 export function createColorGallery(gallery) {
   const main = gallery.querySelector('[data-at-bulk-gallery-main]');
@@ -143,6 +147,7 @@ export function createColorGallery(gallery) {
     stage.classList.toggle('is-model', !!isModel);
     if (isModel) showModel(item);
     else stage.querySelector('model-viewer')?.remove();
+    if (item.caption) title.textContent = item.caption;
     main.src = item.src;
     main.alt = item.alt || title.textContent;
     counter.textContent = images.length > 1 ? `${index + 1} / ${images.length}` : '';
@@ -170,8 +175,18 @@ export function createColorGallery(gallery) {
     gallery.hidden = false;
     gallery.querySelector('[data-at-bulk-gallery-close]').focus();
     gallery.classList.add('is-loading');
-    if (source.fallback) main.src = source.fallback;
-    const loaded = await fetchColorGallery(source);
+    const fallback = source.fallback || source.colors?.[0]?.fallback;
+    if (fallback) main.src = fallback;
+    let loaded;
+    if (Array.isArray(source.colors) && source.colors.length) {
+      const sets = await Promise.all(source.colors.map((color) => fetchColorGallery(color)));
+      loaded = sets.flatMap((set, i) => {
+        const caption = [source.title, source.colors[i].colorName].filter(Boolean).join(' · ');
+        return set.map((image) => ({ ...image, caption }));
+      });
+    } else {
+      loaded = await fetchColorGallery(source);
+    }
     if (current !== request) return;
     images = loaded;
     gallery.classList.remove('is-loading');

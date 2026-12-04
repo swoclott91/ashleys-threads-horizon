@@ -339,6 +339,7 @@
         from sections/at-bulk-color-data.liquid.
       {%- endcomment -%}
       {{ 'at-bulk-grid.css' | asset_url | stylesheet_tag }}
+      {{ 'at-bulk-gallery.css' | asset_url | stylesheet_tag }}
       <script src="{{ 'at-multi-style-quantities.js' | asset_url }}" type="module"></script>
       {%- liquid
         assign at_msq_heading_id = section.id | append: '-msq-heading'

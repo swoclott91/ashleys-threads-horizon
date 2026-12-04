@@ -89,10 +89,33 @@
           endif
           assign label = label | capitalize
           assign details_limit = block.settings.details_limit
+
+          # Photos: the image opens every included colour; each colour chip opens its own.
+          assign photos = ''
+          if block.settings.show_photos
+            capture photos
+              render 'at-bundle-photo-data', component: component, component_product: component_product
+            endcapture
+            assign photos = photos | strip
+            if photos == '[]'
+              assign photos = ''
+            endif
+          endif
         -%}
         {%- if component -%}
           <li class="at-bundle-showcase__card">
             <div class="at-bundle-showcase__media">
+              {%- if photos != blank -%}
+                <button
+                  type="button"
+                  class="at-bundle-showcase__media-button at-bundle-photos"
+                  data-at-bundle-photos="{{ photos | escape }}"
+                  data-at-bundle-photos-title="{{ title | escape }}"
+                  data-at-bundle-photos-no-preview
+                  aria-haspopup="dialog"
+                  aria-label="{{ 'View photos: ' | append: title | escape }}"
+                >
+              {%- endif -%}
               {%- render 'at-bundle-component-image',
                 component: component,
                 item: item,
@@ -102,6 +125,9 @@
                 alt: title,
                 class: 'at-bundle-showcase__image'
               -%}
+              {%- if photos != blank -%}
+                </button>
+              {%- endif -%}
             </div>
 
             <div class="at-bundle-showcase__body">
@@ -138,7 +164,31 @@
                     endif
                   -%}
                   {%- if group.options.size > 0 -%}
-                    <li class="at-bundle-showcase__color">
+                    {%- liquid
+                      assign color_photos = ''
+                      if photos != blank
+                        capture color_photos
+                          render 'at-bundle-photo-data', component: component, component_product: component_product, only: first_option.value
+                        endcapture
+                        assign color_photos = color_photos | strip
+                        if color_photos == '[]'
+                          assign color_photos = ''
+                        endif
+                      endif
+                    -%}
+                    <li class="at-bundle-showcase__color-item">
+                    {%- if color_photos != blank -%}
+                    <button
+                      type="button"
+                      class="at-bundle-showcase__color at-bundle-photos"
+                      data-at-bundle-photos="{{ color_photos | escape }}"
+                      data-at-bundle-photos-title="{{ title | escape }}"
+                      aria-haspopup="dialog"
+                      aria-label="{{ 'View photos: ' | append: title | append: ', ' | append: group_label | escape }}"
+                    >
+                    {%- else -%}
+                    <span class="at-bundle-showcase__color">
+                    {%- endif -%}
                       <span
                         class="at-bundle-showcase__swatch"
                         aria-hidden="true"
@@ -152,6 +202,7 @@
                         <span class="at-bundle-showcase__color-qty">{{ group.quantity }}</span>
                       {%- endif -%}
                       {{ group_label | escape }}
+                    {%- if color_photos != blank -%}</button>{%- else -%}</span>{%- endif -%}
                     </li>
                   {%- endif -%}
                 {%- endfor -%}
@@ -265,6 +316,21 @@
     background: color-mix(in srgb, var(--color-background) 70%, #ffffff);
   }
 
+  .at-bundle-showcase__media-button {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+
+  .at-bundle-showcase__media-button:focus-visible {
+    outline: 2px solid var(--at-pdp-accent, currentColor);
+    outline-offset: -2px;
+  }
+
   .at-bundle-showcase__image {
     display: block;
     width: 100%;
@@ -328,6 +394,18 @@
     border-radius: 999px;
     font-size: var(--font-size--sm, 0.875rem);
     line-height: 1.2;
+  }
+
+  button.at-bundle-showcase__color {
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  button.at-bundle-showcase__color:hover,
+  button.at-bundle-showcase__color:focus-visible {
+    border-color: var(--at-pdp-accent, currentColor);
   }
 
   .at-bundle-showcase__color-qty {
@@ -515,6 +593,13 @@
       "id": "show_fit_note",
       "label": "Show fit notes",
       "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_photos",
+      "label": "Garment photos",
+      "info": "The image opens every included color's photos; each color previews on hover and opens its own photos.",
+      "default": true
     },
     {
       "type": "checkbox",

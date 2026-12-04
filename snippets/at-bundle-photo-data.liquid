@@ -1,0 +1,72 @@
+{%- doc -%}
+  Ashley's Threads bundles: JSON for the photo preview and gallery of one included garment
+  (assets/at-bundle-gallery.js), one entry per included colour:
+  [{"productId","productUrl","colorId","colorName","fallback","thumb"}, ...]
+
+  colorId is the component product's colour option value id, which the shared colour gallery
+  (assets/at-bulk-gallery.js, sections/at-bulk-color-gallery.liquid) uses to load that colour's
+  variant gallery. Output is JSON; escape it when placing it in an attribute.
+
+  @param {object} component - Entry from bundle.contents.components
+  @param {object} component_product - The component product
+  @param {string} [only] - A colour name: output just that colour
+
+  @example
+  {% capture photos %}{% render 'at-bundle-photo-data', component: component, component_product: p %}{% endcapture %}
+{%- enddoc -%}
+{%- liquid
+  assign out = ''
+  for group in component.fixed
+    assign first_option = group.options.first
+    if first_option == blank
+      continue
+    endif
+    if only != blank and first_option.value != only
+      continue
+    endif
+    assign match = nil
+    for value in component_product.options_by_name[first_option.name].values
+      if value.name == first_option.value
+        assign match = value
+        break
+      endif
+    endfor
+    if match == nil
+      continue
+    endif
+    assign image = match.variant.featured_image | default: match.variant.featured_media.preview_image | default: component_product.featured_image
+    assign fallback = ''
+    assign thumb = ''
+    if image != blank
+      assign fallback = image | image_url: width: 1200
+      assign thumb = image | image_url: width: 320
+    endif
+    assign url_json = component_product.url | json
+    assign color_id_json = match.id | append: '' | json
+    assign color_json = first_option.value | json
+    assign fallback_json = fallback | json
+    assign thumb_json = thumb | json
+    capture entry
+      echo '{"productId":"'
+      echo component_product.id
+      echo '","productUrl":'
+      echo url_json
+      echo ',"colorId":'
+      echo color_id_json
+      echo ',"colorName":'
+      echo color_json
+      echo ',"quantity":'
+      echo group.quantity
+      echo ',"fallback":'
+      echo fallback_json
+      echo ',"thumb":'
+      echo thumb_json
+      echo '}'
+    endcapture
+    if out != blank
+      assign out = out | append: ','
+    endif
+    assign out = out | append: entry
+  endfor
+  echo '[' | append: out | append: ']'
+-%}
