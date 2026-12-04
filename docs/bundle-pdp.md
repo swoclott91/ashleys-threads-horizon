@@ -90,3 +90,10 @@ Section order on `product.bundles.json`: product, "What's included" (showcase), 
 `product.bundles.json` removes the bulk-order shipping progress, the single-product size
 guide, maker membership price bar, feature badges and the algorithmic "related"
 recommendations (disabled until other wardrobes exist).
+
+## Assortment fixes (H1, O1, A3, B2)
+
+- "What's included" fits its desktop columns to the number of styles: never more columns than cards, and one fewer than the setting when that leaves fewer gaps in the last row (6 styles: 3 + 3). A single style (a same-style multipack such as The Heavyweight Six) gets one wide card with the photo beside the text, and all its features on phones.
+- Exactly five sizes (S–2XL) sit in one row of five on every width instead of four plus one.
+- Garment thumbnails accept a `form_front` (ghost-mannequin) shot when a colour has no flat lay, before falling back to model photos (Sport-Tek layers).
+- Drafts can be previewed on the local dev server at `/products_preview?preview_key=<key>`, the key from the product's `onlineStorePreviewUrl`. Add to cart doesn't work on drafts (422), so cart, mixed-cart and accelerated-checkout tests need the product to be purchasable.
