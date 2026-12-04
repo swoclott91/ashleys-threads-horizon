@@ -1,0 +1,30 @@
+{%- doc -%}
+  Ashley's Threads bundles: the label shown for a product option in the variant picker, with an
+  optional display-only rename, e.g. "Pant size" shown as "Waist × inseam". Prints the label,
+  escaped. The product's option name, values and variants are untouched: cart, checkout and
+  orders keep the native name.
+
+  @param {string} name - The product option's name
+  @param {string} [labels] - One rename per line, "Option name: Shown label"
+
+  @example
+  {% render 'at-bundle-option-label', name: product_option.name, labels: 'Pant size: Waist × inseam' %}
+{%- enddoc -%}
+{%- liquid
+  assign shown = name
+  if labels != blank
+    assign lines = labels | newline_to_br | split: '<br />'
+    for line in lines
+      assign key = line | split: ':' | first | strip
+      if key == name
+        assign prefix = line | split: ':' | first | append: ':'
+        assign value = line | remove_first: prefix | strip
+        if value != blank
+          assign shown = value
+        endif
+        break
+      endif
+    endfor
+  endif
+  echo shown | escape
+-%}

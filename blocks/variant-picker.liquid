@@ -245,6 +245,13 @@
       "visible_if": "{{ block.settings.at_bundle_guidance and block.settings.at_bundle_display != 'text' }}"
     },
     {
+      "type": "textarea",
+      "id": "at_bundle_option_labels",
+      "label": "Option labels",
+      "info": "Shown labels only, one per line, e.g. \"Pant size: Waist × inseam\". The product's option names are unchanged, so cart and checkout keep them.",
+      "visible_if": "{{ block.settings.at_bundle_guidance }}"
+    },
+    {
       "type": "text",
       "id": "at_bundle_size_guide_label",
       "label": "Size guide link",

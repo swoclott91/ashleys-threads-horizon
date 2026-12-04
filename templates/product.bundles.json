@@ -352,6 +352,7 @@
                 "at_bundle_photos": true,
                 "at_bundle_garment_images": true,
                 "at_bundle_option_note": "One size for your [garments].",
+                "at_bundle_option_labels": "Pant size: Waist × inseam",
                 "at_bundle_size_guide_label": ""
               },
               "blocks": {}

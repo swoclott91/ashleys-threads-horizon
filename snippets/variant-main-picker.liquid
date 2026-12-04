@@ -32,8 +32,11 @@
   assign at_bundle = product_resource.metafields.bundle.contents.value
   assign at_bundle_hints = false
   assign at_bundle_garments = false
+  # Display-only option renames ("Pant size: Waist × inseam"), on bundle products only.
+  assign at_option_labels = ''
   if at_bundle.options.size > 0 and block_settings.at_bundle_guidance != false
     assign at_bundle_hints = true
+    assign at_option_labels = block_settings.at_bundle_option_labels
     # "garments" (default) shows each option's garments above its controls, in a bordered
     # group under one "Your 9-piece wardrobe" heading; "text" keeps the one-line "For …" hint.
     if block_settings.at_bundle_display != 'text'
@@ -281,7 +284,10 @@
             {% if at_fold %}data-at-fold{% endif %}
           >
             <legend>
-              {{ product_option.name | escape -}}
+              {% render 'at-bundle-option-label',
+                name: product_option.name,
+                labels: at_option_labels
+              -%}
               {%- if variant_style == 'swatch' -%}
                 <span class="variant-option__swatch-value">{{ product_option.selected_value }}</span>
               {%- endif %}
@@ -468,7 +474,7 @@
 
           <div class="variant-option variant-option--dropdowns{% if at_bundle_garments and at_option_ids != blank %} variant-option--at-bundle at-bundle-option{% endif %}">
             <label for="Option-{{ block.id }}-{{ forloop.index0 }}">
-              {{- product_option.name | escape -}}
+              {%- render 'at-bundle-option-label', name: product_option.name, labels: at_option_labels -%}
               {%- if at_hint != blank -%}
                 <span class="variant-option__at-hint">
                   {{- block_settings.at_bundle_hint_prefix | default: 'For' | escape }} {{ at_hint -}}
