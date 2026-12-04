@@ -352,7 +352,7 @@
                 "at_bundle_photos": true,
                 "at_bundle_garment_images": true,
                 "at_bundle_option_note": "One size for your [garments].",
-                "at_bundle_size_guide_label": "Size guide"
+                "at_bundle_size_guide_label": ""
               },
               "blocks": {}
             },
@@ -582,9 +582,9 @@
             "bundle_shipping",
             "divider_VJhene",
             "variant_picker_R3rGDr",
+            "bundle_fit",
             "buy_buttons_qiT3YX",
             "bundle_trust",
-            "bundle_fit",
             "accordion_G8h4j4"
           ]
         },

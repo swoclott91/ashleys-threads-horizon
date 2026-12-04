@@ -100,15 +100,18 @@
           </p>
           {%- comment -%}
             Opens the fit guide block's "Fit notes & measurements" (assets/at-bundle-gallery.js);
-            hidden by CSS when the page has no fit guide or the label is blank.
+            hidden by CSS when the page has no fit guide. Not rendered when the label is blank,
+            e.g. when the fit guide block sits right under the picker.
           {%- endcomment -%}
-          <a
-            href="#at-bundle-fit"
-            class="at-bundle-config__size-guide"
-            data-at-bundle-size-guide
-          >
-            {{- block_settings.at_bundle_size_guide_label | escape -}}
-          </a>
+          {%- if block_settings.at_bundle_size_guide_label != blank -%}
+            <a
+              href="#at-bundle-fit"
+              class="at-bundle-config__size-guide"
+              data-at-bundle-size-guide
+            >
+              {{- block_settings.at_bundle_size_guide_label | escape -}}
+            </a>
+          {%- endif -%}
         </div>
       {%- endif -%}
       {%- for product_option in at_options -%}
