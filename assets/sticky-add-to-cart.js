@@ -114,6 +114,12 @@ class StickyAddToCartComponent extends Component {
     const buyButtonsBlock = productForm.closest('.buy-buttons-block');
     if (!buyButtonsBlock) return;
 
+    // Ashley's Threads bundles: assets/at-bundle-sticky.js decides when the bar shows.
+    if (this.dataset.atBundleSticky) {
+      this.#targetAddToCartButton = productForm.querySelector('[ref="addToCartButton"]');
+      return;
+    }
+
     // In themes migrated from 2.0, the footer element doesn't exist
     const footer = document.querySelector('footer') ?? document.querySelector('[class*="footer-group"]');
     if (!footer) return;
@@ -349,6 +355,8 @@ class StickyAddToCartComponent extends Component {
    * @returns {boolean}
    */
   #isChatActive() {
+    // Bundle bars (assets/at-bundle-sticky.js) move the chat button out of the way instead.
+    if (this.dataset.atBundleSticky) return false;
     if (!customElements.get('shopify-chat')) return false;
     return Boolean(document.querySelector('shopify-chat'));
   }

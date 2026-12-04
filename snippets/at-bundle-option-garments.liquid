@@ -153,12 +153,11 @@
               -%}
               <span class="at-bundle-garments__swatches">
                 {{- swatches -}}
-                {%- comment -%} One or two colours fit as words ("Black & Charcoal"); more stay dots. {%- endcomment -%}
-                {%- if color_list.size <= 2 -%}
-                  <span class="at-bundle-garments__colors">{{ color_list | join: ' & ' | escape }}</span>
-                {%- else -%}
-                  <span class="visually-hidden">{{ color_names | escape }}</span>
-                {%- endif -%}
+                {%- comment -%}
+                  Swatches only, so compact cards never wrap colour words; the names stay for screen
+                  readers, and "What's included" lists every colour.
+                {%- endcomment -%}
+                <span class="visually-hidden">{{ color_names | escape }}</span>
               </span>
             {%- endif -%}
           {%- endif -%}
