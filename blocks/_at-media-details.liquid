@@ -4,13 +4,35 @@
 
   On desktop it fills the space under the main photo, beside the purchase controls. On phones it
   either follows the product details (a swipeable row) or sits right under the main photo as a
-  compact three-column strip with short captions ("Phones" setting). Each card is a `_at-media-detail` child block (photo, title, line).
+  compact three-column strip with short captions ("Phones" setting). Cards come from the product's
+  `bundle.detail_photos` (Bundle detail photo entries); without them, from `_at-media-detail` child blocks.
   With no cards, or "Show" off, it renders nothing, so other product templates are unaffected.
 
   @example
   {% content_for 'block', type: '_at-media-details', id: 'media-details', closest.product: closest.product %}
 {%- enddoc -%}
-{%- capture cards -%}{% content_for 'blocks' %}{%- endcapture -%}
+{%- liquid
+  # Per product photos (bundle.detail_photos, "Bundle detail photo" entries) come first, so one
+  # template serves every bundle; the block's own cards are the fallback.
+  assign photos = closest.product.metafields.bundle.detail_photos.value
+-%}
+{%- capture cards -%}
+  {%- if photos != blank -%}
+    {%- for photo in photos -%}
+      {%- render 'at-media-detail-card',
+        image: photo.image.value,
+        heading: photo.title.value,
+        short_heading: photo.short_title.value,
+        text: photo.line.value,
+        zoom: photo.zoom.value,
+        focus_x: photo.focus_x.value,
+        focus_y: photo.focus_y.value
+      -%}
+    {%- endfor -%}
+  {%- else -%}
+    {% content_for 'blocks' %}
+  {%- endif -%}
+{%- endcapture -%}
 {%- if block.settings.show and cards != blank -%}
   <div
     class="at-media-details at-media-details--phone-{{ block.settings.mobile_position }}"
@@ -99,7 +121,7 @@
   "settings": [
     {
       "type": "paragraph",
-      "content": "Close-up photos under the main product photo. Use real photos of the garments sold; a card's zoom can crop into a larger photo."
+      "content": "Close-up photos under the main product photo. Each product's own photos come from its Bundle detail photos field; the cards below show only when that is empty. Use real photos of the garments sold."
     },
     {
       "type": "checkbox",

@@ -1,0 +1,63 @@
+{%- doc -%}
+  Ashley's Threads: one construction detail card (photo, title, short line) for the "Detail photos"
+  block (blocks/_at-media-details.liquid). Used for the product's `bundle.detail_photos` entries
+  and for the block's own `_at-media-detail` cards. Zoom and focus crop into a larger photo, e.g. a
+  flat-lay shot, to show a zipper, pocket or fabric; the focus point stays in view.
+
+  @param {image} [image] - The photo; blank shows a placeholder (theme editor)
+  @param {string} heading - Title
+  @param {string} [short_heading] - Short title for the strip under the photo on phones
+  @param {string} [text] - Short line under the title
+  @param {number} [zoom] - Zoom in percent, 100–300 (default 100)
+  @param {number} [focus_x] - Focus, left to right, in percent (default 50)
+  @param {number} [focus_y] - Focus, top to bottom, in percent (default 50)
+  @param {string} [attributes] - Extra attributes for the list item, e.g. block.shopify_attributes
+
+  @example
+  {% render 'at-media-detail-card', image: photo.image.value, heading: photo.title.value %}
+{%- enddoc -%}
+{%- liquid
+  assign zoom_pct = zoom | default: 100
+  assign zoom_factor = zoom_pct | divided_by: 100.0
+  assign fx = focus_x | default: 50
+  assign fy = focus_y | default: 50
+  assign focus = fx | append: '% ' | append: fy | append: '%'
+  # The photo is drawn zoom times larger than its box, so ask for that many more pixels.
+  assign sizes = '(min-width: 990px) calc(18vw * ' | append: zoom_factor | append: '), (min-width: 750px) calc(22vw * ' | append: zoom_factor | append: '), calc(40vw * ' | append: zoom_factor | append: ')'
+  assign image_style = '--at-detail-zoom: ' | append: zoom_factor | append: '; --at-detail-focus: ' | append: focus | append: ';'
+-%}
+<li
+  class="at-media-detail"
+  {{ attributes }}
+>
+  <div class="at-media-detail__media">
+    {%- if image != blank -%}
+      {{
+        image
+        | image_url: width: 1200
+        | image_tag:
+          widths: '300, 450, 600, 900, 1200',
+          sizes: sizes,
+          loading: 'lazy',
+          alt: heading,
+          class: 'at-media-detail__image',
+          style: image_style
+      }}
+    {%- else -%}
+      {{ 'image' | placeholder_svg_tag: 'at-media-detail__image' }}
+    {%- endif -%}
+  </div>
+  {%- if heading != blank -%}
+    <p class="at-media-detail__title">
+      {%- if short_heading != blank -%}
+        <span class="at-media-detail__title-full">{{ heading | escape }}</span>
+        <span class="at-media-detail__title-short">{{ short_heading | escape }}</span>
+      {%- else -%}
+        {{ heading | escape }}
+      {%- endif -%}
+    </p>
+  {%- endif -%}
+  {%- if text != blank -%}
+    <p class="at-media-detail__text">{{ text | escape }}</p>
+  {%- endif -%}
+</li>

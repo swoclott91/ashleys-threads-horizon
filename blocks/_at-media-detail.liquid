@@ -1,52 +1,19 @@
 {%- doc -%}
   Ashley's Threads: one construction detail card (photo, title, short line) in the "Detail photos"
-  block (blocks/_at-media-details.liquid). Zoom and focus crop into a larger photo, e.g. a
-  flat-lay shot, to show a zipper, pocket or fabric; the focus point stays in view.
+  block (blocks/_at-media-details.liquid), drawn by snippets/at-media-detail-card.liquid. Used only
+  when the product has no `bundle.detail_photos`; set per product photos there instead.
 {%- enddoc -%}
-{%- liquid
-  assign image = block.settings.image
-  assign zoom = block.settings.zoom | divided_by: 100.0
-  assign focus = block.settings.focus_x | append: '% ' | append: block.settings.focus_y | append: '%'
-  # The photo is drawn zoom times larger than its box, so ask for that many more pixels.
-  assign sizes = '(min-width: 990px) calc(18vw * ' | append: zoom | append: '), (min-width: 750px) calc(22vw * ' | append: zoom | append: '), calc(40vw * ' | append: zoom | append: ')'
-  assign image_style = '--at-detail-zoom: ' | append: zoom | append: '; --at-detail-focus: ' | append: focus | append: ';'
--%}
-{%- if image != blank or request.design_mode -%}
-  <li
-    class="at-media-detail"
-    {{ block.shopify_attributes }}
-  >
-    <div class="at-media-detail__media">
-      {%- if image != blank -%}
-        {{
-          image
-          | image_url: width: 1200
-          | image_tag:
-            widths: '300, 450, 600, 900, 1200',
-            sizes: sizes,
-            loading: 'lazy',
-            alt: block.settings.heading,
-            class: 'at-media-detail__image',
-            style: image_style
-        }}
-      {%- else -%}
-        {{ 'image' | placeholder_svg_tag: 'at-media-detail__image' }}
-      {%- endif -%}
-    </div>
-    {%- if block.settings.heading != blank -%}
-      <p class="at-media-detail__title">
-        {%- if block.settings.short_heading != blank -%}
-          <span class="at-media-detail__title-full">{{ block.settings.heading | escape }}</span>
-          <span class="at-media-detail__title-short">{{ block.settings.short_heading | escape }}</span>
-        {%- else -%}
-          {{ block.settings.heading | escape }}
-        {%- endif -%}
-      </p>
-    {%- endif -%}
-    {%- if block.settings.text != blank -%}
-      <p class="at-media-detail__text">{{ block.settings.text | escape }}</p>
-    {%- endif -%}
-  </li>
+{%- if block.settings.image != blank or request.design_mode -%}
+  {%- render 'at-media-detail-card',
+    image: block.settings.image,
+    heading: block.settings.heading,
+    short_heading: block.settings.short_heading,
+    text: block.settings.text,
+    zoom: block.settings.zoom,
+    focus_x: block.settings.focus_x,
+    focus_y: block.settings.focus_y,
+    attributes: block.shopify_attributes
+  -%}
 {%- endif -%}
 
 {% stylesheet %}

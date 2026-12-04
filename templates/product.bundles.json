@@ -599,49 +599,8 @@
             "columns": 3,
             "mobile_position": "under_photo"
           },
-          "blocks": {
-            "detail_jacket": {
-              "type": "_at-media-detail",
-              "settings": {
-                "image": "shopify://shop_images/CSJ40_duckbrown_flat_front.jpg",
-                "zoom": 220,
-                "focus_x": 50,
-                "focus_y": 15,
-                "heading": "12 oz duck cloth",
-                "text": "Enzyme-washed, flannel-lined",
-                "short_heading": "Duck cloth"
-              }
-            },
-            "detail_hoodie": {
-              "type": "_at-media-detail",
-              "settings": {
-                "image": "shopify://shop_images/CSF630_charcoalheather_flat_front.jpg",
-                "zoom": 230,
-                "focus_x": 50,
-                "focus_y": 19,
-                "heading": "Heavyweight fleece",
-                "text": "10 oz, triple-needle stitched",
-                "short_heading": "Heavy fleece"
-              }
-            },
-            "detail_pants": {
-              "type": "_at-media-detail",
-              "settings": {
-                "image": "shopify://shop_images/PT88_black_flat_front.jpg",
-                "zoom": 250,
-                "focus_x": 58,
-                "focus_y": 41,
-                "heading": "Snap-flap cargo pockets",
-                "text": "Room for tools and everyday carry",
-                "short_heading": "Cargo pockets"
-              }
-            }
-          },
-          "block_order": [
-            "detail_jacket",
-            "detail_hoodie",
-            "detail_pants"
-          ]
+          "blocks": {},
+          "block_order": []
         }
       },
       "custom_css": [
