@@ -124,7 +124,21 @@
         class="sticky-add-to-cart__price"
         data-testid="sticky-price-display"
       >
-        {% render 'price', product_resource: product, show_sale_price_first: true %}
+        {%- comment -%}
+          Bundles show only their price (no compare-at), matching the bundle template's price
+          blocks; member tier savings still show (snippets/price.liquid).
+        {%- endcomment -%}
+        {%- liquid
+          assign at_sticky_hide_compare = false
+          if product.metafields.bundle.contents != blank
+            assign at_sticky_hide_compare = true
+          endif
+        -%}
+        {% render 'price',
+          product_resource: product,
+          show_sale_price_first: true,
+          hide_compare_at: at_sticky_hide_compare
+        %}
       </div>
 
       <button
