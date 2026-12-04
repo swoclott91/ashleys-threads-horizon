@@ -241,6 +241,12 @@ body:not(:has(#at-bundle-fit)) .at-bundle-config__size-guide,
 
 .variant-option--at-bundle.variant-option--equal-width-buttons:has(> label:nth-of-type(6)) .variant-option__button-label {
   min-width: 0;
+  padding-inline: 0.25rem;
+}
+
+/* Keep "32 × 30" on one line in the narrow columns. */
+.variant-option--at-bundle.variant-option--equal-width-buttons:has(> label:nth-of-type(6)) .variant-option__button-label__text {
+  white-space: nowrap;
 }
 
 .at-bundle-option__note {
@@ -273,17 +279,12 @@ body:not(:has(#at-bundle-fit)) .at-bundle-config__size-guide,
     font-size: var(--font-size--sm, 0.875rem);
   }
 
-  /* Four narrow columns: keep "32 × 30" on one line. */
+  /* Four narrow columns: a smaller size label. */
   .variant-option--at-bundle.variant-option--equal-width-buttons:has(> label:nth-of-type(6)) {
     gap: var(--gap-xs, 0.5rem);
   }
 
-  .variant-option--at-bundle.variant-option--equal-width-buttons:has(> label:nth-of-type(6)) .variant-option__button-label {
-    padding-inline: 0.25rem;
-  }
-
   .variant-option--at-bundle.variant-option--equal-width-buttons:has(> label:nth-of-type(6)) .variant-option__button-label__text {
-    white-space: nowrap;
     font-size: var(--font-size--sm, 0.875rem);
   }
 }
