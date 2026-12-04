@@ -91,7 +91,10 @@
     {% endif %}
     <form class="variant-picker__form{% if at_bundle_garments %} variant-picker__form--at-bundle{% endif %}">
       {%- if at_bundle_garments and block_settings.at_bundle_heading != blank -%}
-        <div class="at-bundle-config__head">
+        <div
+          class="at-bundle-config__head"
+          id="at-bundle-config"
+        >
           <p class="at-bundle-config__heading">
             {{- block_settings.at_bundle_heading | replace: '[count]', at_bundle.total_quantity | escape -}}
           </p>

@@ -125,17 +125,28 @@ body:not(:has(#at-bundle-fit)) .at-bundle-config__size-guide,
   display: none;
 }
 
-#at-bundle-fit {
+#at-bundle-fit,
+#at-bundle-config {
   scroll-margin-block-start: calc(var(--header-height, 0px) + 1rem);
 }
 
-/* Each option is a card: its garments, a rule, then the size label and buttons. */
+/* Each option is a card: its garments, a rule, then the size label and buttons. The brand's
+   cream card (as on the bulk order cards) with a warm line and moderate rounding; the size
+   buttons inside take a soft warm fill so the selected one stands out. */
 .at-bundle-option {
+  --at-bundle-card: #fffdf8;
+  --at-bundle-card-line: var(--at-pdp-line, #e7dbce);
+
   padding: var(--padding-lg, 1.1rem) var(--padding-lg, 1.1rem) var(--padding-md, 0.9rem);
-  border: 1px solid rgb(var(--color-foreground-rgb) / 0.14);
-  border-radius: calc(var(--style-border-radius-inputs, 0.5rem) * 1.5);
-  background: color-mix(in srgb, var(--color-background) 35%, #ffffff);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  border: 1px solid var(--at-bundle-card-line);
+  border-radius: 0.875rem;
+  background: var(--at-bundle-card);
+  box-shadow: 0 1px 2px rgb(60 40 20 / 0.04);
+}
+
+.at-bundle-option .variant-option__button-label:not(:has(:checked)) {
+  background-color: color-mix(in srgb, var(--at-bundle-card-line) 30%, var(--at-bundle-card));
+  border-color: color-mix(in srgb, var(--at-bundle-card-line) 85%, transparent);
 }
 
 .variant-picker .variant-option.variant-option--at-bundle {
@@ -162,7 +173,7 @@ body:not(:has(#at-bundle-fit)) .at-bundle-config__size-guide,
   order: -1;
   margin-block-end: var(--margin-md, 0.9rem);
   padding-block-end: var(--padding-md, 0.9rem);
-  border-block-end: 1px solid rgb(var(--color-foreground-rgb) / 0.1);
+  border-block-end: 1px solid var(--at-bundle-card-line, rgb(var(--color-foreground-rgb) / 0.1));
 }
 
 .variant-option--dropdowns.variant-option--at-bundle .at-bundle-garments {
@@ -181,7 +192,7 @@ body:not(:has(#at-bundle-fit)) .at-bundle-config__size-guide,
   width: 4.5rem;
   height: 4.5rem;
   overflow: hidden;
-  border: 1px solid rgb(var(--color-foreground-rgb) / 0.1);
+  border: 1px solid var(--at-bundle-card-line, rgb(var(--color-foreground-rgb) / 0.1));
   border-radius: var(--style-border-radius-inputs, 0.5rem);
   background: #ffffff;
 }
@@ -201,8 +212,8 @@ body:not(:has(#at-bundle-fit)) .at-bundle-config__size-guide,
 }
 
 .at-bundle-garments__label {
-  font-size: var(--font-size--md, 1rem);
-  font-weight: 500;
+  font-size: 1.0625rem;
+  font-weight: 600;
   line-height: 1.25;
   color: var(--at-pdp-ink, var(--color-foreground));
 }

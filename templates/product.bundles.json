@@ -55,7 +55,7 @@
             "padding-inline-start": 0,
             "padding-inline-end": 0,
             "at_hide_compare_at": true,
-            "at_bundle_value": "[count] garments",
+            "at_bundle_value": "",
             "at_bundle_per_piece": false
           },
           "blocks": {}
@@ -276,7 +276,7 @@
                     "padding-inline-start": 0,
                     "padding-inline-end": 0,
                     "at_hide_compare_at": true,
-                    "at_bundle_value": "[count] garments",
+                    "at_bundle_value": "",
                     "at_bundle_per_piece": false
                   },
                   "blocks": {}
@@ -569,7 +569,7 @@
                 "icon_2": "check_box",
                 "point_2": "Thoughtfully curated",
                 "icon_3": "return",
-                "point_3": "",
+                "point_3": "30-day returns",
                 "icon_4": "none",
                 "point_4": ""
               },
@@ -1031,7 +1031,7 @@
             "story_heading": {
               "type": "text",
               "settings": {
-                "text": "<h2>Why these pieces belong together</h2>",
+                "text": "<h2>{{ closest.product.metafields.bundle.story_heading.value }}</h2>",
                 "width": "100%",
                 "max_width": "narrow",
                 "alignment": "left",
@@ -1056,7 +1056,7 @@
             "story_text": {
               "type": "text",
               "settings": {
-                "text": "{{ closest.product.description }}",
+                "text": "{{ closest.product.metafields.bundle.story | metafield_tag }}",
                 "width": "100%",
                 "max_width": "narrow",
                 "alignment": "left",
@@ -1086,13 +1086,21 @@
                 "layout": "list"
               },
               "blocks": {}
+            },
+            "story_sizes_link": {
+              "type": "at-bundle-sizes-link",
+              "settings": {
+                "label": "Choose your sizes"
+              },
+              "blocks": {}
             }
           },
           "block_order": [
             "story_caption",
             "story_heading",
             "story_text",
-            "story_highlights"
+            "story_highlights",
+            "story_sizes_link"
           ]
         }
       },

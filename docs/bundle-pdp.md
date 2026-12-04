@@ -25,6 +25,8 @@ All definitions are on products in the `bundle` namespace, with storefront read 
 | `bundle.highlights` | list of single line | Why the wardrobe is useful. |
 | `bundle.fit_guidance` | rich text | General sizing guidance. |
 | `bundle.shipping_message` | single line | Per-bundle shipping line; blank shows nothing. |
+| `bundle.story_heading` | single line | Heading of the editorial section ("One less thing to think about on Monday morning."). |
+| `bundle.story` | rich text | Editorial body copy; bound with `metafield_tag`. |
 | `bundle.editorial_image` | file (image) | Image beside "Why these pieces belong together". Blank shows the theme placeholder. |
 | `bundle.components` | list of `bundle_component` metaobjects | Presentation only: display name, summary labels, role, fabric/construction details, fit note, optional image, link toggle. List order is display order. |
 
@@ -68,7 +70,10 @@ Shared files changed, with no effect when the new settings are blank:
 - Purchase: buy buttons "Hide quantity selector" (kept when quantity rules apply) with stacked buttons, so the add to cart button is full width and accelerated checkout sits below it, shorter (`at-bundle-pdp.css`). Add to cart label `Add all [count] pieces to cart — [price]` (`[price]` is the selected variant's price for the customer).
 - Gallery badge: the media gallery's "Badge on bundles" shows a custom label (`[count]-piece wardrobe`) or none instead of Sale on products with bundle contents.
 - Detail photos: the product-information section's static "Detail photos" block (`blocks/_at-media-details`, cards `_at-media-detail`) sits under the main photo on desktop (the gallery stops being sticky when it is present) and after the product details on phones (a swipeable row). Each card crops into a photo with zoom and focus; the test bundle uses crops of the garments' own flat-lay photos until real detail photography exists. Without cards it renders nothing, so other templates are unchanged.
-- Trust points (`blocks/at-trust-points`): up to four icon + line points under the buttons. The bundle template shows "Ships from the USA" and "Thoughtfully curated"; a returns point is left blank until the bundle return policy (partial returns, size exchanges) is set.
+- Trust points (`blocks/at-trust-points`): up to four icon + line points under the buttons. The bundle template shows "Ships from the USA", "Thoughtfully curated" and "30-day returns". Bundle-specific return and size-exchange details still need a page to link to.
+- Configuration card style: cream cards (`#fffdf8`, the palette's card colour) with the brand line colour, 14px corners, warm-tinted unselected size buttons and a larger garment quantity label (`at-bundle-pdp.css`). The value line under the price is blank on the bundle template.
+- "Choose your sizes ↑" (`blocks/at-bundle-sizes-link`): a secondary outline link back to the configurator heading (`#at-bundle-config`), at the end of the editorial section. Renders only on products with `bundle.contents`.
+- Sticky add-to-cart bar: hides the compare-at price on bundle products, matching the main price.
 - Announcement bar: each announcement has "Hide on bundle product pages"; the membership announcement uses it.
 - `layout/theme.liquid` adds `at-pdp--bundle` to the body, and `at-pdp-styles` then loads `at-bundle-pdp.css` (title, price and hint sizing). Other products load neither.
 
@@ -76,7 +81,7 @@ Shared files changed, with no effect when the new settings are blank:
 - `add-to-cart`: optional `label` setting ("Add all [count] pieces to cart"); sold-out and unavailable text unchanged.
 - `cart-products`: only the `item_components` branch. It now shows the piece count, selected sizes, the summary and a collapsed native component list. Standalone lines are unchanged.
 
-Section order on `product.bundles.json`: product, "What's included" (showcase), "Why these pieces belong together" (the theme's media-with-content section: editorial image, caption, heading, description, highlights), recommendations.
+Section order on `product.bundles.json`: product, "What's included" (showcase), "Why these pieces belong together" (the theme's media-with-content section: editorial image, caption, `bundle.story_heading`, `bundle.story`, highlights, "Choose your sizes" link), recommendations.
 
 `product.bundles.json` removes the bulk-order shipping progress, the single-product size
 guide, maker membership price bar, feature badges and the algorithmic "related"
