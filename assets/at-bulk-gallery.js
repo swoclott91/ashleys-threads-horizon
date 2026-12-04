@@ -35,6 +35,7 @@ export function colorGalleryMarkup() {
       <div class="at-bulk-grid__gallery-stage">
         <button type="button" class="at-bulk-grid__gallery-nav" data-at-bulk-gallery-prev aria-label="Previous photo">&larr;</button>
         <img class="at-bulk-grid__gallery-main" data-at-bulk-gallery-main alt="">
+        <span class="at-ring-spinner at-bulk-grid__gallery-spinner" aria-hidden="true"></span>
         <button type="button" class="at-bulk-grid__gallery-nav" data-at-bulk-gallery-next aria-label="Next photo">&rarr;</button>
       </div>
       <div class="at-bulk-grid__gallery-thumbs" data-at-bulk-gallery-thumbs></div>
@@ -105,6 +106,11 @@ export function createColorGallery(gallery) {
   let returnFocus = null;
   let request = 0;
 
+  // Theme ring spinner over the stage while the photo list or the current photo is loading.
+  const setPending = (pending) => stage.classList.toggle('is-pending', pending);
+  main.addEventListener('load', () => setPending(false));
+  main.addEventListener('error', () => setPending(false));
+
   /** 3D items use Shopify's model-viewer (same loader as the product page gallery). */
   const showModel = (item) => {
     ensureModelViewerStyles();
@@ -149,6 +155,7 @@ export function createColorGallery(gallery) {
     else stage.querySelector('model-viewer')?.remove();
     if (item.caption) title.textContent = item.caption;
     main.src = item.src;
+    setPending(!isModel && !main.complete);
     main.alt = item.alt || title.textContent;
     counter.textContent = images.length > 1 ? `${index + 1} / ${images.length}` : '';
     thumbs.querySelectorAll('button').forEach((button, i) => button.setAttribute('aria-current', String(i === index)));
@@ -158,6 +165,7 @@ export function createColorGallery(gallery) {
     if (gallery.hidden) return;
     request++;
     gallery.hidden = true;
+    setPending(false);
     stage.querySelector('model-viewer')?.remove();
     stage.classList.remove('is-model');
     if (returnFocus?.isConnected) returnFocus.focus();
@@ -172,11 +180,15 @@ export function createColorGallery(gallery) {
     counter.textContent = '';
     main.removeAttribute('src');
     main.alt = '';
+    setPending(true);
     gallery.hidden = false;
     gallery.querySelector('[data-at-bulk-gallery-close]').focus();
     gallery.classList.add('is-loading');
     const fallback = source.fallback || source.colors?.[0]?.fallback;
-    if (fallback) main.src = fallback;
+    if (fallback) {
+      main.src = fallback;
+      if (main.complete) setPending(false);
+    }
     let loaded;
     if (Array.isArray(source.colors) && source.colors.length) {
       const sets = await Promise.all(source.colors.map((color) => fetchColorGallery(color)));

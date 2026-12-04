@@ -119,16 +119,26 @@ function showPreview(trigger) {
   for (const color of colors) {
     const figure = document.createElement('span');
     figure.className = 'at-bundle-preview__item';
+    // Theme ring spinner until the thumbnail arrives (same as the swatch hover preview).
+    const frame = document.createElement('span');
+    frame.className = 'at-bundle-preview__frame';
+    const spinner = document.createElement('span');
+    spinner.className = 'at-ring-spinner';
     const image = document.createElement('img');
-    image.src = color.thumb;
+    const loaded = () => frame.classList.add('is-loaded');
+    image.addEventListener('load', loaded, { once: true });
+    image.addEventListener('error', loaded, { once: true });
     image.alt = '';
     image.width = 160;
     image.height = 160;
     image.decoding = 'async';
+    image.src = color.thumb;
+    if (image.complete) loaded();
+    frame.append(spinner, image);
     const name = document.createElement('span');
     name.className = 'at-bundle-preview__color';
     name.textContent = colors.length > 1 && color.quantity > 1 ? `${color.quantity} ${color.colorName}` : color.colorName;
-    figure.append(image, name);
+    figure.append(frame, name);
     strip.append(figure);
   }
   const caption = document.createElement('span');

@@ -242,11 +242,38 @@ button.at-bundle-garments__thumb:focus-visible {
   text-align: center;
 }
 
+.at-bundle-preview__frame {
+  display: grid;
+  place-items: center;
+}
+
+.at-bundle-preview__frame > * {
+  grid-area: 1 / 1;
+}
+
 .at-bundle-preview__item img {
   display: block;
   inline-size: 100%;
   aspect-ratio: 1;
   object-fit: contain;
+  opacity: 0;
+  transition: opacity var(--animation-speed, 0.2s) ease;
+}
+
+/* Theme ring spinner until the thumbnail arrives (as in the swatch hover preview). */
+.at-bundle-preview__frame .at-ring-spinner {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-width: 2px;
+  border-block-start-color: var(--color-selected-variant-background, rgb(var(--color-foreground-rgb) / var(--opacity-70)));
+}
+
+.at-bundle-preview__frame.is-loaded img {
+  opacity: 1;
+}
+
+.at-bundle-preview__frame.is-loaded .at-ring-spinner {
+  display: none;
 }
 
 .at-bundle-preview__color {
