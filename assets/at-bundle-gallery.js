@@ -10,6 +10,9 @@
  *   - Click or tap: the shared colour gallery (assets/at-bulk-gallery.js) in a modal <dialog>,
  *     showing every photo of every listed colour, one colour after another.
  *
+ * Also: the picker heading's "Size guide" link (`data-at-bundle-size-guide`) opens the fit
+ * guide block's "Fit notes & measurements" and scrolls to it.
+ *
  * Context only: nothing here touches the variant picker's inputs, the selected variant or the
  * cart. Listeners are delegated from the document, so they keep working after the variant
  * picker re-renders. Styles: assets/at-bundle-pdp.css and assets/at-bulk-gallery.css.
@@ -202,4 +205,21 @@ document.addEventListener('focusout', (event) => {
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && previewTrigger) hidePreview();
+});
+
+/* ------------------------------------------------------------- size guide */
+
+document.addEventListener('click', (event) => {
+  const target = event.target instanceof Element ? event.target : null;
+  const link = target?.closest('[data-at-bundle-size-guide]');
+  if (!link) return;
+  const guide = document.getElementById('at-bundle-fit');
+  if (!guide) return;
+  event.preventDefault();
+  const details = guide.querySelector('details');
+  if (details) details.open = true;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  guide.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  const focusTarget = details?.querySelector('summary') || guide;
+  focusTarget.focus({ preventScroll: true });
 });

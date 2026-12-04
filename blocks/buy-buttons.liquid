@@ -109,7 +109,13 @@
             </div>
           {%- endif -%}
 
-          {% content_for 'block', type: 'quantity', id: 'quantity' %}
+          {%- comment -%}
+            "Hide quantity selector" (e.g. bundles): one per add. Quantity rules still need it.
+            Without it the form adds its default quantity (data-quantity-default).
+          {%- endcomment -%}
+          {%- unless block_settings.at_hide_quantity and has_quantity_rules == false -%}
+            {% content_for 'block', type: 'quantity', id: 'quantity' %}
+          {%- endunless -%}
 
           {%- if has_quantity_rules -%}
             <div
@@ -391,6 +397,13 @@
       "type": "checkbox",
       "id": "stacking",
       "label": "t:settings.always_stack_buttons",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "at_hide_quantity",
+      "label": "Hide quantity selector",
+      "info": "Adds one at a time; the add to cart button takes the full width. Products with quantity rules keep the selector.",
       "default": false
     },
     {

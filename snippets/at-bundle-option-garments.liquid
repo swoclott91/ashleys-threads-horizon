@@ -14,6 +14,8 @@
   @param {boolean} [show_swatches] - Show the included colors. Default: true
   @param {boolean} [show_photos] - Thumbnail previews the garment on hover and opens the photos of
     every included color on click (assets/at-bundle-gallery.js). Default: true
+  @param {boolean} [prefer_garment] - Garment-only (flat lay) thumbnails where the variant gallery
+    has one. Default: true
 
   @example
   {% render 'at-bundle-option-garments', product: product, product_ids: '1,2', show_swatches: true %}
@@ -76,6 +78,10 @@
             assign photos = photos | strip
           endif
           assign photo_title = item.display_title.value | default: component.title
+          assign prefer_garment_images = true
+          if prefer_garment == false
+            assign prefer_garment_images = false
+          endif
         -%}
         {%- if photos != blank and photos != '[]' -%}
           <button
@@ -90,10 +96,11 @@
               component: component,
               item: item,
               component_product: component_product,
-              width: 80,
-              sizes: '40px',
+              width: 144,
+              sizes: '(min-width: 750px) 72px, 56px',
               alt: '',
-              class: 'at-bundle-garments__image'
+              class: 'at-bundle-garments__image',
+              prefer_garment: prefer_garment_images
             -%}
           </button>
         {%- else -%}
@@ -102,10 +109,11 @@
               component: component,
               item: item,
               component_product: component_product,
-              width: 80,
-              sizes: '40px',
+              width: 144,
+              sizes: '(min-width: 750px) 72px, 56px',
               alt: '',
-              class: 'at-bundle-garments__image'
+              class: 'at-bundle-garments__image',
+              prefer_garment: prefer_garment_images
             -%}
           </span>
         {%- endif -%}
@@ -139,10 +147,18 @@
               {%- endfor -%}
             {%- endcapture -%}
             {%- if swatches != blank -%}
-              {%- assign color_names = component.fixed | map: 'options' | map: 'value' | join: ', ' -%}
+              {%- liquid
+                assign color_list = component.fixed | map: 'options' | map: 'value'
+                assign color_names = color_list | join: ', '
+              -%}
               <span class="at-bundle-garments__swatches">
                 {{- swatches -}}
-                <span class="visually-hidden">{{ color_names | escape }}</span>
+                {%- comment -%} One or two colours fit as words ("Black & Charcoal"); more stay dots. {%- endcomment -%}
+                {%- if color_list.size <= 2 -%}
+                  <span class="at-bundle-garments__colors">{{ color_list | join: ' & ' | escape }}</span>
+                {%- else -%}
+                  <span class="visually-hidden">{{ color_names | escape }}</span>
+                {%- endif -%}
               </span>
             {%- endif -%}
           {%- endif -%}

@@ -10,6 +10,8 @@
   @param {string} media_gallery - Captured HTML for the product media gallery block
   @param {string} product_details - Captured HTML for the product details block
   @param {string} additional_blocks - Captured HTML for additional section blocks
+  @param {string} [media_details] - Captured HTML shown under the media gallery on desktop and
+    after the product details on mobile (Ashley's Threads detail photos)
 
   @example
   {% capture media_gallery %}
@@ -108,6 +110,10 @@
         data-testid="product-information-media"
       >
         {{ media_gallery }}
+        {%- assign media_details = media_details | strip -%}
+        {%- if media_details != blank -%}
+          <div class="product-information__media-details">{{ media_details }}</div>
+        {%- endif -%}
       </div>
     {% endcapture %}
 
@@ -151,10 +157,32 @@
     height: 100%;
   }
 
+  /* Detail photos sit under the gallery, so the gallery stops being sticky (it would slide over
+     them). */
+  .product-information__media:has(> .product-information__media-details) > .sticky-content {
+    position: relative;
+    top: auto;
+  }
+
   /* Mobile styles */
   @media screen and (max-width: 749px) {
     .product-information__media {
       grid-column: 1 / -1;
+    }
+
+    /* Detail photos follow the product details on phones: the media column lets its children
+       join the grid, the gallery keeps the full width, the details take the text column. */
+    .product-information__media:has(> .product-information__media-details) {
+      display: contents;
+
+      > * {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .product-information__media > .product-information__media-details {
+      grid-column: 2 / 3;
+      order: 2;
     }
 
     .product-details {

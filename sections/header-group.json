@@ -47,6 +47,7 @@
           "type": "_announcement",
           "settings": {
             "text": "The maker’s advantage: become a free Member",
+            "at_hide_on_bundles": true,
             "link": "shopify://pages/membership",
             "font": "var(--font-subheading--family)",
             "font_size": "0.75rem",

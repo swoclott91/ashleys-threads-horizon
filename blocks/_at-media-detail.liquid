@@ -1,0 +1,140 @@
+{%- doc -%}
+  Ashley's Threads: one construction detail card (photo, title, short line) in the "Detail photos"
+  block (blocks/_at-media-details.liquid). Zoom and focus crop into a larger photo, e.g. a
+  flat-lay shot, to show a zipper, pocket or fabric; the focus point stays in view.
+{%- enddoc -%}
+{%- liquid
+  assign image = block.settings.image
+  assign zoom = block.settings.zoom | divided_by: 100.0
+  assign focus = block.settings.focus_x | append: '% ' | append: block.settings.focus_y | append: '%'
+  # The photo is drawn zoom times larger than its box, so ask for that many more pixels.
+  assign sizes = '(min-width: 990px) calc(18vw * ' | append: zoom | append: '), (min-width: 750px) calc(22vw * ' | append: zoom | append: '), calc(40vw * ' | append: zoom | append: ')'
+  assign image_style = '--at-detail-zoom: ' | append: zoom | append: '; --at-detail-focus: ' | append: focus | append: ';'
+-%}
+{%- if image != blank or request.design_mode -%}
+  <li
+    class="at-media-detail"
+    {{ block.shopify_attributes }}
+  >
+    <div class="at-media-detail__media">
+      {%- if image != blank -%}
+        {{
+          image
+          | image_url: width: 1200
+          | image_tag:
+            widths: '300, 450, 600, 900, 1200',
+            sizes: sizes,
+            loading: 'lazy',
+            alt: block.settings.heading,
+            class: 'at-media-detail__image',
+            style: image_style
+        }}
+      {%- else -%}
+        {{ 'image' | placeholder_svg_tag: 'at-media-detail__image' }}
+      {%- endif -%}
+    </div>
+    {%- if block.settings.heading != blank -%}
+      <p class="at-media-detail__title">{{ block.settings.heading | escape }}</p>
+    {%- endif -%}
+    {%- if block.settings.text != blank -%}
+      <p class="at-media-detail__text">{{ block.settings.text | escape }}</p>
+    {%- endif -%}
+  </li>
+{%- endif -%}
+
+{% stylesheet %}
+  .at-media-detail {
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .at-media-detail__media {
+    margin-block-end: 0.5rem;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: calc(var(--style-border-radius-inputs, 0.5rem) * 1.5);
+    background: #ffffff;
+  }
+
+  .at-media-detail__image {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: var(--at-detail-focus, 50% 50%);
+    transform: scale(var(--at-detail-zoom, 1));
+    transform-origin: var(--at-detail-focus, 50% 50%);
+  }
+
+  .at-media-detail__title {
+    margin: 0;
+    font-size: var(--font-size--md, 1rem);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .at-media-detail__text {
+    margin: 0;
+    font-size: var(--font-size--sm, 0.875rem);
+    line-height: 1.4;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text, 0.75));
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Detail photo",
+  "tag": null,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photo"
+    },
+    {
+      "type": "range",
+      "id": "zoom",
+      "label": "Zoom",
+      "min": 100,
+      "max": 300,
+      "step": 10,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "focus_x",
+      "label": "Focus, left to right",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "focus_y",
+      "label": "Focus, top to bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Title",
+      "default": "Detail"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Line"
+    }
+  ]
+}
+{% endschema %}

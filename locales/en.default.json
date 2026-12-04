@@ -394,7 +394,8 @@
     }
   },
   "at_price": {
-    "percent_off": "{{ percent }}% off"
+    "percent_off": "{{ percent }}% off",
+    "per_piece": "{{ price }} per piece"
   },
   "at_favorites": {
     "title": "Favorites",

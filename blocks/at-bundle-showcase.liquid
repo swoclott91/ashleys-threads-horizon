@@ -123,7 +123,8 @@
                 width: 600,
                 sizes: '(min-width: 990px) calc(100vw / 4), (min-width: 750px) calc(100vw / 2), 50vw',
                 alt: title,
-                class: 'at-bundle-showcase__image'
+                class: 'at-bundle-showcase__image',
+                prefer_garment: block.settings.garment_images
               -%}
               {%- if photos != blank -%}
                 </button>
@@ -599,6 +600,13 @@
       "id": "show_photos",
       "label": "Garment photos",
       "info": "The image opens every included color's photos; each color previews on hover and opens its own photos.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "garment_images",
+      "label": "Garment-only images",
+      "info": "Uses the flat-lay photo from the first included color's variant gallery where there is one. A bundle component's own image always comes first.",
       "default": true
     },
     {
