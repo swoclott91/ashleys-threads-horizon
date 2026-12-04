@@ -8,6 +8,7 @@
   Optional "Label" setting replaces the text only while the variant can be added (sold-out and
   unavailable text are unchanged). [count] becomes the bundle's garment count from the derived
   bundle.contents metafield; a label using [count] is ignored on products without one.
+  [price] becomes the selected variant's price (the customer's own price, e.g. "$279").
 {%- enddoc -%}
 
 {% liquid
@@ -17,6 +18,10 @@
 
   assign button_text = add_to_cart_text
   assign custom_label = block.settings.label | strip
+  if can_add_to_cart and custom_label contains '[price]'
+    assign label_price = closest.product.selected_or_first_available_variant.price | money_without_trailing_zeros
+    assign custom_label = custom_label | replace: '[price]', label_price
+  endif
   if can_add_to_cart and custom_label != blank
     if custom_label contains '[count]'
       assign bundle_count = closest.product.metafields.bundle.contents.value.total_quantity
@@ -56,7 +61,7 @@
       "type": "text",
       "id": "label",
       "label": "Label",
-      "info": "Optional. Replaces the Add to cart text when the item can be added. [count] is the bundle's garment count."
+      "info": "Optional. Replaces the Add to cart text when the item can be added. [count] is the bundle's garment count; [price] is the selected price."
     },
     {
       "type": "select",

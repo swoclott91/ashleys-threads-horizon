@@ -91,9 +91,22 @@
     {% endif %}
     <form class="variant-picker__form{% if at_bundle_garments %} variant-picker__form--at-bundle{% endif %}">
       {%- if at_bundle_garments and block_settings.at_bundle_heading != blank -%}
-        <p class="at-bundle-config__heading">
-          {{- block_settings.at_bundle_heading | replace: '[count]', at_bundle.total_quantity | escape -}}
-        </p>
+        <div class="at-bundle-config__head">
+          <p class="at-bundle-config__heading">
+            {{- block_settings.at_bundle_heading | replace: '[count]', at_bundle.total_quantity | escape -}}
+          </p>
+          {%- comment -%}
+            Opens the fit guide block's "Fit notes & measurements" (assets/at-bundle-gallery.js);
+            hidden by CSS when the page has no fit guide or the label is blank.
+          {%- endcomment -%}
+          <a
+            href="#at-bundle-fit"
+            class="at-bundle-config__size-guide"
+            data-at-bundle-size-guide
+          >
+            {{- block_settings.at_bundle_size_guide_label | escape -}}
+          </a>
+        </div>
       {%- endif -%}
       {%- for product_option in at_options -%}
         {%- liquid
@@ -276,7 +289,8 @@
                   product: product_resource,
                   product_ids: at_option_ids,
                   show_swatches: block_settings.at_bundle_show_swatches,
-                  show_photos: block_settings.at_bundle_photos
+                  show_photos: block_settings.at_bundle_photos,
+                  prefer_garment: block_settings.at_bundle_garment_images
                 -%}
               {%- endif -%}
             </legend>
@@ -422,7 +436,14 @@
               {% endstyle %}
             {% endif %}
           </fieldset>
-          {%- if at_group -%}</div>{%- endif -%}
+          {%- if at_group -%}
+            {%- render 'at-bundle-option-note',
+              product: product_resource,
+              product_ids: at_option_ids,
+              text: block_settings.at_bundle_option_note
+            -%}
+            </div>
+          {%- endif -%}
           {%- assign fieldset_index = fieldset_index | plus: 1 -%}
         {%- elsif block_settings.variant_style == 'dropdowns' -%}
           {%
@@ -453,7 +474,8 @@
                 product: product_resource,
                 product_ids: at_option_ids,
                 show_swatches: block_settings.at_bundle_show_swatches,
-                show_photos: block_settings.at_bundle_photos
+                show_photos: block_settings.at_bundle_photos,
+                prefer_garment: block_settings.at_bundle_garment_images
               -%}
             {%- endif -%}
             <div

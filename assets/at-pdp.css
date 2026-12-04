@@ -1142,6 +1142,13 @@ product-recommendations[data-intent='complementary'] .product-card:has(.at-style
     box-sizing: border-box;
     padding-inline: 1rem;
   }
+
+  /* With detail photos the column's children join the grid (product-information-content), so
+     the gallery takes the inset itself. */
+  .at-pdp .product-information__media:has(> .product-information__media-details) > media-gallery {
+    box-sizing: border-box;
+    padding-inline: 1rem;
+  }
 }
 
 /* Thumbnails: small framed prints to match the main photo. The selected one gets a green

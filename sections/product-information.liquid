@@ -18,6 +18,14 @@
   %}
 {% endcapture %}
 
+{% capture media_details %}
+  {%- content_for 'block',
+    type: '_at-media-details',
+    id: 'media-details',
+    closest.product: closest.product
+  -%}
+{% endcapture %}
+
 {% capture additional_blocks %}
   {% content_for 'blocks' %}
 {% endcapture %}
@@ -178,6 +186,7 @@
   settings: section.settings,
   media_gallery: media_gallery,
   product_details: product_details,
+  media_details: media_details,
   additional_blocks: additional_blocks
 %}
 

@@ -53,7 +53,10 @@
             "padding-block-start": 0,
             "padding-block-end": 0,
             "padding-inline-start": 0,
-            "padding-inline-end": 0
+            "padding-inline-end": 0,
+            "at_hide_compare_at": true,
+            "at_bundle_value": "[count] garments",
+            "at_bundle_per_piece": false
           },
           "blocks": {}
         },
@@ -164,7 +167,9 @@
             "padding-block-start": 0,
             "padding-block-end": 0,
             "padding-inline-start": 0,
-            "padding-inline-end": 0
+            "padding-inline-end": 0,
+            "at_bundle_badge": "label",
+            "at_bundle_badge_label": "[count]-piece wardrobe"
           },
           "blocks": {}
         },
@@ -269,7 +274,10 @@
                     "padding-block-start": 0,
                     "padding-block-end": 0,
                     "padding-inline-start": 0,
-                    "padding-inline-end": 0
+                    "padding-inline-end": 0,
+                    "at_hide_compare_at": true,
+                    "at_bundle_value": "[count] garments",
+                    "at_bundle_per_piece": false
                   },
                   "blocks": {}
                 },
@@ -340,7 +348,11 @@
                 "at_bundle_guidance": true,
                 "at_bundle_display": "garments",
                 "at_bundle_heading": "Your [count]-piece wardrobe",
-                "at_bundle_show_swatches": true
+                "at_bundle_show_swatches": true,
+                "at_bundle_photos": true,
+                "at_bundle_garment_images": true,
+                "at_bundle_option_note": "One size for your [garments].",
+                "at_bundle_size_guide_label": "Size guide"
               },
               "blocks": {}
             },
@@ -348,7 +360,7 @@
               "type": "buy-buttons",
               "name": "t:names.product_buy_buttons",
               "settings": {
-                "stacking": false,
+                "stacking": true,
                 "text_color": "",
                 "show_pickup_availability": true,
                 "gift_card_form": true,
@@ -369,7 +381,8 @@
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
-                "padding-inline-end": 0
+                "padding-inline-end": 0,
+                "at_hide_quantity": true
               },
               "blocks": {
                 "quantity": {
@@ -393,7 +406,7 @@
                     "custom_button_background": "{{ settings.color_palette.foreground }}",
                     "custom_button_text": "{{ settings.color_palette.background }}",
                     "custom_button_border": "{{ settings.color_palette.background }}",
-                    "label": "Add all [count] pieces to cart"
+                    "label": "Add all [count] pieces to cart — [price]"
                   },
                   "blocks": {}
                 },
@@ -547,6 +560,20 @@
                 "details_label": "Fit notes & measurements"
               },
               "blocks": {}
+            },
+            "bundle_trust": {
+              "type": "at-trust-points",
+              "settings": {
+                "icon_1": "map_pin",
+                "point_1": "Ships from the USA",
+                "icon_2": "check_box",
+                "point_2": "Thoughtfully curated",
+                "icon_3": "return",
+                "point_3": "",
+                "icon_4": "none",
+                "point_4": ""
+              },
+              "blocks": {}
             }
           },
           "block_order": [
@@ -555,9 +582,59 @@
             "bundle_shipping",
             "divider_VJhene",
             "variant_picker_R3rGDr",
-            "bundle_fit",
             "buy_buttons_qiT3YX",
+            "bundle_trust",
+            "bundle_fit",
             "accordion_G8h4j4"
+          ]
+        },
+        "media-details": {
+          "type": "_at-media-details",
+          "static": true,
+          "settings": {
+            "show": true,
+            "heading": "",
+            "columns": 3
+          },
+          "blocks": {
+            "detail_jacket": {
+              "type": "_at-media-detail",
+              "settings": {
+                "image": "shopify://shop_images/CSJ40_duckbrown_flat_front.jpg",
+                "zoom": 220,
+                "focus_x": 50,
+                "focus_y": 15,
+                "heading": "12 oz duck cloth",
+                "text": "Enzyme-washed, flannel-lined"
+              }
+            },
+            "detail_hoodie": {
+              "type": "_at-media-detail",
+              "settings": {
+                "image": "shopify://shop_images/CSF630_charcoalheather_flat_front.jpg",
+                "zoom": 230,
+                "focus_x": 50,
+                "focus_y": 19,
+                "heading": "Heavyweight fleece",
+                "text": "10 oz, triple-needle stitched"
+              }
+            },
+            "detail_pants": {
+              "type": "_at-media-detail",
+              "settings": {
+                "image": "shopify://shop_images/PT88_black_flat_front.jpg",
+                "zoom": 250,
+                "focus_x": 58,
+                "focus_y": 41,
+                "heading": "Snap-flap cargo pockets",
+                "text": "Room for tools and everyday carry"
+              }
+            }
+          },
+          "block_order": [
+            "detail_jacket",
+            "detail_hoodie",
+            "detail_pants"
           ]
         }
       },

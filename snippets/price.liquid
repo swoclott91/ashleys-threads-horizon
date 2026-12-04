@@ -5,6 +5,8 @@
   @param {product} product_resource - The product to render
   @param {boolean} [show_unit_price] - Whether to show the unit price
   @param {boolean} [show_sale_price_first] - Whether to show the sale price first
+  @param {boolean} [hide_compare_at] - Show only the price, not a struck-through compare-at price.
+    A member tier price against the guest price (labelled "Saving 45% with Pro") still shows both.
 {%- enddoc -%}
 
 {% render 'price-styles' %}
@@ -75,6 +77,10 @@
         assign at_tier_label = at_tier_label_key | t
       endif
     endif
+  endif
+
+  if hide_compare_at and at_tier_label == blank
+    assign show_compare_price = false
   endif
 
   # Determine if currency code should be shown

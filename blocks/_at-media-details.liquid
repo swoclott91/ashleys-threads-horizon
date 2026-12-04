@@ -1,0 +1,108 @@
+{%- doc -%}
+  Ashley's Threads: construction detail photos under the product media gallery (static block of
+  sections/product-information.liquid, placed by snippets/product-information-content.liquid).
+
+  On desktop it fills the space under the main photo, beside the purchase controls; on mobile it
+  follows the product details. Each card is a `_at-media-detail` child block (photo, title, line).
+  With no cards, or "Show" off, it renders nothing, so other product templates are unaffected.
+
+  @example
+  {% content_for 'block', type: '_at-media-details', id: 'media-details', closest.product: closest.product %}
+{%- enddoc -%}
+{%- capture cards -%}{% content_for 'blocks' %}{%- endcapture -%}
+{%- if block.settings.show and cards != blank -%}
+  <div
+    class="at-media-details"
+    style="--at-media-details-columns: {{ block.settings.columns }};"
+    {{ block.shopify_attributes }}
+  >
+    {%- if block.settings.heading != blank -%}
+      <h2 class="at-media-details__heading">{{ block.settings.heading | escape }}</h2>
+    {%- endif -%}
+    <ul
+      class="at-media-details__list list-unstyled"
+      role="list"
+    >
+      {{ cards }}
+    </ul>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .at-media-details {
+    display: grid;
+    gap: var(--gap-md, 0.9rem);
+    margin-block-start: var(--margin-xl, 1.5rem);
+  }
+
+  .at-media-details__heading {
+    margin: 0;
+    font-size: var(--font-size--lg, 1.125rem);
+    font-weight: 700;
+  }
+
+  .at-media-details__list {
+    display: grid;
+    grid-template-columns: repeat(var(--at-media-details-columns, 3), minmax(0, 1fr));
+    gap: var(--gap-lg, 1rem);
+    margin: 0;
+    padding: 0;
+  }
+
+  @media screen and (max-width: 749px) {
+    .at-media-details {
+      margin-block-start: var(--margin-lg, 1rem);
+    }
+
+    /* A swipeable row on phones: about two and a half cards in view. */
+    .at-media-details__list {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(9.5rem, 40%);
+      gap: var(--gap-md, 0.9rem);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding-block-end: 0.25rem;
+    }
+
+    .at-media-details__list::-webkit-scrollbar {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Detail photos",
+  "tag": null,
+  "blocks": [{ "type": "_at-media-detail" }],
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Close-up photos under the main product photo. Use real photos of the garments sold; a card's zoom can crop into a larger photo."
+    },
+    {
+      "type": "checkbox",
+      "id": "show",
+      "label": "Show",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    }
+  ]
+}
+{% endschema %}

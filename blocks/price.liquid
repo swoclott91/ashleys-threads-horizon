@@ -54,8 +54,25 @@
   {% render 'price',
     show_unit_price: true,
     product_resource: product_resource,
-    show_sale_price_first: block_settings.show_sale_price_first
+    show_sale_price_first: block_settings.show_sale_price_first,
+    hide_compare_at: block_settings.at_hide_compare_at
   %}
+
+  {%- comment -%}
+    Bundles: a value line under the price ("9 garments"), [count] from bundle.contents; optional
+    price per piece. Products without bundle.contents print nothing.
+  {%- endcomment -%}
+  {%- assign at_value_count = product_resource.metafields.bundle.contents.value.total_quantity -%}
+  {%- if block_settings.at_bundle_value != blank and at_value_count > 0 -%}
+    <p class="at-price-bundle-value">
+      {{- block_settings.at_bundle_value | replace: '[count]', at_value_count | escape -}}
+      {%- if block_settings.at_bundle_per_piece and selected_variant != blank -%}
+        {%- assign at_per_piece = selected_variant.price | divided_by: at_value_count | money_without_trailing_zeros -%}
+        <span aria-hidden="true"> · </span>
+        {{- 'at_price.per_piece' | t: price: at_per_piece -}}
+      {%- endif -%}
+    </p>
+  {%- endif -%}
 
   {%- if block_settings.at_discount_pill and selected_variant.compare_at_price > selected_variant.price -%}
     {%- capture at_pill_on_sale -%}
@@ -158,6 +175,16 @@
     --at-pill-tier: var(--at-tier-pro, #6c2639);
   }
 
+  product-price.text-block > .at-price-bundle-value {
+    flex-basis: 100%;
+    margin: 0.25rem 0 0;
+    font-family: var(--font-body--family);
+    font-size: var(--font-size--md, 1rem);
+    font-weight: 500;
+    line-height: 1.35;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text, 0.75));
+  }
+
   product-price.text-block > .at-price-pill--wholesale {
     --at-pill-tier: var(--at-tier-wholesale, #122f41);
   }
@@ -175,6 +202,26 @@
     {
       "type": "paragraph",
       "content": "t:content.edit_price_in_theme_settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "at_hide_compare_at",
+      "label": "Hide compare-at price",
+      "info": "Shows only the price. Member tier prices still show the guest price they save against.",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "at_bundle_value",
+      "label": "Bundle value line",
+      "info": "Bundles only, under the price. [count] becomes the number of garments, e.g. \"[count] garments\". Leave blank to hide."
+    },
+    {
+      "type": "checkbox",
+      "id": "at_bundle_per_piece",
+      "label": "Add price per piece",
+      "default": false,
+      "visible_if": "{{ block.settings.at_bundle_value != blank }}"
     },
     {
       "type": "checkbox",
