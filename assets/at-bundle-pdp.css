@@ -125,9 +125,10 @@ body:not(:has(#at-bundle-fit)) .at-bundle-config__size-guide,
   display: none;
 }
 
-/* The fit guide ("Fit notes & measurements", the variant picker's static fit guide block) in the
-   heading row: the toggle sits at the right of the heading where there is room, and its notes
-   open full width under the heading, as a soft panel, pushing the size cards down. In a narrow
+/* The fit guide ("Size & fit", the variant picker's static fit guide block) in the heading row:
+   the one entry point for fit notes and garment measurements. The toggle sits at the right of the
+   heading where there is room (keep its label short: the heading reserves 7rem) and its notes
+   open full width under the heading, as a soft panel, pushing the size cards down. In a narrower
    column the toggle wraps under the heading instead. */
 .at-bundle-config__head {
   position: relative;
@@ -152,9 +153,9 @@ body:not(:has(#at-bundle-fit)) .at-bundle-config__size-guide,
   background: #fffdf8;
 }
 
-@container (min-width: 28rem) {
+@container (min-width: 20rem) {
   .at-bundle-config__heading {
-    padding-inline-end: 13rem;
+    padding-inline-end: 7rem;
   }
 
   .at-bundle-config__head .at-bundle-fit__toggle {
@@ -170,7 +171,8 @@ body:not(:has(#at-bundle-fit)) .at-bundle-config__size-guide,
 }
 
 #at-bundle-fit,
-#at-bundle-config {
+#at-bundle-config,
+.at-bundle-option {
   scroll-margin-block-start: calc(var(--header-height, 0px) + 1rem);
 }
 
@@ -181,7 +183,7 @@ body:not(:has(#at-bundle-fit)) .at-bundle-config__size-guide,
   --at-bundle-card: #fffdf8;
   --at-bundle-card-line: var(--at-pdp-line, #e7dbce);
 
-  padding: var(--padding-lg, 1.1rem) var(--padding-lg, 1.1rem) var(--padding-md, 0.9rem);
+  padding: 0.875rem 1rem 0.75rem;
   border: 1px solid var(--at-bundle-card-line);
   border-radius: 0.875rem;
   background: var(--at-bundle-card);
@@ -201,22 +203,23 @@ body:not(:has(#at-bundle-fit)) .at-bundle-config__size-guide,
   display: flex;
   flex-direction: column;
   inline-size: 100%;
-  margin-block-end: var(--margin-sm, 0.7rem);
+  margin-block-end: 0.5rem;
   font-weight: 600;
 }
 
+/* Garments side by side (two in the shared top-size card) wherever two fit. */
 .variant-option--at-bundle .at-bundle-garments {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: var(--gap-sm, 0.7rem) var(--gap-lg, 1rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr));
+  gap: 0.5rem 0.75rem;
   font-weight: 400;
 }
 
 /* Garments first, above the size label. */
 .variant-option--buttons.variant-option--at-bundle .at-bundle-garments {
   order: -1;
-  margin-block-end: var(--margin-md, 0.9rem);
-  padding-block-end: var(--padding-md, 0.9rem);
+  margin-block-end: 0.625rem;
+  padding-block-end: 0.625rem;
   border-block-end: 1px solid var(--at-bundle-card-line, rgb(var(--color-foreground-rgb) / 0.1));
 }
 
@@ -227,14 +230,15 @@ body:not(:has(#at-bundle-fit)) .at-bundle-config__size-guide,
 .at-bundle-garments__item {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.625rem;
   min-width: 0;
 }
 
+/* One thumbnail size everywhere (52px). */
 .at-bundle-garments__thumb {
   flex: none;
-  width: 4.5rem;
-  height: 4.5rem;
+  width: 3.25rem;
+  height: 3.25rem;
   overflow: hidden;
   border: 1px solid var(--at-bundle-card-line, rgb(var(--color-foreground-rgb) / 0.1));
   border-radius: var(--style-border-radius-inputs, 0.5rem);
@@ -245,18 +249,18 @@ body:not(:has(#at-bundle-fit)) .at-bundle-config__size-guide,
   display: block;
   width: 100%;
   height: 100%;
-  padding: 0.25rem;
+  padding: 0.2rem;
   object-fit: contain;
 }
 
 .at-bundle-garments__text {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.25rem;
   min-width: 0;
 }
 
 .at-bundle-garments__label {
-  font-size: 1.0625rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.25;
   color: var(--at-pdp-ink, var(--color-foreground));
@@ -281,13 +285,6 @@ body:not(:has(#at-bundle-fit)) .at-bundle-config__size-guide,
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.2);
 }
 
-.at-bundle-garments__colors {
-  margin-inline-start: 0.2rem;
-  font-size: var(--font-size--sm, 0.875rem);
-  line-height: 1.2;
-  color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text, 0.75));
-}
-
 /* Long size lists (waist × inseam) in four columns, so both inseams of a waist sit side by side.
    Five or fewer sizes keep one row. */
 .variant-option--at-bundle.variant-option--equal-width-buttons:has(> label:nth-of-type(6)) {
@@ -305,7 +302,7 @@ body:not(:has(#at-bundle-fit)) .at-bundle-config__size-guide,
 }
 
 .at-bundle-option__note {
-  margin: var(--margin-sm, 0.7rem) 0 0;
+  margin: 0.5rem 0 0;
   font-size: var(--font-size--sm, 0.875rem);
   line-height: 1.4;
   color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text, 0.75));
@@ -313,25 +310,19 @@ body:not(:has(#at-bundle-fit)) .at-bundle-config__size-guide,
 
 @media screen and (max-width: 749px) {
   .at-bundle-option {
-    padding: var(--padding-md, 0.9rem) var(--padding-md, 0.9rem) var(--padding-sm, 0.7rem);
+    padding: 0.75rem 0.75rem 0.625rem;
   }
 
   .variant-option--at-bundle .at-bundle-garments {
-    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-    gap: var(--gap-xs, 0.5rem) var(--gap-md, 0.9rem);
+    gap: 0.5rem;
   }
 
   .at-bundle-garments__item {
-    gap: 0.6rem;
+    gap: 0.5rem;
   }
 
-  .at-bundle-garments__thumb {
-    width: 3.5rem;
-    height: 3.5rem;
-  }
-
-  .at-bundle-garments__label {
-    font-size: var(--font-size--sm, 0.875rem);
+  .at-bundle-option__note {
+    font-size: var(--font-size--xs, 0.8125rem);
   }
 
   /* Four narrow columns: a smaller size label. */
@@ -485,4 +476,131 @@ button.at-bundle-garments__thumb:focus-visible {
 .at-bundle-gallery-dialog .at-bulk-grid__gallery-panel {
   inline-size: min(640px, 100%);
   max-block-size: calc(100dvh - 24px);
+}
+
+/* ------------------------------------------------------------------
+ * Purchase bar (sections/product-information.liquid bundle mode,
+ * assets/at-bundle-sticky.js): price and piece count, then "Choose
+ * your sizes" until every size is picked, then Add to cart.
+ * ------------------------------------------------------------------ */
+sticky-add-to-cart[data-at-bundle-sticky]:not([data-at-sizes-chosen='true']) .sticky-add-to-cart__button,
+sticky-add-to-cart[data-at-bundle-sticky][data-at-sizes-chosen='true'] .sticky-add-to-cart__choose,
+sticky-add-to-cart[data-at-bundle-sticky]:not([data-at-sizes-chosen='true']) .sticky-add-to-cart__variant {
+  display: none;
+}
+
+.sticky-add-to-cart__choose {
+  flex: none;
+  height: var(--height-buy-buttons);
+  padding-inline: var(--padding-lg, 1.1rem);
+  white-space: nowrap;
+}
+
+sticky-add-to-cart[data-at-bundle-sticky] .sticky-add-to-cart__price .price {
+  font-size: var(--font-size--md, 1rem);
+}
+
+@media screen and (max-width: 749px) {
+  /* The theme shows an icon-only button on phones; the bundle bar keeps its words. */
+  sticky-add-to-cart[data-at-bundle-sticky] .sticky-add-to-cart__bar .add-to-cart-text__content {
+    display: initial;
+  }
+
+  sticky-add-to-cart[data-at-bundle-sticky] .sticky-add-to-cart__button {
+    width: auto;
+    padding-inline: var(--padding-lg, 1.1rem);
+  }
+
+  sticky-add-to-cart[data-at-bundle-sticky] .sticky-add-to-cart__image {
+    display: none;
+  }
+
+  sticky-add-to-cart[data-at-bundle-sticky] .sticky-add-to-cart__bar {
+    gap: var(--gap-sm, 0.7rem);
+    padding-inline: 1rem;
+  }
+
+  sticky-add-to-cart[data-at-bundle-sticky] .sticky-add-to-cart__info {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  /* The theme drops the title on small phones; the bundle bar keeps "9-piece wardrobe". */
+  sticky-add-to-cart[data-at-bundle-sticky] .sticky-add-to-cart__title {
+    display: block;
+    font-size: var(--font-size--sm, 0.875rem);
+    font-weight: 600;
+  }
+
+  sticky-add-to-cart[data-at-bundle-sticky][data-at-sizes-chosen='true'] .sticky-add-to-cart__info .sticky-add-to-cart__variant {
+    display: block;
+  }
+
+  sticky-add-to-cart[data-at-bundle-sticky] .sticky-add-to-cart__info .sticky-add-to-cart__variant {
+    margin: 0;
+    font-size: var(--font-size--xs, 0.75rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Price under the title, left, so the button keeps the right side. */
+  sticky-add-to-cart[data-at-bundle-sticky] .sticky-add-to-cart__bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'info button'
+      'price button';
+    align-items: center;
+    row-gap: 0;
+  }
+
+  sticky-add-to-cart[data-at-bundle-sticky] .sticky-add-to-cart__info {
+    grid-area: info;
+  }
+
+  sticky-add-to-cart[data-at-bundle-sticky] .sticky-add-to-cart__price {
+    grid-area: price;
+  }
+
+  sticky-add-to-cart[data-at-bundle-sticky] .sticky-add-to-cart__button,
+  sticky-add-to-cart[data-at-bundle-sticky] .sticky-add-to-cart__choose {
+    grid-area: button;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Chat button (Shopify Inbox) on bundle pages: on phones a round icon
+ * that rises above the purchase bar; at every width it steps aside
+ * while the size cards or buy buttons are on screen
+ * (assets/at-bundle-sticky.js).
+ * ------------------------------------------------------------------ */
+@media screen and (max-width: 749px) {
+  .at-pdp--bundle shopify-chat:not([open])::part(activator) {
+    box-sizing: border-box;
+    width: 3rem;
+    min-width: 0;
+    height: 3rem;
+    padding: 0 0 0 calc((3rem - 1.25rem) / 2);
+    gap: 1.5rem;
+    justify-content: flex-start;
+    overflow: hidden;
+    border-radius: 50%;
+    transition: translate 0.25s ease, opacity 0.2s ease, visibility 0.2s;
+  }
+
+  html[data-at-purchase-bar] .at-pdp--bundle shopify-chat:not([open])::part(activator) {
+    translate: 0 calc(-1 * (var(--height-buy-buttons, 3rem) + 2rem + var(--safe-area-inset-bottom, 0px)));
+  }
+
+}
+
+/* All widths: the chat button steps aside while the size cards or buy buttons are on screen. */
+.at-pdp--bundle shopify-chat:not([open])::part(activator) {
+  transition: translate 0.25s ease, opacity 0.2s ease, visibility 0.2s;
+}
+
+html[data-at-purchase-in-view] .at-pdp--bundle shopify-chat:not([open])::part(activator) {
+  opacity: 0;
+  visibility: hidden;
 }

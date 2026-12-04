@@ -365,7 +365,7 @@
                     "show_general": true,
                     "show_measurements": true,
                     "collapse_details": true,
-                    "details_label": "Fit notes & measurements"
+                    "details_label": "Size & fit"
                   },
                   "blocks": {},
                   "static": true
@@ -596,7 +596,8 @@
           "settings": {
             "show": true,
             "heading": "",
-            "columns": 3
+            "columns": 3,
+            "mobile_position": "under_photo"
           },
           "blocks": {
             "detail_jacket": {
@@ -607,7 +608,8 @@
                 "focus_x": 50,
                 "focus_y": 15,
                 "heading": "12 oz duck cloth",
-                "text": "Enzyme-washed, flannel-lined"
+                "text": "Enzyme-washed, flannel-lined",
+                "short_heading": "Duck cloth"
               }
             },
             "detail_hoodie": {
@@ -618,7 +620,8 @@
                 "focus_x": 50,
                 "focus_y": 19,
                 "heading": "Heavyweight fleece",
-                "text": "10 oz, triple-needle stitched"
+                "text": "10 oz, triple-needle stitched",
+                "short_heading": "Heavy fleece"
               }
             },
             "detail_pants": {
@@ -629,7 +632,8 @@
                 "focus_x": 58,
                 "focus_y": 41,
                 "heading": "Snap-flap cargo pockets",
-                "text": "Room for tools and everyday carry"
+                "text": "Room for tools and everyday carry",
+                "short_heading": "Cargo pockets"
               }
             }
           },

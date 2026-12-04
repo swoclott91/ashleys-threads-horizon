@@ -185,6 +185,11 @@
       order: 2;
     }
 
+    /* "Under the main photo": straight after the gallery, before the product details. */
+    .product-information__media > .product-information__media-details:has(.at-media-details--phone-under_photo) {
+      order: 0;
+    }
+
     .product-details {
       grid-column: 2 / 3;
     }
