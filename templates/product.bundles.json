@@ -355,7 +355,22 @@
                 "at_bundle_option_labels": "Pant size: Waist × inseam",
                 "at_bundle_size_guide_label": ""
               },
-              "blocks": {}
+              "blocks": {
+                "at-fit-guide": {
+                  "type": "at-bundle-fit-guide",
+                  "settings": {
+                    "show_mapping": false,
+                    "heading": "Which size sets what",
+                    "show_notes": true,
+                    "show_general": true,
+                    "show_measurements": true,
+                    "collapse_details": true,
+                    "details_label": "Fit notes & measurements"
+                  },
+                  "blocks": {},
+                  "static": true
+                }
+              }
             },
             "buy_buttons_qiT3YX": {
               "type": "buy-buttons",
@@ -549,19 +564,6 @@
               },
               "blocks": {}
             },
-            "bundle_fit": {
-              "type": "at-bundle-fit-guide",
-              "settings": {
-                "show_mapping": false,
-                "heading": "Which size sets what",
-                "show_notes": true,
-                "show_general": true,
-                "show_measurements": true,
-                "collapse_details": true,
-                "details_label": "Fit notes & measurements"
-              },
-              "blocks": {}
-            },
             "bundle_trust": {
               "type": "at-trust-points",
               "settings": {
@@ -583,7 +585,6 @@
             "bundle_shipping",
             "divider_VJhene",
             "variant_picker_R3rGDr",
-            "bundle_fit",
             "buy_buttons_qiT3YX",
             "bundle_trust",
             "accordion_G8h4j4"
