@@ -275,7 +275,8 @@
                 {%- render 'at-bundle-option-garments',
                   product: product_resource,
                   product_ids: at_option_ids,
-                  show_swatches: block_settings.at_bundle_show_swatches
+                  show_swatches: block_settings.at_bundle_show_swatches,
+                  show_photos: block_settings.at_bundle_photos
                 -%}
               {%- endif -%}
             </legend>
@@ -451,7 +452,8 @@
               {%- render 'at-bundle-option-garments',
                 product: product_resource,
                 product_ids: at_option_ids,
-                show_swatches: block_settings.at_bundle_show_swatches
+                show_swatches: block_settings.at_bundle_show_swatches,
+                show_photos: block_settings.at_bundle_photos
               -%}
             {%- endif -%}
             <div

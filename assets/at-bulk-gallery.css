@@ -1,0 +1,243 @@
+/* ------------------------------------------------------------------
+ * Colour photo gallery (assets/at-bulk-gallery.js), shared by the bulk
+ * quantity grids (loaded with at-bulk-grid.css) and the bundle product
+ * page (snippets/at-pdp-styles.liquid). The layer covers its positioned
+ * parent: the grid, the bulk dialog, or the bundle page's <dialog>.
+ * ------------------------------------------------------------------ */
+
+/* Gallery layer: covers the grid only, so the dialog header and quantities stay put underneath. */
+.at-bulk-grid__gallery {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12px;
+  background: rgb(0 0 0 / 0.35);
+}
+
+.at-bulk-grid__gallery[hidden] {
+  display: none;
+}
+
+.at-bulk-grid__gallery-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  inline-size: min(560px, 100%);
+  max-block-size: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.2);
+}
+
+.at-bulk-grid__gallery-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.at-bulk-grid__gallery-title {
+  margin: 0;
+  font-weight: 600;
+  color: #000;
+}
+
+.at-bulk-grid__gallery-count {
+  font-size: var(--font-size--sm);
+  color: rgb(0 0 0 / 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+.at-bulk-grid__gallery-close {
+  margin-inline-start: auto;
+  inline-size: 32px;
+  block-size: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.06);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.at-bulk-grid__gallery-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-block-size: 0;
+}
+
+.at-bulk-grid__gallery-main {
+  display: block;
+  inline-size: 100%;
+  max-block-size: min(60vh, 560px);
+  object-fit: contain;
+  background: #fff;
+}
+
+.at-bulk-grid__gallery.is-loading .at-bulk-grid__gallery-main {
+  opacity: 0.6;
+}
+
+.at-bulk-grid__gallery-nav {
+  position: absolute;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  inline-size: 36px;
+  block-size: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+  cursor: pointer;
+  /* Above the 3D viewer, which comes later in the stage. */
+  z-index: 2;
+}
+
+.at-bulk-grid__gallery-nav[data-at-bulk-gallery-prev] {
+  inset-inline-start: 4px;
+}
+
+.at-bulk-grid__gallery-nav[data-at-bulk-gallery-next] {
+  inset-inline-end: 4px;
+}
+
+.at-bulk-grid__gallery:not(:has(.at-bulk-grid__gallery-thumb)) .at-bulk-grid__gallery-nav {
+  display: none;
+}
+
+.at-bulk-grid__gallery-thumbs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+}
+
+.at-bulk-grid__gallery-thumbs:empty {
+  display: none;
+}
+
+.at-bulk-grid__gallery-thumb {
+  flex: 0 0 auto;
+  inline-size: 52px;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 1px solid var(--at-bulk-line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+  cursor: pointer;
+}
+
+.at-bulk-grid__gallery-thumb[aria-current='true'] {
+  outline: 2px solid rgb(36 62 52);
+  outline-offset: 1px;
+}
+
+.at-bulk-grid__gallery-thumb img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* 3D items: the still preview gives way to model-viewer (drag to rotate). */
+.at-bulk-grid__gallery-stage.is-model .at-bulk-grid__gallery-main {
+  display: none;
+}
+
+/* The stage takes the photo height and may shrink on short screens; the viewer fills it. */
+.at-bulk-grid__gallery-stage.is-model {
+  block-size: min(60vh, 560px);
+}
+
+.at-bulk-grid__gallery-stage.is-model .shopify-model-viewer-ui {
+  block-size: 100%;
+}
+
+.at-bulk-grid__gallery-model {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 240px;
+  background: #fff;
+  --poster-color: #fff;
+}
+
+.at-bulk-grid__gallery-thumb {
+  position: relative;
+}
+
+.at-bulk-grid__gallery-3d {
+  position: absolute;
+  inset: auto 3px 3px auto;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgb(36 62 52);
+  color: #fff;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* Shopify's ModelViewerUI wraps the viewer in its own container; let it fill the stage. */
+.at-bulk-grid__gallery-stage .shopify-model-viewer-ui {
+  position: relative;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
+/* Zoom and full-screen controls: a small stack in the viewer's corner. Shopify's stylesheet
+   (added by at-bulk-gallery.js) does the same; these keep them small while it loads. */
+.at-bulk-grid__gallery-stage .shopify-model-viewer-ui__controls-area {
+  position: absolute;
+  inset: auto 0.75rem 0.75rem auto;
+  display: flex;
+  flex-direction: column;
+  z-index: 1;
+  background: #fff;
+  border: 1px solid rgb(0 0 0 / 0.1);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.at-bulk-grid__gallery-stage .shopify-model-viewer-ui__button {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: #fff;
+  color: rgb(36 36 36);
+  cursor: pointer;
+}
+
+.at-bulk-grid__gallery-stage .shopify-model-viewer-ui__button svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.at-bulk-grid__gallery-stage .shopify-model-viewer-ui__controls-area .shopify-model-viewer-ui__button + .shopify-model-viewer-ui__button {
+  border-block-start: 1px solid rgb(0 0 0 / 0.1);
+}
+
+.at-bulk-grid__gallery-stage .shopify-model-viewer-ui__button[hidden] {
+  display: none;
+}
+
+/* On short screens the stage gives up height, never the thumbnail strip. */
+.at-bulk-grid__gallery-stage {
+  flex: 1 1 auto;
+}
+
+/* Room for the current thumbnail's outline (2px + 1px offset), which the scrolling strip would
+   otherwise clip; the negative inline margin keeps the thumbnails lined up with the photo. */
+.at-bulk-grid__gallery-thumbs {
+  flex-shrink: 0;
+  padding: 4px;
+  margin-inline: -4px;
+}
