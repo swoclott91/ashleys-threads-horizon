@@ -362,7 +362,7 @@
               "settings": {
                 "stacking": true,
                 "text_color": "",
-                "show_pickup_availability": true,
+                "show_pickup_availability": false,
                 "gift_card_form": true,
                 "recipient_button_style": "default",
                 "recipient_button_background": "{{ settings.color_palette.background }}",
@@ -1122,7 +1122,8 @@
             "show_role": true,
             "show_details": true,
             "show_fit_note": false,
-            "show_links": true
+            "show_links": true,
+            "garment_images": false
           },
           "blocks": {}
         }
