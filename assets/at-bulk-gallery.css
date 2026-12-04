@@ -78,8 +78,41 @@
   background: #fff;
 }
 
-.at-bulk-grid__gallery.is-loading .at-bulk-grid__gallery-main {
+.at-bulk-grid__gallery.is-loading .at-bulk-grid__gallery-main,
+.at-bulk-grid__gallery-stage.is-pending .at-bulk-grid__gallery-main {
   opacity: 0.6;
+}
+
+/* Theme ring spinner (.at-ring-spinner, base.css) while the photos or the current photo load.
+   It fades in after a moment, so cached photos do not flash it. */
+.at-bulk-grid__gallery.is-loading .at-bulk-grid__gallery-stage {
+  min-block-size: 10rem;
+}
+
+.at-bulk-grid__gallery-spinner {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  translate: -50% -50%;
+  z-index: 1;
+  border-block-start-color: var(--color-selected-variant-background, rgb(var(--color-foreground-rgb) / var(--opacity-70)));
+  /* A white disc, like the arrows, keeps it visible over dark garments. */
+  background-color: rgb(255 255 255 / 0.92);
+  box-shadow: 0 0 0 6px rgb(255 255 255 / 0.92), 0 1px 10px 6px rgb(0 0 0 / 0.12);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.at-bulk-grid__gallery.is-loading .at-bulk-grid__gallery-spinner,
+.at-bulk-grid__gallery-stage.is-pending .at-bulk-grid__gallery-spinner {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.2s ease 0.15s;
+}
+
+.at-bulk-grid__gallery-stage.is-model .at-bulk-grid__gallery-spinner {
+  display: none;
 }
 
 .at-bulk-grid__gallery-nav {
