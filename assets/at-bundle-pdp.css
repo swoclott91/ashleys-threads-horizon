@@ -125,6 +125,50 @@ body:not(:has(#at-bundle-fit)) .at-bundle-config__size-guide,
   display: none;
 }
 
+/* The fit guide ("Fit notes & measurements", the variant picker's static fit guide block) in the
+   heading row: the toggle sits at the right of the heading where there is room, and its notes
+   open full width under the heading, as a soft panel, pushing the size cards down. In a narrow
+   column the toggle wraps under the heading instead. */
+.at-bundle-config__head {
+  position: relative;
+  container-type: inline-size;
+}
+
+.at-bundle-config__head .at-bundle-fit {
+  flex-basis: 100%;
+  gap: 0;
+}
+
+.at-bundle-config__head .at-bundle-fit__toggle {
+  min-height: 2rem;
+  color: var(--at-pdp-ink, var(--color-foreground));
+}
+
+.at-bundle-config__head .at-bundle-fit__more-body {
+  margin-block-start: 0.5rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--at-pdp-line, #e7dbce);
+  border-radius: 0.875rem;
+  background: #fffdf8;
+}
+
+@container (min-width: 28rem) {
+  .at-bundle-config__heading {
+    padding-inline-end: 13rem;
+  }
+
+  .at-bundle-config__head .at-bundle-fit__toggle {
+    position: absolute;
+    inset-block-start: calc(var(--font-size--xl, 1.25rem) * 0.625);
+    inset-inline-end: 0;
+    transform: translateY(-50%);
+  }
+
+  .at-bundle-config__head .at-bundle-fit__more-body {
+    margin-block-start: 0.25rem;
+  }
+}
+
 #at-bundle-fit,
 #at-bundle-config {
   scroll-margin-block-start: calc(var(--header-height, 0px) + 1rem);

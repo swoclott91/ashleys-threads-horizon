@@ -5,6 +5,7 @@
   @param {object} [block] - The block object
   @param {object} section - The section object.
   @param {object} product - The current product object (used to determine selected variant state).
+  @param {string} [at_fit_guide] - Rendered bundle fit guide, shown in the bundle heading row
 {%- enddoc -%}
 
 {% assign block_settings = block.settings %}
@@ -101,6 +102,7 @@
           <p class="at-bundle-config__heading">
             {{- block_settings.at_bundle_heading | replace: '[count]', at_bundle.total_quantity | escape -}}
           </p>
+          {{- at_fit_guide -}}
           {%- comment -%}
             Opens the fit guide block's "Fit notes & measurements" (assets/at-bundle-gallery.js);
             hidden by CSS when the page has no fit guide. Not rendered when the label is blank,

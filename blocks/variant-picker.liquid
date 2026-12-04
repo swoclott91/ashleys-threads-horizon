@@ -5,8 +5,21 @@
   endif
 -%}
 
+{%- comment -%}
+  Ashley's Threads bundles: the fit guide ("Fit notes & measurements") as a static block, shown in
+  the "Your 9-piece wardrobe" heading row. It renders nothing on products without bundle.contents.
+{%- endcomment -%}
+{%- capture at_fit_guide -%}
+  {%- content_for 'block', type: 'at-bundle-fit-guide', id: 'at-fit-guide', closest.product: product_resource -%}
+{%- endcapture -%}
+
 {% unless product_resource == blank %}
-  {% render 'variant-main-picker', product_resource: product_resource, section: section, product: product %}
+  {% render 'variant-main-picker',
+    product_resource: product_resource,
+    section: section,
+    product: product,
+    at_fit_guide: at_fit_guide
+  %}
 {% endunless %}
 
 {% schema %}
