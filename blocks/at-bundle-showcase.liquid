@@ -34,10 +34,32 @@
     assign image_ratio = '1 / 1'
   endif
 -%}
-{%- if contents.components.size > 0 -%}
+{%- liquid
+  # Desktop columns fitted to the number of styles: never more columns than cards, and one fewer
+  # than the setting when that leaves fewer empty places in the last row (6 cards: 3 + 3, not 4 + 2).
+  assign card_count = contents.components.size
+  assign columns = block.settings.columns_desktop
+  if card_count < columns
+    assign columns = card_count
+  elsif columns > 2
+    assign fewer = columns | minus: 1
+    assign empty_now = card_count | modulo: columns
+    if empty_now > 0
+      assign empty_now = columns | minus: empty_now
+    endif
+    assign empty_fewer = card_count | modulo: fewer
+    if empty_fewer > 0
+      assign empty_fewer = fewer | minus: empty_fewer
+    endif
+    if empty_fewer < empty_now
+      assign columns = fewer
+    endif
+  endif
+-%}
+{%- if card_count > 0 -%}
   <div
-    class="at-bundle-showcase"
-    style="--at-showcase-columns: {{ block.settings.columns_desktop }}; --at-showcase-columns-mobile: {{ block.settings.columns_mobile }}; --at-showcase-ratio: {{ image_ratio }};"
+    class="at-bundle-showcase{% if card_count == 1 %} at-bundle-showcase--single{% endif %}"
+    style="--at-showcase-columns: {{ columns }}; --at-showcase-columns-mobile: {{ block.settings.columns_mobile }}; --at-showcase-ratio: {{ image_ratio }};"
     {{ block.shopify_attributes }}
   >
     {%- if block.settings.heading != blank or block.settings.intro != blank -%}
@@ -303,6 +325,31 @@
     }
   }
 
+  /* One style (a same-style multipack): one card, photo beside the text from tablet up, full width
+     on phones, instead of a lone card in a column of a wide grid. */
+  .at-bundle-showcase--single .at-bundle-showcase__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media screen and (max-width: 749px) {
+    .at-bundle-showcase--single .at-bundle-showcase__media {
+      max-inline-size: 22rem;
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .at-bundle-showcase--single .at-bundle-showcase__grid {
+      max-inline-size: 60rem;
+    }
+
+    .at-bundle-showcase--single .at-bundle-showcase__card {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      grid-template-rows: auto;
+      align-items: center;
+      gap: var(--gap-2xl, 2rem);
+    }
+  }
+
   .at-bundle-showcase__card {
     display: grid;
     grid-template-rows: auto 1fr;
@@ -493,7 +540,7 @@
       font-size: var(--font-size--sm, 0.875rem);
     }
 
-    .at-bundle-showcase[style*='--at-showcase-columns-mobile: 2'] .at-bundle-showcase__detail--extra {
+    .at-bundle-showcase:not(.at-bundle-showcase--single)[style*='--at-showcase-columns-mobile: 2'] .at-bundle-showcase__detail--extra {
       display: none;
     }
   }

@@ -301,6 +301,16 @@ body:not(:has(#at-bundle-fit)) .at-bundle-config__size-guide,
   white-space: nowrap;
 }
 
+/* Exactly five sizes (S–2XL) in one row rather than four and a lone last size. */
+.variant-option--at-bundle.variant-option--equal-width-buttons:has(> label:nth-of-type(5)):not(:has(> label:nth-of-type(6))) {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.variant-option--at-bundle.variant-option--equal-width-buttons:has(> label:nth-of-type(5)):not(:has(> label:nth-of-type(6))) .variant-option__button-label {
+  min-width: 0;
+  padding-inline: 0.25rem;
+}
+
 .at-bundle-option__note {
   margin: 0.5rem 0 0;
   font-size: var(--font-size--sm, 0.875rem);
