@@ -1,0 +1,21 @@
+{%- doc -%}
+  Curated Sets: the "MEN’S · WEEKENDWEAR" eyebrow for one set, as plain text (no markup).
+
+  Built from the set's structured fields, never from the product title:
+  bundle.gender ("Men's" / "Women's") and bundle.primary_department ("Weekendwear"). The
+  primary department is used everywhere, including when the set is shown in a secondary
+  department. Casing is left to CSS (.at-set-eyebrow is uppercase), so screen readers get
+  "Men’s · Weekendwear". Prints nothing when either field is blank.
+
+  @param {product} product - The curated set (a bundle product).
+
+  @example
+  <p class="at-set-eyebrow">{% render 'at-set-eyebrow', product: product %}</p>
+{%- enddoc -%}
+{%- liquid
+  assign at_gender = product.metafields.bundle.gender.value | strip | replace: "'", '’'
+  assign at_department = product.metafields.bundle.primary_department.value | strip
+  if at_gender != blank and at_department != blank
+    echo at_gender | append: ' · ' | append: at_department | escape
+  endif
+-%}

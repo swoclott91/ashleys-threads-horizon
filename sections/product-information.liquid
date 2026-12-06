@@ -41,7 +41,7 @@
     # Get the initial quantity based on quantity rules
     assign initial_quantity = current_variant.quantity_rule.min | default: 1
 
-    # Ashley's Threads bundles: "Choose your sizes" first, then Add to cart (assets/at-bundle-sticky.js).
+    # Ashley's Threads bundles (Curated Sets): "Build your set" first, then Add to cart (assets/at-bundle-sticky.js).
     assign at_bundle_sticky = false
     assign at_bundle = product.metafields.bundle.contents.value
     if at_bundle.total_quantity > 0 and section.settings.at_bundle_sticky != 'off'
@@ -162,7 +162,7 @@
           class="sticky-add-to-cart__choose button"
           data-at-bundle-choose
         >
-          {{- section.settings.at_bundle_sticky_choose | default: 'Choose your sizes' | escape -}}
+          {{- section.settings.at_bundle_sticky_choose | default: 'Build your set' | escape -}}
         </a>
       {%- endif -%}
       <button
@@ -501,7 +501,7 @@
       "type": "select",
       "id": "at_bundle_sticky",
       "label": "Bundle purchase bar",
-      "info": "Products with bundle contents only. Shows the bundle price and piece count with \"Choose your sizes\" until every size has been picked, then Add to cart. Stays clear of the chat button.",
+      "info": "Products with bundle contents only. Shows the bundle price and piece count with \"Build your set\" until every size has been picked, then Add to cart. Stays clear of the chat button.",
       "options": [
         { "value": "off", "label": "Theme default" },
         { "value": "mobile", "label": "Phones" },
@@ -515,14 +515,14 @@
       "id": "at_bundle_sticky_title",
       "label": "Bundle bar title",
       "info": "[count] becomes the number of pieces.",
-      "default": "[count]-piece wardrobe",
+      "default": "[count]-piece set",
       "visible_if": "{{ section.settings.enable_sticky_add_to_cart and section.settings.at_bundle_sticky != 'off' }}"
     },
     {
       "type": "text",
       "id": "at_bundle_sticky_choose",
       "label": "Bundle bar size button",
-      "default": "Choose your sizes",
+      "default": "Build your set",
       "visible_if": "{{ section.settings.enable_sticky_add_to_cart and section.settings.at_bundle_sticky != 'off' }}"
     },
     {

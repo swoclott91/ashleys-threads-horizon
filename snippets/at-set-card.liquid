@@ -1,0 +1,55 @@
+{%- doc -%}
+  Curated Sets: one set card or tile. Image, then the standard hierarchy:
+  eyebrow (GENDER · PRIMARY DEPARTMENT), editorial title, one supporting line, "Shop the set →".
+
+  Reads structured fields only (docs/curated-sets.md):
+  - title: bundle.display_name (no gender), falling back to the product title
+  - eyebrow: snippets/at-set-eyebrow (bundle.gender + bundle.primary_department)
+  - line: bundle.card_description, falling back to bundle.subtitle
+  The whole card is one link. Its text includes the eyebrow, so men's and women's sets that
+  share a name ("The Off-Duty Edit") still read differently to screen readers.
+
+  @param {product} product - The curated set.
+  @param {string} [cta] - Link text. Default "Shop the set".
+  @param {string} [heading_tag] - Title tag. Default "h3".
+  @param {string} [image_ratio] - CSS aspect ratio for the image. Default "4 / 5".
+
+  @example
+  {% render 'at-set-card', product: product, cta: 'Shop the set' %}
+{%- enddoc -%}
+{%- liquid
+  assign at_name = product.metafields.bundle.display_name.value | default: product.title
+  assign at_line = product.metafields.bundle.card_description.value | default: product.metafields.bundle.subtitle.value
+  assign at_cta = cta | default: 'Shop the set'
+  assign at_tag = heading_tag | default: 'h3'
+  assign at_ratio = image_ratio | default: '4 / 5'
+  capture at_eyebrow
+    render 'at-set-eyebrow', product: product
+  endcapture
+  assign at_image = product.featured_media.preview_image
+-%}
+<a class="at-set-card" href="{{ product.url }}" data-set-id="{{ product.metafields.bundle.set_id.value | escape }}">
+  <div class="at-set-card__media" style="--at-set-card-ratio: {{ at_ratio }};">
+    {%- if at_image != blank -%}
+      {{- at_image | image_url: width: 1200 | image_tag:
+        loading: 'lazy',
+        widths: '360, 540, 720, 900, 1200',
+        sizes: '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 90vw',
+        alt: '',
+        class: 'at-set-card__image'
+      -}}
+    {%- else -%}
+      {{- 'product-apparel-1' | placeholder_svg_tag: 'at-set-card__image at-set-card__image--placeholder' -}}
+    {%- endif -%}
+  </div>
+  <div class="at-set-card__body">
+    {%- if at_eyebrow != blank -%}
+      <p class="at-set-eyebrow">{{ at_eyebrow }}</p>
+    {%- endif -%}
+    <{{ at_tag }} class="at-set-title at-set-card__title">{{ at_name | escape }}</{{ at_tag }}>
+    {%- if at_line != blank -%}
+      <p class="at-set-card__line">{{ at_line | escape }}</p>
+    {%- endif -%}
+    <span class="at-set-card__cta">{{ at_cta | escape }} <span aria-hidden="true">→</span></span>
+  </div>
+</a>

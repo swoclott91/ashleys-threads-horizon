@@ -28,7 +28,7 @@
           "type": "at-product-title",
           "settings": {
             "heading_tag": "h1",
-            "eyebrow": "{{ closest.product.metafields.bundle.eyebrow.value }}"
+            "eyebrow": ""
           },
           "blocks": {}
         },
@@ -169,7 +169,7 @@
             "padding-inline-start": 0,
             "padding-inline-end": 0,
             "at_bundle_badge": "label",
-            "at_bundle_badge_label": "[count]-piece wardrobe"
+            "at_bundle_badge_label": "[count]-piece set"
           },
           "blocks": {}
         },
@@ -250,7 +250,7 @@
                   "type": "at-product-title",
                   "settings": {
                     "heading_tag": "role",
-                    "eyebrow": "{{ closest.product.metafields.bundle.eyebrow.value }}"
+                    "eyebrow": ""
                   },
                   "blocks": {}
                 },
@@ -347,7 +347,7 @@
                 "padding-inline-end": 0,
                 "at_bundle_guidance": true,
                 "at_bundle_display": "garments",
-                "at_bundle_heading": "Your [count]-piece wardrobe",
+                "at_bundle_heading": "Build your set",
                 "at_bundle_show_swatches": true,
                 "at_bundle_photos": true,
                 "at_bundle_garment_images": true,
@@ -422,7 +422,7 @@
                     "custom_button_background": "{{ settings.color_palette.foreground }}",
                     "custom_button_text": "{{ settings.color_palette.background }}",
                     "custom_button_border": "{{ settings.color_palette.background }}",
-                    "label": "Add all [count] pieces to cart — [price]"
+                    "label": "Add set to cart — [price]"
                   },
                   "blocks": {}
                 },
@@ -460,7 +460,7 @@
                 "accordion_row_r7w8aY": {
                   "type": "_accordion-row",
                   "settings": {
-                    "heading": "About this wardrobe",
+                    "heading": "About this set",
                     "at_heading_tag": "h2",
                     "open_by_default": false,
                     "icon": "none",
@@ -773,7 +773,7 @@
           "type": "text",
           "name": "t:names.header",
           "settings": {
-            "text": "<h2>More wardrobes</h2>",
+            "text": "<h2>More curated sets</h2>",
             "width": "fit-content",
             "max_width": "normal",
             "alignment": "left",
@@ -971,7 +971,7 @@
             "story_caption": {
               "type": "text",
               "settings": {
-                "text": "<p>{{ closest.product.metafields.bundle.eyebrow.value }}</p>",
+                "text": "<p>{{ closest.product.metafields.bundle.display_name.value }}</p>",
                 "width": "100%",
                 "max_width": "normal",
                 "alignment": "left",
@@ -1055,7 +1055,7 @@
             "story_sizes_link": {
               "type": "at-bundle-sizes-link",
               "settings": {
-                "label": "Choose your sizes"
+                "label": "Build your set"
               },
               "blocks": {}
             }

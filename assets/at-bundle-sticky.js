@@ -2,11 +2,11 @@
  * Ashley's Threads bundles: the purchase bar (the theme's <sticky-add-to-cart>, bundle mode set in
  * sections/product-information.liquid) and the chat button on bundle product pages.
  *
- * - The bar shows whenever the wardrobe configurator (variant picker) and the buy buttons are both
+ * - The bar shows whenever the set configurator (variant picker) and the buy buttons are both
  *   off screen, including before the shopper reaches them, and hides at the footer. "Phones" mode
  *   does this below 750px only.
  * - Until the shopper has picked each size (clicked or changed every bundle size option), it offers
- *   "Choose your sizes", which scrolls to the first size not picked yet; then Add to cart (the
+ *   "Build your set", which scrolls to the first size not picked yet; then Add to cart (the
  *   theme's own button, which clicks the main add to cart). Picks are kept for the session. A
  *   ?variant= in the address (a shared or reloaded selection) counts as picked.
  * - The chat button (Shopify Inbox) becomes a round icon on phones, rises above the bar while it

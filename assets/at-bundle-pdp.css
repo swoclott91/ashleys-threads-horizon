@@ -23,6 +23,20 @@
   line-height: 1.08;
 }
 
+/* Curated Sets (blocks/at-product-title on a product with bundle.display_name): eyebrow
+   "MEN’S · WEEKENDWEAR" above the editorial serif name. Type and colour come from
+   assets/at-curated-sets.css; only spacing and size are set here. */
+.at-pdp--bundle .at-pdp-title--set {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.at-pdp--bundle .at-pdp-title__name.at-set-title {
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+}
+
 .at-pdp--bundle [class*='text-block--bundle_subtitle'],
 .at-pdp--bundle [class*='text-block--bundle_subtitle'] p {
   max-width: 36rem;
@@ -84,7 +98,7 @@
 }
 
 /* ------------------------------------------------------------------
- * Wardrobe configurator (snippets/variant-main-picker.liquid with the
+ * Set configurator (snippets/variant-main-picker.liquid with the
  * variant picker's "Garments with images" display): each native option
  * is a lightly bordered group of its garments, then its size buttons.
  * The garments are context only; the native inputs stay the controls.
@@ -535,7 +549,7 @@ sticky-add-to-cart[data-at-bundle-sticky] .sticky-add-to-cart__price .price {
     gap: 0.1rem;
   }
 
-  /* The theme drops the title on small phones; the bundle bar keeps "9-piece wardrobe". */
+  /* The theme drops the title on small phones; the bundle bar keeps "9-piece set". */
   sticky-add-to-cart[data-at-bundle-sticky] .sticky-add-to-cart__title {
     display: block;
     font-size: var(--font-size--sm, 0.875rem);

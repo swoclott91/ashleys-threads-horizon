@@ -1,0 +1,186 @@
+{%- comment -%}
+  Curated Sets: a row of set cards for department pages, the home page or a promotional
+  slot. Each card uses the standard set hierarchy (snippets/at-set-card): eyebrow
+  "MEN’S · WEEKENDWEAR" from the set's gender and primary department, the editorial name
+  (bundle.display_name) in the editorial serif, one supporting line, "Shop the set →".
+
+  Optional intro above the cards. Defaults are the department heading ("Shop Curated Sets");
+  the feature-level marketing copy ("Curated by Ashley’s Threads" / "Better together. Easier
+  to shop.") is a preset, not a requirement on every placement. docs/curated-sets.md.
+
+  Sets come from the product picker in the order chosen. Unpublished products are skipped by
+  Shopify on the storefront, so a set only appears once it is published.
+{%- endcomment -%}
+{%- liquid
+  assign at_sets = section.settings.sets
+  assign at_count = 0
+  for p in at_sets
+    assign at_count = at_count | plus: 1
+  endfor
+  assign at_columns = section.settings.columns_desktop | default: 3
+  if at_count > 0 and at_count < at_columns
+    assign at_columns = at_count
+  endif
+-%}
+{%- if at_count > 0 or request.design_mode -%}
+  {{ 'at-curated-sets.css' | asset_url | stylesheet_tag }}
+  {%- style -%}
+    {{ settings.at_editorial_serif_font | font_face: font_display: 'swap' }}
+    #AtCuratedSets-{{ section.id }} {
+      --at-set-serif: {{ settings.at_editorial_serif_font.family }}, {{ settings.at_editorial_serif_font.fallback_families }};
+      --at-curated-accent: {{ settings.color_palette.color5 | default: '#243e34' }};
+      --at-curated-line: {{ settings.color_palette.color3 | default: '#e7dbce' }};
+      --at-curated-columns: {{ at_columns }};
+    }
+  {%- endstyle -%}
+  <div class="section section--page-width">
+    <section
+      class="at-curated-sets"
+      id="AtCuratedSets-{{ section.id }}"
+      style="padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;"
+      {% if section.settings.heading != blank %}aria-labelledby="AtCuratedSetsHeading-{{ section.id }}"{% endif %}
+    >
+      {%- if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.copy != blank -%}
+        <div class="at-curated-sets__intro{% if section.settings.alignment == 'center' %} at-curated-sets__intro--center{% endif %}">
+          {%- if section.settings.eyebrow != blank -%}
+            <p class="at-set-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+          {%- endif -%}
+          {%- if section.settings.heading != blank -%}
+            <h2 class="at-set-title at-curated-sets__heading" id="AtCuratedSetsHeading-{{ section.id }}">
+              {{- section.settings.heading | escape -}}
+            </h2>
+          {%- endif -%}
+          {%- if section.settings.copy != blank -%}
+            <p class="at-curated-sets__copy">{{ section.settings.copy | escape }}</p>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if at_count > 0 -%}
+        <ul class="at-curated-sets__grid" role="list">
+          {%- for p in at_sets -%}
+            <li>
+              {%- render 'at-set-card', product: p, cta: section.settings.card_cta, heading_tag: 'h3' -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- else -%}
+        <p class="at-curated-sets__copy">Choose sets in the section settings.</p>
+      {%- endif -%}
+
+      {%- if section.settings.link_label != blank and section.settings.link != blank -%}
+        <div class="at-curated-sets__more">
+          <a class="button button-secondary" href="{{ section.settings.link }}">{{ section.settings.link_label | escape }}</a>
+        </div>
+      {%- endif -%}
+    </section>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "AT Curated sets",
+  "tag": "section",
+  "class": "at-curated-sets-section",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Set cards read each set's structured fields: display name, gender, primary department and card description (bundle namespace). Keep the Shopify product title gender-qualified."
+    },
+    {
+      "type": "product_list",
+      "id": "sets",
+      "label": "Sets",
+      "limit": 12
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "info": "Optional. Feature-level placements use \"Curated by Ashley’s Threads\"."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop Curated Sets"
+    },
+    {
+      "type": "text",
+      "id": "copy",
+      "label": "Supporting copy"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Intro alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "text",
+      "id": "card_cta",
+      "label": "Card link text",
+      "default": "Shop the set"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Button label",
+      "default": "Explore curated sets"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Button link",
+      "info": "Leave blank to hide the button."
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "AT Curated sets: department"
+    },
+    {
+      "name": "AT Curated sets: feature",
+      "settings": {
+        "eyebrow": "Curated by Ashley’s Threads",
+        "heading": "Better together. Easier to shop.",
+        "copy": "Thoughtfully selected apparel that works together. Choose your colors, find your fit, and shop the whole set in one place.",
+        "alignment": "center"
+      }
+    }
+  ]
+}
+{% endschema %}

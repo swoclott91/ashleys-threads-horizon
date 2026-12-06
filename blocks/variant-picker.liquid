@@ -7,7 +7,7 @@
 
 {%- comment -%}
   Ashley's Threads bundles: the fit guide ("Fit notes & measurements") as a static block, shown in
-  the "Your 9-piece wardrobe" heading row. It renders nothing on products without bundle.contents.
+  the "Build your set" heading row. It renders nothing on products without bundle.contents.
 {%- endcomment -%}
 {%- capture at_fit_guide -%}
   {%- content_for 'block', type: 'at-bundle-fit-guide', id: 'at-fit-guide', closest.product: product_resource -%}
@@ -223,7 +223,7 @@
       "id": "at_bundle_heading",
       "label": "Heading",
       "info": "[count] is replaced by the number of garments.",
-      "default": "Your [count]-piece wardrobe",
+      "default": "Build your set",
       "visible_if": "{{ block.settings.at_bundle_guidance and block.settings.at_bundle_display != 'text' }}"
     },
     {
