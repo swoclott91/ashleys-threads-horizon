@@ -12,7 +12,7 @@ Business strategy, brand, store facts and the bundle and collection page pipelin
 | `_shared/` | rules for every change ([router](_shared/CONTEXT.md)) |
 | `_templates/` | starter block, section and snippet |
 | `map/` | one card per AT feature, plus the Horizon files each one changes ([effects](map/effects.md)) |
-| `pipelines/` | repeatable theme work: [Horizon upgrade](pipelines/horizon-upgrade/CONTEXT.md) |
+| `pipelines/` | repeatable theme work: [theme release](pipelines/theme-release/CONTEXT.md), [Horizon upgrade](pipelines/horizon-upgrade/CONTEXT.md) |
 | `docs/` | feature specs and dated run records |
 | `scripts/` | Node tests and data builders (`node scripts/<name>.cjs`) |
 | `shopify.theme.toml` | the only home for theme IDs and CLI environments |
@@ -22,7 +22,7 @@ Business strategy, brand, store facts and the bundle and collection page pipelin
 
 | If | Read | Then |
 |---|---|---|
-| any theme change | [customizations](_shared/customizations.md), then the file-type rules in [shopify/](_shared/shopify/CONTEXT.md) | build on `dev` or a branch from it |
+| any theme change | [theme-release/01_spec](pipelines/theme-release/01_spec/CONTEXT.md) | each stage's check |
 | changing markup or an interactive component | [accessibility/](_shared/accessibility/CONTEXT.md) | the matching component rule |
 | changing an existing AT feature (bulk grid, discount bar, AT menu, buy buttons, size guide, variant gallery) | its card in [map/](map/CONTEXT.md), then [effects](map/effects.md) | run the feature's `scripts/test-*.cjs` |
 | bundle or Pro pages | `docs/bundle-pdp.md`, `docs/curated-sets.md`, `docs/pro-membership-pdp.md` | preview on the dev theme |

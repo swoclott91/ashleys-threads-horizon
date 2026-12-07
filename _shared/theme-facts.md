@@ -4,7 +4,7 @@
 
 - Store: `ashleys-threads-3.myshopify.com`. Theme IDs and CLI environments live only in [`shopify.theme.toml`](../shopify.theme.toml).
 - Always pass an environment: `shopify theme <command> -e ashleys` (or `-e ashleys-main`, `-e ashleys-dev`, `-e ashleys-staging`). Never run a bare `shopify theme push`.
-- Git `main` syncs to the live theme. Theme work happens on `dev`. Bundle features (`product.bundles` and its sections) are on `dev` only.
+- Git `main` syncs to the live theme; `dev` and `staging` match the dev and staging themes. Theme work happens on `dev`. Bundle features (`product.bundles` and its sections) are on `dev` only. Release phases: [theme-release](../pipelines/theme-release/CONTEXT.md).
 
 ## Shopify GitHub sync upload order
 
