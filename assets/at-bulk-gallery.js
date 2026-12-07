@@ -48,10 +48,12 @@ const colorGalleryCache = new Map();
 
 /**
  * Every photo for one colour, or the fallback photo when the request fails.
- * @param {{ productId: string, productUrl: string, colorId: string, colorName: string, fallback?: string }} source
+ * A source that carries its own photos (a set's owner-supplied colour photos) uses them as they are.
+ * @param {{ productId: string, productUrl: string, colorId: string, colorName: string, fallback?: string, images?: Array<{ src: string, thumb?: string, alt?: string }> }} source
  * @returns {Promise<Array<{ src: string, thumb?: string, alt?: string, type?: 'model', model?: string }>>}
  */
-export async function fetchColorGallery({ productId, productUrl, colorId, colorName, fallback = '' }) {
+export async function fetchColorGallery({ productId, productUrl, colorId, colorName, fallback = '', images: own }) {
+  if (Array.isArray(own) && own.length) return own;
   const key = `${productId}:${colorId}`;
   if (colorGalleryCache.has(key)) return colorGalleryCache.get(key);
   let images = fallback ? [{ src: fallback, thumb: fallback, alt: colorName }] : [];
@@ -95,6 +97,24 @@ function ensureModelViewerStyles() {
  * every listed colour in turn, titled "<title> · <colour>"; otherwise it is one colour.
  * @returns {{ open: (source: { title: string, productId?: string, productUrl?: string, colorId?: string, colorName?: string, fallback?: string, colors?: Array<object> }, trigger?: HTMLElement | null) => Promise<void>, close: () => void }}
  */
+/**
+ * Garment-only photos (flat lays, then ghost-mannequin shots) before model photos, keeping each
+ * group's order. Alt text holds the supplier file name or a label: "flat_front" or "_f_fl" is a
+ * front flat, "flat" or "_b_fl" another flat, "form_front" a ghost mannequin.
+ * @param {Array<{ alt?: string, type?: string }>} images
+ */
+export function garmentFirst(images) {
+  const rank = (image) => {
+    if (image.type === 'model') return 3;
+    const alt = (image.alt || '').toLowerCase();
+    if (alt.includes('flat_front') || alt.includes('_f_fl')) return 0;
+    if (alt.includes('flat') || alt.includes('_b_fl')) return 1;
+    if (alt.includes('form_front')) return 2;
+    return 3;
+  };
+  return images.map((image, i) => ({ image, i, r: rank(image) })).sort((a, b) => a.r - b.r || a.i - b.i).map((entry) => entry.image);
+}
+
 export function createColorGallery(gallery) {
   const main = gallery.querySelector('[data-at-bulk-gallery-main]');
   const thumbs = gallery.querySelector('[data-at-bulk-gallery-thumbs]');
@@ -190,14 +210,16 @@ export function createColorGallery(gallery) {
       if (main.complete) setPending(false);
     }
     let loaded;
+    // Bundle pages ask for garment-only photos first (snippets/at-bundle-photo-data).
+    const order = (set, color) => (color?.garmentFirst && !color.images?.length ? garmentFirst(set) : set);
     if (Array.isArray(source.colors) && source.colors.length) {
       const sets = await Promise.all(source.colors.map((color) => fetchColorGallery(color)));
       loaded = sets.flatMap((set, i) => {
         const caption = [source.title, source.colors[i].colorName].filter(Boolean).join(' · ');
-        return set.map((image) => ({ ...image, caption }));
+        return order(set, source.colors[i]).map((image) => ({ ...image, caption }));
       });
     } else {
-      loaded = await fetchColorGallery(source);
+      loaded = order(await fetchColorGallery(source), source);
     }
     if (current !== request) return;
     images = loaded;
