@@ -7,7 +7,7 @@
 | Pre-launch (now) | `dev`, or a branch from it | the dev theme (`-e ashleys-dev`), or the live theme directly | merge to `main` when the owner says; Shopify's GitHub sync deploys it |
 | Public | `dev`, or a branch from it | `staging` branch, staging theme (`-e ashleys-staging`) | from `staging` to `main` only, with the owner's approval |
 
-Git `main` syncs to the live theme (confirmed by its "Update from Shopify" commits). `dev` and `staging` match the dev and staging themes by environment name; confirm each is connected to GitHub sync before relying on it. Theme IDs live in `shopify.theme.toml`.
+Git `main`, `dev` and `staging` each sync to their own theme through Shopify's GitHub integration (confirmed by the owner 2026-12-07); `main` is live. Theme IDs live in `shopify.theme.toml`.
 
 | Stage | Job | Check |
 |---|---|---|
