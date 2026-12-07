@@ -13,7 +13,7 @@ Business strategy, brand, store facts and the bundle and collection page pipelin
 | `_templates/` | starter block, section and snippet |
 | `map/` | one card per AT feature, plus the Horizon files each one changes ([effects](map/effects.md)) |
 | `pipelines/` | repeatable theme work: [theme release](pipelines/theme-release/CONTEXT.md), [Horizon upgrade](pipelines/horizon-upgrade/CONTEXT.md) |
-| `docs/` | feature specs and dated run records |
+| `docs/` | feature specs and the data behind theme features ([catalog](docs/CONTEXT.md)) |
 | `scripts/` | Node tests and data builders (`node scripts/<name>.cjs`) |
 | `shopify.theme.toml` | the only home for theme IDs and CLI environments |
 | `_archive/` | old snapshots; never deployed, never read for a task |
