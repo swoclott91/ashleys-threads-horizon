@@ -30,3 +30,7 @@ Or commit in the same order: blocks, then sections, then template and group JSON
 
 - `.shopify-verify/` is a private local folder for exports, evidence and test dependencies. It is git-ignored; nothing in it is committed.
 - `_archive/` holds old snapshots. Nothing there is deployed or read by agents.
+
+## Dev theme missing JSON templates
+
+If **Online Store → Themes → … → Edit code** on a development theme shows no `templates/product.json` (or other JSON templates) but **`main` and `dev` branches both contain them in Git**, the store copy is stale or was created from an incomplete source. **Fix:** From this repo root, push the full theme (or at least `templates/`) to that theme, for example with Shopify CLI: `shopify theme push` and select the dev theme, or `shopify theme push --only templates/product.json templates/product.access-threads.json` to upload the product templates only. Avoid habitually using `--only` for unrelated paths, which can leave the remote theme missing folders that exist in Git. If the theme is connected to GitHub in Admin, confirm the connected branch is the one that includes `templates/` and trigger a sync or reconnect.

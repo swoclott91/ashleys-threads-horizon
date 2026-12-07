@@ -28,4 +28,4 @@ Keep the change minimal and local, and wrap it:
 {%- comment -%} /AT CUSTOM {%- endcomment -%}
 ```
 
-Core files that already carry AT changes, and what each change does, are listed in `.cursor/rules/access-threads.md` ("Core files with AT modifications") until the feature map replaces it.
+Core files that already carry AT changes are listed in [map/effects.md](../map/effects.md). Add a row there when you add a marker.
