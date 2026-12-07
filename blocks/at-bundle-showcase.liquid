@@ -116,7 +116,7 @@
           assign photos = ''
           if block.settings.show_photos
             capture photos
-              render 'at-bundle-photo-data', component: component, component_product: component_product
+              render 'at-bundle-photo-data', component: component, component_product: component_product, item: item
             endcapture
             assign photos = photos | strip
             if photos == '[]'
@@ -191,7 +191,7 @@
                       assign color_photos = ''
                       if photos != blank
                         capture color_photos
-                          render 'at-bundle-photo-data', component: component, component_product: component_product, only: first_option.value
+                          render 'at-bundle-photo-data', component: component, component_product: component_product, item: item, only: first_option.value
                         endcapture
                         assign color_photos = color_photos | strip
                         if color_photos == '[]'

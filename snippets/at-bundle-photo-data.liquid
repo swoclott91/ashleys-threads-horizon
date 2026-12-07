@@ -1,7 +1,17 @@
 {%- doc -%}
   Ashley's Threads bundles: JSON for the photo preview and gallery of one included garment
   (assets/at-bundle-gallery.js), one entry per included colour:
-  [{"productId","productUrl","colorId","colorName","fallback","thumb"}, ...]
+  [{"productId","productUrl","colorId","colorName","quantity","fallback","thumb","garmentFirst","images"?}, ...]
+
+  Colour photos (owner, 2026-12-07): when the set's bundle_component entry has a
+  bundle_color_photos entry for a colour, its photos are that colour's preview (the first) and
+  its whole gallery ("images"; the gallery skips the feed). Owner-supplied, so the models match
+  the set's gender. Colours without an entry fall back to the feed as below.
+
+  With prefer_garment (default), the preview photo is the colour's garment-only photo (flat lay,
+  same rule as at-bundle-component-image), and garmentFirst asks the gallery to list garment-only
+  photos before model photos. Supplier feeds put a different model, often a different gender, on
+  each colour; a men's or women's set shouldn't lead with the other gender (owner, 2026-12-07).
 
   colorId is the component product's colour option value id, which the shared colour gallery
   (assets/at-bulk-gallery.js, sections/at-bulk-color-gallery.liquid) uses to load that colour's
@@ -9,13 +19,19 @@
 
   @param {object} component - Entry from bundle.contents.components
   @param {object} component_product - The component product
+  @param {object} [item] - Matching bundle_component metaobject, if any (for its colour photos)
   @param {string} [only] - A colour name: output just that colour
+  @param {boolean} [prefer_garment] - Garment-only preview photo and garment-first gallery. Default: true
 
   @example
   {% capture photos %}{% render 'at-bundle-photo-data', component: component, component_product: p %}{% endcapture %}
 {%- enddoc -%}
 {%- liquid
   assign out = ''
+  assign garment_first = true
+  if prefer_garment == false
+    assign garment_first = false
+  endif
   for group in component.fixed
     assign first_option = group.options.first
     if first_option == blank
@@ -34,7 +50,45 @@
     if match == nil
       continue
     endif
-    assign image = match.variant.featured_image | default: match.variant.featured_media.preview_image | default: component_product.featured_image
+    assign image = nil
+    assign own = nil
+    assign own_color = first_option.value | downcase | strip
+    for entry in item.color_photos.value
+      assign entry_color = entry.color.value | downcase | strip
+      if entry_color == own_color and entry.images.value.size > 0
+        assign own = entry.images.value
+        break
+      endif
+    endfor
+    if own
+      assign image = own.first.preview_image | default: own.first
+    endif
+    if image == blank and garment_first
+      assign flat = nil
+      assign form = nil
+      for media in match.variant.metafields.custom.variant_gallery_images.value
+        assign media_alt = media.alt | downcase
+        if media_alt contains 'flat_front' or media_alt contains '_f_fl'
+          assign flat = media
+          break
+        elsif flat == nil and media_alt contains 'flat'
+          assign flat = media
+        elsif flat == nil and media_alt contains '_b_fl'
+          assign flat = media
+        elsif form == nil and media_alt contains 'form_front'
+          assign form = media
+        endif
+      endfor
+      if flat == nil and form
+        assign flat = form
+      endif
+      if flat
+        assign image = flat.preview_image | default: flat
+      endif
+    endif
+    if image == blank
+      assign image = match.variant.featured_image | default: match.variant.featured_media.preview_image | default: component_product.featured_image
+    endif
     assign fallback = ''
     assign thumb = ''
     if image != blank
@@ -61,6 +115,26 @@
       echo fallback_json
       echo ',"thumb":'
       echo thumb_json
+      echo ',"garmentFirst":'
+      echo garment_first
+      if own
+        echo ',"images":['
+        for photo in own
+          assign still = photo.preview_image | default: photo
+          assign photo_alt = photo.alt | default: first_option.value
+          if forloop.index > 1
+            echo ','
+          endif
+          echo '{"src":'
+          echo still | image_url: width: 1200 | json
+          echo ',"thumb":'
+          echo still | image_url: width: 160 | json
+          echo ',"alt":'
+          echo photo_alt | json
+          echo '}'
+        endfor
+        echo ']'
+      endif
       echo '}'
     endcapture
     if out != blank
