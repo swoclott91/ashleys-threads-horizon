@@ -5,8 +5,21 @@
   endif
 -%}
 
+{%- comment -%}
+  Ashley's Threads bundles: the fit guide ("Fit notes & measurements") as a static block, shown in
+  the "Build your set" heading row. It renders nothing on products without bundle.contents.
+{%- endcomment -%}
+{%- capture at_fit_guide -%}
+  {%- content_for 'block', type: 'at-bundle-fit-guide', id: 'at-fit-guide', closest.product: product_resource -%}
+{%- endcapture -%}
+
 {% unless product_resource == blank %}
-  {% render 'variant-main-picker', product_resource: product_resource, section: section, product: product %}
+  {% render 'variant-main-picker',
+    product_resource: product_resource,
+    section: section,
+    product: product,
+    at_fit_guide: at_fit_guide
+  %}
 {% endunless %}
 
 {% schema %}
@@ -182,6 +195,89 @@
       "step": 1,
       "unit": "px",
       "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Bundles"
+    },
+    {
+      "type": "checkbox",
+      "id": "at_bundle_guidance",
+      "label": "Show which garments each size sets",
+      "info": "Bundles only (products with bundle.contents). Also orders the selectors like the bundle's garments: tops, bottoms, outerwear.",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "at_bundle_display",
+      "label": "Garment display",
+      "options": [
+        { "value": "garments", "label": "Garments with images" },
+        { "value": "text", "label": "One line of text" }
+      ],
+      "default": "garments",
+      "visible_if": "{{ block.settings.at_bundle_guidance }}"
+    },
+    {
+      "type": "text",
+      "id": "at_bundle_heading",
+      "label": "Heading",
+      "info": "[count] is replaced by the number of garments.",
+      "default": "Build your set",
+      "visible_if": "{{ block.settings.at_bundle_guidance and block.settings.at_bundle_display != 'text' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "at_bundle_show_swatches",
+      "label": "Show included colors",
+      "default": true,
+      "visible_if": "{{ block.settings.at_bundle_guidance and block.settings.at_bundle_display != 'text' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "at_bundle_photos",
+      "label": "Garment photos",
+      "info": "Hovering a garment's image previews its colors; clicking opens every photo of its included colors.",
+      "default": true,
+      "visible_if": "{{ block.settings.at_bundle_guidance and block.settings.at_bundle_display != 'text' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "at_bundle_garment_images",
+      "label": "Garment-only images",
+      "info": "Uses the flat-lay photo from each included color's variant gallery where there is one. A bundle component's own image always comes first.",
+      "default": true,
+      "visible_if": "{{ block.settings.at_bundle_guidance and block.settings.at_bundle_display != 'text' }}"
+    },
+    {
+      "type": "text",
+      "id": "at_bundle_option_note",
+      "label": "Shared size note",
+      "info": "Under a size that fits more than one garment. [garments] becomes, e.g., \"work tees and hoodie\". Leave blank to hide.",
+      "default": "One size for your [garments].",
+      "visible_if": "{{ block.settings.at_bundle_guidance and block.settings.at_bundle_display != 'text' }}"
+    },
+    {
+      "type": "textarea",
+      "id": "at_bundle_option_labels",
+      "label": "Option labels",
+      "info": "Shown labels only, one per line, e.g. \"Pant size: Waist × inseam\". The product's option names are unchanged, so cart and checkout keep them.",
+      "visible_if": "{{ block.settings.at_bundle_guidance }}"
+    },
+    {
+      "type": "text",
+      "id": "at_bundle_size_guide_label",
+      "label": "Size guide link",
+      "info": "Beside the heading; opens the bundle fit guide block's notes and measurements. Leave blank to hide.",
+      "default": "Size guide",
+      "visible_if": "{{ block.settings.at_bundle_guidance and block.settings.at_bundle_display != 'text' }}"
+    },
+    {
+      "type": "text",
+      "id": "at_bundle_hint_prefix",
+      "label": "Garment text prefix",
+      "default": "For",
+      "visible_if": "{{ block.settings.at_bundle_guidance and block.settings.at_bundle_display == 'text' }}"
     }
   ],
   "presets": [

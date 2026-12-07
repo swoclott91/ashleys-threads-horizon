@@ -1,0 +1,38 @@
+{%- doc -%}
+  Ashley's Threads bundles: outputs the bundle's component product ids in display order,
+  comma-separated ("10425199952147,10426127188243,..."): first the order of the
+  bundle.components presentation list, then any native component it does not cover, in
+  native order. Only components present in bundle.contents are output, so presentation
+  entries can never add garments the bundle does not contain.
+
+  @param {object} product - The bundle (parent) product
+
+  @example
+  {% capture ids %}{% render 'at-bundle-order', product: product %}{% endcapture %}
+{%- enddoc -%}
+{%- liquid
+  assign contents = product.metafields.bundle.contents.value
+  assign presentation = product.metafields.bundle.components.value
+  assign ordered = ','
+  for item in presentation
+    assign item_id = item.product.value.id | append: ''
+    for component in contents.components
+      assign component_id = component.product_id | append: ''
+      assign token = ',' | append: component_id | append: ','
+      if component_id == item_id
+        unless ordered contains token
+          assign ordered = ordered | append: component_id | append: ','
+        endunless
+        break
+      endif
+    endfor
+  endfor
+  for component in contents.components
+    assign component_id = component.product_id | append: ''
+    assign token = ',' | append: component_id | append: ','
+    unless ordered contains token
+      assign ordered = ordered | append: component_id | append: ','
+    endunless
+  endfor
+  echo ordered | remove_first: ',' | strip
+-%}

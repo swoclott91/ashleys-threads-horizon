@@ -277,6 +277,30 @@
     },
     {
       "type": "header",
+      "content": "Bundle badge"
+    },
+    {
+      "type": "select",
+      "id": "at_bundle_badge",
+      "label": "Badge on bundles",
+      "info": "Products with bundle contents only. Sold out always shows.",
+      "options": [
+        { "value": "default", "label": "Standard (Sale)" },
+        { "value": "label", "label": "Custom label" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "text",
+      "id": "at_bundle_badge_label",
+      "label": "Bundle badge label",
+      "info": "[count] becomes the number of garments.",
+      "default": "[count]-piece set",
+      "visible_if": "{{ block.settings.at_bundle_badge == 'label' }}"
+    },
+    {
+      "type": "header",
       "content": "t:content.padding"
     },
     {

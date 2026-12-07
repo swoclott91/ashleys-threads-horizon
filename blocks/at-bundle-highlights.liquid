@@ -1,0 +1,136 @@
+{%- doc -%}
+  Ashley's Threads bundles: editorial list of why the set is useful, from the product's
+  bundle.highlights metafield (list of single-line text). Copy is merchant-written; nothing is
+  inferred from component data. Renders nothing when the metafield is empty.
+
+  @example
+  {% content_for 'block', type: 'at-bundle-highlights', id: 'bundle-highlights' %}
+{%- enddoc -%}
+{%- liquid
+  assign product = closest.product
+  if request.visual_preview_mode and product == blank
+    assign product = collections.all.products.first
+  endif
+  assign highlights = product.metafields.bundle.highlights.value
+-%}
+{%- if highlights.size > 0 -%}
+  <div
+    class="at-bundle-highlights at-bundle-highlights--{{ block.settings.layout }}"
+    {{ block.shopify_attributes }}
+  >
+    {%- if block.settings.heading != blank -%}
+      <h2 class="at-bundle-highlights__heading {{ block.settings.heading_preset }}">
+        {{- block.settings.heading | escape -}}
+      </h2>
+    {%- endif -%}
+    <ul class="at-bundle-highlights__list list-unstyled">
+      {%- for highlight in highlights -%}
+        <li class="at-bundle-highlights__item">
+          <span
+            class="at-bundle-highlights__icon"
+            aria-hidden="true"
+          >
+            {{- 'icon-checkmark.svg' | inline_asset_content -}}
+          </span>
+          <span>{{ highlight | escape }}</span>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+
+{%- endif -%}
+
+{% stylesheet %}
+  .at-bundle-highlights {
+    display: grid;
+    gap: 1rem;
+    width: 100%;
+  }
+
+  .at-bundle-highlights__heading {
+    margin: 0;
+  }
+
+  .at-bundle-highlights__list {
+    display: grid;
+    gap: 0.625rem 1.5rem;
+    max-width: 44rem;
+    margin: 0;
+  }
+
+  @media screen and (min-width: 750px) {
+    .at-bundle-highlights--grid .at-bundle-highlights__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .at-bundle-highlights__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    line-height: 1.45;
+  }
+
+  .at-bundle-highlights__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-block-start: 0.05rem;
+    border-radius: 50%;
+    background: var(--at-pdp-accent, var(--color-primary-button-background));
+    color: var(--at-pdp-on-accent, var(--color-primary-button-text));
+  }
+
+  .at-bundle-highlights__icon svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "AT Bundle highlights",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Lists the Bundle highlights metafield. Keep claims to what the garments' manufacturers support."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "select",
+      "id": "heading_preset",
+      "label": "Heading style",
+      "options": [
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
+        { "value": "h5", "label": "H5" },
+        { "value": "h6", "label": "H6" }
+      ],
+      "default": "h4"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        { "value": "list", "label": "List" },
+        { "value": "grid", "label": "Two columns on desktop" }
+      ],
+      "default": "list"
+    }
+  ],
+  "presets": [
+    {
+      "name": "AT Bundle highlights"
+    }
+  ]
+}
+{% endschema %}

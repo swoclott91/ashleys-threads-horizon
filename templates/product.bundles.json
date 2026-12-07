@@ -27,7 +27,8 @@
         "at_title_mobile": {
           "type": "at-product-title",
           "settings": {
-            "heading_tag": "h1"
+            "heading_tag": "h1",
+            "eyebrow": ""
           },
           "blocks": {}
         },
@@ -36,7 +37,7 @@
           "name": "t:names.product_price",
           "settings": {
             "show_sale_price_first": true,
-            "at_show_member_bar": true,
+            "at_show_member_bar": false,
             "at_discount_pill": false,
             "show_installments": true,
             "show_tax_info": false,
@@ -52,7 +53,10 @@
             "padding-block-start": 0,
             "padding-block-end": 0,
             "padding-inline-start": 0,
-            "padding-inline-end": 0
+            "padding-inline-end": 0,
+            "at_hide_compare_at": true,
+            "at_bundle_value": "",
+            "at_bundle_per_piece": false
           },
           "blocks": {}
         },
@@ -68,10 +72,36 @@
             "alignment": "left"
           },
           "blocks": {}
+        },
+        "bundle_subtitle_mobile": {
+          "type": "text",
+          "settings": {
+            "text": "<p>{{ closest.product.metafields.bundle.subtitle.value }}</p>",
+            "width": "100%",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "rte",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "text_color": "",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
         }
       },
       "block_order": [
         "at_title_mobile",
+        "bundle_subtitle_mobile",
         "price_4y7a3f",
         "review_FMHKM8"
       ],
@@ -137,7 +167,9 @@
             "padding-block-start": 0,
             "padding-block-end": 0,
             "padding-inline-start": 0,
-            "padding-inline-end": 0
+            "padding-inline-end": 0,
+            "at_bundle_badge": "label",
+            "at_bundle_badge_label": "[count]-piece set"
           },
           "blocks": {}
         },
@@ -217,7 +249,8 @@
                 "at_title": {
                   "type": "at-product-title",
                   "settings": {
-                    "heading_tag": "role"
+                    "heading_tag": "role",
+                    "eyebrow": ""
                   },
                   "blocks": {}
                 },
@@ -225,7 +258,7 @@
                   "type": "price",
                   "settings": {
                     "show_sale_price_first": true,
-                    "at_show_member_bar": true,
+                    "at_show_member_bar": false,
                     "at_discount_pill": false,
                     "show_installments": false,
                     "show_tax_info": false,
@@ -241,6 +274,34 @@
                     "padding-block-start": 0,
                     "padding-block-end": 0,
                     "padding-inline-start": 0,
+                    "padding-inline-end": 0,
+                    "at_hide_compare_at": true,
+                    "at_bundle_value": "",
+                    "at_bundle_per_piece": false
+                  },
+                  "blocks": {}
+                },
+                "bundle_subtitle": {
+                  "type": "text",
+                  "settings": {
+                    "text": "<p>{{ closest.product.metafields.bundle.subtitle.value }}</p>",
+                    "width": "100%",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "rte",
+                    "font": "var(--font-body--family)",
+                    "font_size": "1rem",
+                    "line_height": "normal",
+                    "letter_spacing": "normal",
+                    "case": "none",
+                    "wrap": "pretty",
+                    "text_color": "",
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
                     "padding-inline-end": 0
                   },
                   "blocks": {}
@@ -248,6 +309,7 @@
               },
               "block_order": [
                 "at_title",
+                "bundle_subtitle",
                 "price_tVjtKg"
               ]
             },
@@ -282,46 +344,41 @@
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
-                "padding-inline-end": 0
+                "padding-inline-end": 0,
+                "at_bundle_guidance": true,
+                "at_bundle_display": "garments",
+                "at_bundle_heading": "Build your set",
+                "at_bundle_show_swatches": true,
+                "at_bundle_photos": true,
+                "at_bundle_garment_images": true,
+                "at_bundle_option_note": "One size for your [garments].",
+                "at_bundle_option_labels": "Pant size: Waist × inseam",
+                "at_bundle_size_guide_label": ""
               },
-              "blocks": {}
-            },
-            "size_guide_pdp": {
-              "type": "size-guide",
-              "settings": {
-                "layout_mode": "standalone",
-                "behavior": "default",
-                "type_preset": "paragraph",
-                "padding-block-start": 0,
-                "padding-block-end": 4,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "at_discount_progress_ywFfHG": {
-              "type": "at-discount-progress",
-              "settings": {
-                "show_discount_bar": true,
-                "style_class": "button-unstyled",
-                "custom_button_background": "{{ settings.color_palette.foreground }}",
-                "custom_button_text": "{{ settings.color_palette.background }}",
-                "custom_button_border": "{{ settings.color_palette.background }}",
-                "link_text_color": "{{ settings.color_palette.color6 }}",
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
+              "blocks": {
+                "at-fit-guide": {
+                  "type": "at-bundle-fit-guide",
+                  "settings": {
+                    "show_mapping": false,
+                    "heading": "Which size sets what",
+                    "show_notes": true,
+                    "show_general": true,
+                    "show_measurements": true,
+                    "collapse_details": true,
+                    "details_label": "Size & fit"
+                  },
+                  "blocks": {},
+                  "static": true
+                }
+              }
             },
             "buy_buttons_qiT3YX": {
               "type": "buy-buttons",
               "name": "t:names.product_buy_buttons",
               "settings": {
-                "stacking": false,
+                "stacking": true,
                 "text_color": "",
-                "show_pickup_availability": true,
+                "show_pickup_availability": false,
                 "gift_card_form": true,
                 "recipient_button_style": "default",
                 "recipient_button_background": "{{ settings.color_palette.background }}",
@@ -340,7 +397,8 @@
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
-                "padding-inline-end": 0
+                "padding-inline-end": 0,
+                "at_hide_quantity": true
               },
               "blocks": {
                 "quantity": {
@@ -363,7 +421,8 @@
                     "style_class": "button",
                     "custom_button_background": "{{ settings.color_palette.foreground }}",
                     "custom_button_text": "{{ settings.color_palette.background }}",
-                    "custom_button_border": "{{ settings.color_palette.background }}"
+                    "custom_button_border": "{{ settings.color_palette.background }}",
+                    "label": "Add set to cart — [price]"
                   },
                   "blocks": {}
                 },
@@ -401,104 +460,13 @@
                 "accordion_row_r7w8aY": {
                   "type": "_accordion-row",
                   "settings": {
-                    "heading": "Description",
+                    "heading": "About this set",
                     "at_heading_tag": "h2",
-                    "open_by_default": true,
+                    "open_by_default": false,
                     "icon": "none",
                     "width": 20
                   },
                   "blocks": {
-                    "feature_badges": {
-                      "type": "feature-badges",
-                      "settings": {
-                        "metaobject_field": "label",
-                        "behavior": "default",
-                        "type_preset": "paragraph",
-                        "icon_width": 36,
-                        "gap": 8,
-                        "padding-block-start": 0,
-                        "padding-block-end": 0,
-                        "padding-inline-start": 0,
-                        "padding-inline-end": 0,
-                        "badge_1_source": "shopify.clothing-features",
-                        "badge_1_metafield": "",
-                        "badge_1_match": "Tear-Away Label",
-                        "badge_1_label": "Tear-Away Label",
-                        "badge_1_icon": "tear_away_label",
-                        "badge_1_content": "<p><strong>Make room for your brand.</strong></p><p>The removable neck label makes it easier to add your own branding, giving your finished apparel a personal, professional touch.&nbsp;</p>",
-                        "badge_2_source": "custom.cotton_type",
-                        "badge_2_metafield": "",
-                        "badge_2_match": "Ring-Spun",
-                        "badge_2_label": "Ring-Spun Cotton",
-                        "badge_2_icon": "cotton_ring_spun",
-                        "badge_2_content": "<p><strong>Softness your customers will notice.</strong></p><p>Softer and smoother than standard open-end cotton, giving your custom shirts a comfortable feel for everyday wear.</p>",
-                        "badge_3_source": "custom.cotton_type",
-                        "badge_3_metafield": "",
-                        "badge_3_match": "Open-End",
-                        "badge_3_label": "Open-End Cotton",
-                        "badge_3_icon": "cotton_open_end",
-                        "badge_3_content": "<p><strong>Keep group orders affordable.</strong></p><p>A traditional cotton feel at a budget-friendly price. This is a practical option for school shirts, fundraisers, and event orders where keeping costs down matters.</p>",
-                        "badge_4_source": "custom.cotton_type",
-                        "badge_4_metafield": "",
-                        "badge_4_match": "Combed Ring-Spun",
-                        "badge_4_label": "Combed Ring-Spun Cotton",
-                        "badge_4_icon": "cotton_combed_ring_spun",
-                        "badge_4_content": "<p><strong>Start with a premium feel.</strong></p><p>Extra combing removes shorter fibers for soft, smooth cotton. This provides a refined foundation for your shop’s signature designs and premium custom apparel.</p>",
-                        "badge_5_source": "custom.sustainable_style",
-                        "badge_5_metafield": "",
-                        "badge_5_match": "",
-                        "badge_5_label": "Sustainable Style",
-                        "badge_5_icon": "recycle",
-                        "badge_5_content": "{{ closest.product.metafields.custom.sustainable_style | metafield_tag }}"
-                      },
-                      "blocks": {}
-                    },
-                    "construction_badges": {
-                      "type": "feature-badges",
-                      "name": "Construction Badges",
-                      "settings": {
-                        "metaobject_field": "label",
-                        "behavior": "default",
-                        "type_preset": "paragraph",
-                        "icon_width": 36,
-                        "gap": 8,
-                        "padding-block-start": 8,
-                        "padding-block-end": 0,
-                        "padding-inline-start": 0,
-                        "padding-inline-end": 0,
-                        "badge_1_source": "custom.garment_construction",
-                        "badge_1_metafield": "",
-                        "badge_1_match": "Side-Seamed",
-                        "badge_1_label": "Side-Seamed Construction",
-                        "badge_1_icon": "side-seam_construction",
-                        "badge_1_content": "<p><strong>Shape built into the construction.</strong></p><p>Side-seamed garments use separate front and back panels joined along the sides. This allows shaping through the body. The finished fit can be relaxed, classic or fitted, depending on the style.</p>",
-                        "badge_2_source": "custom.garment_construction",
-                        "badge_2_metafield": "",
-                        "badge_2_match": "Tubular",
-                        "badge_2_label": "Tubular Construction",
-                        "badge_2_icon": "tubular_construction",
-                        "badge_2_content": "<p><strong>A body without side seams.</strong></p><p>Tubular garments use a continuous fabric body with no side seams, generally creating a straighter silhouette with less shaping through the sides. Check the style’s fit and measurements to choose the shape you want.</p>",
-                        "badge_3_source": "none",
-                        "badge_3_metafield": "",
-                        "badge_3_match": "",
-                        "badge_3_label": "",
-                        "badge_3_icon": "none",
-                        "badge_3_content": "",
-                        "badge_4_source": "none",
-                        "badge_4_metafield": "",
-                        "badge_4_match": "",
-                        "badge_4_label": "",
-                        "badge_4_icon": "none",
-                        "badge_4_content": "",
-                        "badge_5_source": "none",
-                        "badge_5_metafield": "",
-                        "badge_5_match": "",
-                        "badge_5_label": "",
-                        "badge_5_icon": "none",
-                        "badge_5_content": ""
-                      },
-                      "blocks": {}
-                    },
                     "text_QjLNJK": {
                       "type": "text",
                       "settings": {
@@ -526,8 +494,6 @@
                     }
                   },
                   "block_order": [
-                    "feature_badges",
-                    "construction_badges",
                     "text_QjLNJK"
                   ]
                 },
@@ -569,24 +535,72 @@
                   },
                   "block_order": [
                     "text_xdXBXy"
-                  ]
+                  ],
+                  "disabled": true
                 }
               },
               "block_order": [
                 "accordion_row_r7w8aY",
                 "accordion_row_7bhkUX"
-              ]
+              ],
+              "disabled": true
+            },
+            "bundle_summary": {
+              "type": "at-bundle-summary",
+              "settings": {
+                "show_count": true,
+                "count_label": "[count] pieces included",
+                "show_icon": true,
+                "style": "panel"
+              },
+              "blocks": {},
+              "disabled": true
+            },
+            "bundle_shipping": {
+              "type": "at-bundle-shipping",
+              "settings": {
+                "message": "{{ closest.product.metafields.bundle.shipping_message.value }}",
+                "detail": ""
+              },
+              "blocks": {}
+            },
+            "bundle_trust": {
+              "type": "at-trust-points",
+              "settings": {
+                "icon_1": "map_pin",
+                "point_1": "Ships from the USA",
+                "icon_2": "check_box",
+                "point_2": "Thoughtfully curated",
+                "icon_3": "return",
+                "point_3": "30-day returns",
+                "icon_4": "none",
+                "point_4": ""
+              },
+              "blocks": {}
             }
           },
           "block_order": [
             "group_icgrde",
+            "bundle_summary",
+            "bundle_shipping",
             "divider_VJhene",
             "variant_picker_R3rGDr",
-            "size_guide_pdp",
-            "at_discount_progress_ywFfHG",
             "buy_buttons_qiT3YX",
+            "bundle_trust",
             "accordion_G8h4j4"
           ]
+        },
+        "media-details": {
+          "type": "_at-media-details",
+          "static": true,
+          "settings": {
+            "show": true,
+            "heading": "",
+            "columns": 3,
+            "mobile_position": "under_photo"
+          },
+          "blocks": {},
+          "block_order": []
         }
       },
       "custom_css": [
@@ -611,7 +625,7 @@
           "type": "text",
           "name": "t:names.header",
           "settings": {
-            "text": "<h2>Complementary Styles</h2>",
+            "text": "<h2>Pairs well with</h2>",
             "width": "fit-content",
             "max_width": "normal",
             "alignment": "left",
@@ -759,7 +773,7 @@
           "type": "text",
           "name": "t:names.header",
           "settings": {
-            "text": "<h2>You may also like </h2>",
+            "text": "<h2>More curated sets</h2>",
             "width": "fit-content",
             "max_width": "normal",
             "alignment": "left",
@@ -898,7 +912,8 @@
         "background_color": "#fcf0e5",
         "padding-block-start": 48,
         "padding-block-end": 48
-      }
+      },
+      "disabled": true
     },
     "1775022707a6a381f3": {
       "type": "_blocks",
@@ -930,12 +945,202 @@
         "padding-block-start": 0,
         "padding-block-end": 0
       }
+    },
+    "bundle_story": {
+      "type": "media-with-content",
+      "blocks": {
+        "media": {
+          "type": "_media-without-appearance",
+          "static": true,
+          "settings": {
+            "media_type": "image",
+            "image": "{{ closest.product.metafields.bundle.editorial_image.value }}",
+            "image_position": "cover"
+          },
+          "blocks": {}
+        },
+        "content": {
+          "type": "_content-without-appearance",
+          "static": true,
+          "settings": {
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 20
+          },
+          "blocks": {
+            "story_caption": {
+              "type": "text",
+              "settings": {
+                "text": "<p>{{ closest.product.metafields.bundle.display_name.value }}</p>",
+                "width": "100%",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "h6",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "story_heading": {
+              "type": "text",
+              "settings": {
+                "text": "<h2>{{ closest.product.metafields.bundle.story_heading.value }}</h2>",
+                "width": "100%",
+                "max_width": "narrow",
+                "alignment": "left",
+                "type_preset": "h3",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "story_text": {
+              "type": "text",
+              "settings": {
+                "text": "{{ closest.product.metafields.bundle.story | metafield_tag }}",
+                "width": "100%",
+                "max_width": "narrow",
+                "alignment": "left",
+                "type_preset": "rte",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "story_highlights": {
+              "type": "at-bundle-highlights",
+              "settings": {
+                "heading": "",
+                "heading_preset": "h4",
+                "layout": "list"
+              },
+              "blocks": {}
+            },
+            "story_sizes_link": {
+              "type": "at-bundle-sizes-link",
+              "settings": {
+                "label": "Build your set"
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "story_caption",
+            "story_heading",
+            "story_text",
+            "story_highlights",
+            "story_sizes_link"
+          ]
+        }
+      },
+      "settings": {
+        "media_position": "left",
+        "media_width": "medium",
+        "media_height": "auto",
+        "section_width": "page-width",
+        "extend_media": false,
+        "background_color": "",
+        "padding-block-start": 48,
+        "padding-block-end": 48
+      }
+    },
+    "bundle_contents": {
+      "type": "section",
+      "blocks": {
+        "showcase": {
+          "type": "at-bundle-showcase",
+          "settings": {
+            "heading": "What's included",
+            "heading_preset": "h3",
+            "intro": "",
+            "columns_desktop": 4,
+            "columns_mobile": "2",
+            "image_ratio": "portrait",
+            "show_role": true,
+            "show_details": true,
+            "show_fit_note": false,
+            "show_links": true,
+            "garment_images": false
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "showcase"
+      ],
+      "settings": {
+        "at_visibility": "all",
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 20,
+        "section_width": "page-width",
+        "section_height": "",
+        "section_height_custom": 50,
+        "background_media": "none",
+        "background_color": "#fcf0e5",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_color": "",
+        "border_radius": 0,
+        "padding-block-start": 48,
+        "padding-block-end": 48
+      }
     }
   },
   "order": [
     "at_breadcrumbs",
     "section_RcFbtd",
     "main",
+    "bundle_contents",
+    "bundle_story",
     "product_recommendations_qggXJq",
     "product_recommendations_WNCP9L",
     "1775022707a6a381f3"

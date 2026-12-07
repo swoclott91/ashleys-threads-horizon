@@ -1,0 +1,62 @@
+{%- doc -%}
+  Ashley's Threads bundles: a secondary "Build your set ↑" link that takes the customer back to
+  the set configurator (the variant picker's "Build your set" heading,
+  #at-bundle-config). For the end of long sections such as the editorial story. Renders nothing on
+  products without bundle.contents.
+
+  @example
+  {% content_for 'block', type: 'at-bundle-sizes-link', id: 'sizes-link' %}
+{%- enddoc -%}
+{%- if closest.product.metafields.bundle.contents != blank and block.settings.label != blank -%}
+  <a
+    href="#at-bundle-config"
+    class="at-bundle-sizes-link"
+    {{ block.shopify_attributes }}
+  >
+    {{- block.settings.label | escape -}}
+    <span aria-hidden="true">↑</span>
+  </a>
+{%- endif -%}
+
+{% stylesheet %}
+  .at-bundle-sizes-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid var(--at-pdp-accent, currentColor);
+    border-radius: var(--style-border-radius-buttons-secondary, 999px);
+    color: var(--at-pdp-accent, currentColor);
+    font-size: var(--font-size--md, 1rem);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--animation-speed, 0.2s) ease, color var(--animation-speed, 0.2s) ease;
+  }
+
+  .at-bundle-sizes-link:hover {
+    background-color: var(--at-pdp-accent, currentColor);
+    color: var(--color-background, #fff);
+  }
+
+  .at-bundle-sizes-link:focus-visible {
+    outline: 2px solid var(--at-pdp-accent, currentColor);
+    outline-offset: 2px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Choose sizes link",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Build your set"
+    }
+  ],
+  "presets": [{ "name": "Choose sizes link" }]
+}
+{% endschema %}

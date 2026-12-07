@@ -705,7 +705,7 @@
         window.ProductModel.loadShopifyXR();
       </script>
     {%- endif -%}
-    {% render 'product-card-badge', product: selected_product %}
+    {% render 'at-gallery-badge', product: selected_product, block_settings: block_settings %}
   </media-gallery>
 {% endif %}
 

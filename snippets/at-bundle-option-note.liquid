@@ -1,0 +1,76 @@
+{%- doc -%}
+  Ashley's Threads bundles: a short note under an option that sizes more than one garment, e.g.
+  "One size for your work tees and hoodie." Options that size a single garment print nothing.
+
+  Labels come from the bundle.components presentation metaobjects (singular for a quantity of 1,
+  plural otherwise), in presentation order. Context only.
+
+  @param {object} product - The bundle (parent) product
+  @param {string} product_ids - Comma-separated component product ids this option sizes
+  @param {string} text - The note; [garments] becomes "work tees and hoodie"
+
+  @example
+  {% render 'at-bundle-option-note', product: product, product_ids: '1,2', text: 'One size for your [garments].' %}
+{%- enddoc -%}
+{%- liquid
+  assign ids = product_ids | split: ','
+  assign joined = ''
+  if ids.size > 1 and text contains '[garments]'
+    assign contents = product.metafields.bundle.contents.value
+    assign presentation = product.metafields.bundle.components.value
+    assign wanted = ',' | append: product_ids | append: ','
+    capture ordered_ids
+      render 'at-bundle-order', product: product
+    endcapture
+    assign ordered_ids = ordered_ids | strip | split: ','
+    assign labels = ''
+    for product_id_text in ordered_ids
+      assign token = ',' | append: product_id_text | append: ','
+      unless wanted contains token
+        continue
+      endunless
+      assign component = nil
+      for candidate in contents.components
+        assign candidate_id = candidate.product_id | append: ''
+        if candidate_id == product_id_text
+          assign component = candidate
+          break
+        endif
+      endfor
+      assign item = nil
+      for candidate in presentation
+        assign candidate_id = candidate.product.value.id | append: ''
+        if candidate_id == product_id_text
+          assign item = candidate
+          break
+        endif
+      endfor
+      if component.quantity == 1
+        assign label = item.summary_singular.value | default: item.display_title.value | default: component.title
+      else
+        assign label = item.summary_plural.value | default: item.summary_singular.value | default: item.display_title.value | default: component.title
+      endif
+      if component and label != blank
+        assign labels = labels | append: label | append: '~~'
+      endif
+    endfor
+    assign labels = labels | split: '~~'
+    if labels.size > 1
+      for label in labels
+        if forloop.first
+          assign joined = label
+        elsif forloop.last
+          if labels.size > 2
+            assign joined = joined | append: ','
+          endif
+          assign joined = joined | append: ' and ' | append: label
+        else
+          assign joined = joined | append: ', ' | append: label
+        endif
+      endfor
+    endif
+  endif
+-%}
+{%- if joined != blank -%}
+  <p class="at-bundle-option__note">{{ text | replace: '[garments]', joined | escape }}</p>
+{%- endif -%}

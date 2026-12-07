@@ -1,0 +1,6 @@
+---
+description: Entry point for every task in this repo
+globs:
+alwaysApply: true
+---
+Read AGENTS.md at the repo root first. It routes to the rules for the task; load only those.

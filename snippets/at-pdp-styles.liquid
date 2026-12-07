@@ -15,4 +15,21 @@
   }
 {% endstyle %}
 {{ 'at-pdp.css' | asset_url | stylesheet_tag }}
+{%- comment -%} Consumer bundles: only products with derived native bundle contents. {%- endcomment -%}
+{%- if product.metafields.bundle.contents != blank -%}
+  {%- comment -%} Curated Sets: eyebrow + editorial serif title (assets/at-curated-sets.css). {%- endcomment -%}
+  {%- style -%}
+    {{ settings.at_editorial_serif_font | font_face: font_display: 'swap' }}
+    .at-pdp {
+      --at-set-serif: {{ settings.at_editorial_serif_font.family }}, {{ settings.at_editorial_serif_font.fallback_families }};
+      --at-set-accent: var(--at-pdp-accent);
+      --at-set-ink: var(--at-pdp-ink);
+    }
+  {%- endstyle -%}
+  {{ 'at-curated-sets.css' | asset_url | stylesheet_tag }}
+  {{ 'at-bundle-pdp.css' | asset_url | stylesheet_tag }}
+  {{ 'at-bulk-gallery.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'at-bundle-gallery.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'at-bundle-sticky.js' | asset_url }}" type="module"></script>
+{%- endif -%}
 <script src="{{ 'at-swatch-collapse.js' | asset_url }}" type="module"></script>

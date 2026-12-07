@@ -10,6 +10,16 @@
   "Heading" to "h1" on one and "role" on the other, which keeps a level-1 heading for screen
   readers on both layouts without a second <h1> in the page.
 
+  Curated Sets: on a product with bundle.display_name, the title is that editorial name
+  ("The Off-Duty Edit", no gender) in the editorial serif, under the standard eyebrow
+  "MEN’S · WEEKENDWEAR" (snippets/at-set-eyebrow, from bundle.gender and
+  bundle.primary_department). The eyebrow sits outside the heading so the heading is the set
+  name alone. The Shopify product title (gender-qualified) is left for cart, checkout, search
+  and SEO. docs/curated-sets.md.
+
+  Eyebrow setting: optional text. When it resolves to text it replaces the brand and style
+  label (or, on a set, the gender · department eyebrow); when blank, the block is unchanged.
+
   Style number: the first word of the title when it contains a digit and more words follow
   (same rule as assets/at-bulk-display.js splitStyleTitle). A title that starts with the
   brand ("Gildan 64000 ...") has the brand removed first.
@@ -46,15 +56,36 @@
   endif
 
   assign at_brand_collection = product.metafields.custom.brand.value.collection.value
+  assign at_eyebrow = block.settings.eyebrow | strip_html | strip
+
+  assign at_set_name = product.metafields.bundle.display_name.value | strip
+  assign at_set_eyebrow = ''
+  if at_set_name != blank
+    assign at_name = at_set_name
+    if at_eyebrow != blank
+      assign at_set_eyebrow = at_eyebrow | escape
+    else
+      capture at_set_eyebrow
+        render 'at-set-eyebrow', product: product
+      endcapture
+    endif
+  endif
 -%}
 {%- if product != blank -%}
-  <div class="at-pdp-title" {{ block.shopify_attributes }}>
+  <div class="at-pdp-title{% if at_set_name != blank %} at-pdp-title--set{% endif %}" {{ block.shopify_attributes }}>
+    {%- if at_set_name != blank and at_set_eyebrow != blank -%}
+      <p class="at-set-eyebrow at-pdp-title__set-eyebrow">{{ at_set_eyebrow }}</p>
+    {%- endif -%}
     {%- if block.settings.heading_tag == 'role' -%}
       <p class="at-pdp-title__heading" role="heading" aria-level="1">
     {%- else -%}
       <h1 class="at-pdp-title__heading">
     {%- endif -%}
-    {%- if at_vendor != blank or at_style != blank -%}
+    {%- if at_set_name != blank -%}
+    {%- elsif at_eyebrow != blank -%}
+      <span class="at-pdp-title__eyebrow at-pdp-title__eyebrow--editorial">{{ at_eyebrow | escape }}</span>
+      {{- ' ' -}}
+    {%- elsif at_vendor != blank or at_style != blank -%}
       <span class="at-pdp-title__eyebrow">
         {%- if at_vendor != blank -%}
           {%- if at_brand_collection.url != blank -%}
@@ -67,7 +98,7 @@
       </span>
       {{- ' ' -}}
     {%- endif -%}
-    <span class="at-pdp-title__name">{{ at_name | escape }}</span>
+    <span class="at-pdp-title__name{% if at_set_name != blank %} at-set-title{% endif %}">{{ at_name | escape }}</span>
     {%- if block.settings.heading_tag == 'role' -%}
       </p>
     {%- else -%}
@@ -91,6 +122,12 @@
         { "value": "role", "label": "role (level 1, not an h1 tag)" }
       ],
       "default": "h1"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "info": "Optional. Replaces the brand and style label. Leave blank on curated sets: they show gender · primary department from the set's fields."
     }
   ],
   "presets": [

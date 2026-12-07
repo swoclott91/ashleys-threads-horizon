@@ -1,0 +1,162 @@
+/* ------------------------------------------------------------------
+ * Curated Sets: one typographic hierarchy for every set surface
+ * (set page title, set cards, promotional tiles). docs/curated-sets.md.
+ *
+ *   MEN’S · WEEKENDWEAR      .at-set-eyebrow  small sans, uppercase, forest green
+ *   The Off-Duty Edit        .at-set-title    editorial serif, dominant
+ *   Relaxed essentials …     supporting line, body font, subdued
+ *   Shop the set →           CTA, body font, sentence case
+ *
+ * Fonts come from theme settings: --at-set-serif is the "Editorial serif"
+ * setting (loaded with font_face where this file is used), falling back to the
+ * heading font. No badge, pill or new colour.
+ * ------------------------------------------------------------------ */
+.at-set-eyebrow {
+  margin: 0;
+  font-family: var(--font-body--family);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--at-set-accent, var(--color-primary, #243e34));
+}
+
+.at-set-title {
+  margin: 0;
+  font-family: var(--at-set-serif, var(--font-heading--family));
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: var(--at-set-ink, var(--color-foreground));
+}
+
+/* ---------------------------------------------------------------- section */
+.at-curated-sets {
+  --at-set-accent: var(--at-curated-accent, #243e34);
+}
+
+.at-curated-sets__intro {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 40rem;
+  margin-block-end: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.at-curated-sets__intro--center {
+  margin-inline: auto;
+  text-align: center;
+  justify-items: center;
+}
+
+.at-curated-sets__heading {
+  font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem);
+}
+
+.at-curated-sets__copy {
+  margin: 0;
+  font-size: var(--font-size--md, 1rem);
+  line-height: 1.5;
+  color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text, 0.75));
+}
+
+.at-curated-sets__grid {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.75rem);
+  grid-template-columns: repeat(var(--at-curated-columns, 3), minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media screen and (max-width: 989px) {
+  .at-curated-sets__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 599px) {
+  .at-curated-sets__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.at-curated-sets__more {
+  display: flex;
+  margin-block-start: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.at-curated-sets__intro--center ~ .at-curated-sets__more {
+  justify-content: center;
+}
+
+/* ---------------------------------------------------------------- card */
+.at-set-card {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  overflow: hidden;
+  border: 1px solid var(--at-curated-line, #e7dbce);
+  border-radius: 14px;
+  background: var(--at-curated-card, #fffdf8);
+  color: inherit;
+  text-decoration: none;
+}
+
+.at-set-card__media {
+  aspect-ratio: var(--at-set-card-ratio, 4 / 5);
+  overflow: hidden;
+  background: #f6efe6;
+}
+
+.at-set-card__image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.at-set-card__body {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 1.25rem 1.25rem 1.5rem;
+}
+
+.at-set-card__title {
+  font-size: clamp(1.5rem, 1.25rem + 0.6vw, 1.75rem);
+}
+
+.at-set-card__line {
+  margin: 0;
+  font-size: var(--font-size--md, 1rem);
+  line-height: 1.45;
+  color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text, 0.75));
+}
+
+.at-set-card__cta {
+  margin-block-start: 0.5rem;
+  font-family: var(--font-body--family);
+  font-size: var(--font-size--sm, 0.875rem);
+  font-weight: 600;
+  color: var(--at-set-accent, #243e34);
+}
+
+.at-set-card:hover .at-set-card__cta,
+.at-set-card:focus-visible .at-set-card__cta {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.at-set-card:focus-visible {
+  outline: 2px solid var(--at-set-accent, #243e34);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .at-set-card:hover .at-set-card__image {
+    transform: scale(1.03);
+  }
+}

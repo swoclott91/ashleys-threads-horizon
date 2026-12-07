@@ -1,0 +1,75 @@
+{%- doc -%}
+  Ashley's Threads bundles: image for one included garment style.
+
+  Order of preference:
+  1. The bundle_component presentation entry's image override (for consistent,
+     garment-focused merchandising photography).
+  2. With prefer_garment: the garment-only (flat lay) photo of the first included color, from
+     that variant's custom.variant_gallery_images (the first whose alt text contains
+     "flat_front", else "flat", else a "form_front" ghost-mannequin shot).
+  3. The component product's variant image for the first included color.
+  4. The component product's featured image.
+  5. A neutral apparel placeholder.
+
+  @param {object} component - Entry from bundle.contents.components
+  @param {object} [item] - Matching bundle_component metaobject, if any
+  @param {object} component_product - The component product
+  @param {number} width - Largest rendered width in px
+  @param {string} sizes - The image sizes attribute
+  @param {string} [class] - Class for the img element
+  @param {string} [alt] - Alt text. Default: the product title
+  @param {boolean} [prefer_garment] - Prefer the garment-only photo (step 2). Default: false
+
+  @example
+  {% render 'at-bundle-component-image', component: component, item: item, component_product: p, width: 120, sizes: '60px' %}
+{%- enddoc -%}
+{%- liquid
+  assign image = item.image.value
+  if image == blank
+    assign first_fixed = component.fixed.first.options.first
+    if first_fixed
+      for value in component_product.options_by_name[first_fixed.name].values
+        if value.name == first_fixed.value
+          if prefer_garment
+            assign gallery = value.variant.metafields.custom.variant_gallery_images.value
+            assign flat = nil
+            assign form = nil
+            for media in gallery
+              assign media_alt = media.alt | downcase
+              if media_alt contains 'flat_front'
+                assign flat = media
+                break
+              elsif flat == nil and media_alt contains 'flat'
+                assign flat = media
+              elsif form == nil and media_alt contains 'form_front'
+                assign form = media
+              endif
+            endfor
+            if flat == nil and form
+              assign flat = form
+            endif
+            if flat
+              assign image = flat.preview_image | default: flat
+            endif
+          endif
+          if image == blank
+            assign image = value.variant.featured_image | default: value.variant.featured_media.preview_image
+          endif
+          break
+        endif
+      endfor
+    endif
+  endif
+  if image == blank
+    assign image = component_product.featured_image
+  endif
+  assign alt = alt | default: component_product.title
+  assign widths = width | times: 0.5 | ceil | append: ', ' | append: width
+  assign double = width | times: 2
+  assign widths = widths | append: ', ' | append: double
+-%}
+{%- if image != blank -%}
+  {{ image | image_url: width: double | image_tag: widths: widths, sizes: sizes, loading: 'lazy', alt: alt, class: class }}
+{%- else -%}
+  {{ 'product-apparel-1' | placeholder_svg_tag: class }}
+{%- endif -%}

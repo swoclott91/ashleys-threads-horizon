@@ -18,6 +18,14 @@
   %}
 {% endcapture %}
 
+{% capture media_details %}
+  {%- content_for 'block',
+    type: '_at-media-details',
+    id: 'media-details',
+    closest.product: closest.product
+  -%}
+{% endcapture %}
+
 {% capture additional_blocks %}
   {% content_for 'blocks' %}
 {% endcapture %}
@@ -32,6 +40,13 @@
     assign current_variant = product.selected_or_first_available_variant
     # Get the initial quantity based on quantity rules
     assign initial_quantity = current_variant.quantity_rule.min | default: 1
+
+    # Ashley's Threads bundles (Curated Sets): "Build your set" first, then Add to cart (assets/at-bundle-sticky.js).
+    assign at_bundle_sticky = false
+    assign at_bundle = product.metafields.bundle.contents.value
+    if at_bundle.total_quantity > 0 and section.settings.at_bundle_sticky != 'off'
+      assign at_bundle_sticky = true
+    endif
   %}
 
   <sticky-add-to-cart
@@ -41,6 +56,10 @@
     data-current-variant-id="{{ current_variant.id }}"
     data-initial-quantity="{{ initial_quantity }}"
     data-default-variant-title="{{ 'products.product.default_title' | t }}"
+    {% if at_bundle_sticky %}
+      data-at-bundle-sticky="{{ section.settings.at_bundle_sticky }}"
+      data-at-sizes-chosen="false"
+    {% endif %}
   >
     <div
       class="sticky-add-to-cart__bar color-custom-popover"
@@ -94,7 +113,11 @@
           class="sticky-add-to-cart__title"
           data-testid="sticky-product-title"
         >
-          {{ product.title | escape }}
+          {%- if at_bundle_sticky and section.settings.at_bundle_sticky_title != blank -%}
+            {{ section.settings.at_bundle_sticky_title | replace: '[count]', at_bundle.total_quantity | escape }}
+          {%- else -%}
+            {{ product.title | escape }}
+          {%- endif -%}
         </p>
         <div
           class="sticky-add-to-cart__variant"
@@ -116,9 +139,32 @@
         class="sticky-add-to-cart__price"
         data-testid="sticky-price-display"
       >
-        {% render 'price', product_resource: product, show_sale_price_first: true %}
+        {%- comment -%}
+          Bundles show only their price (no compare-at), matching the bundle template's price
+          blocks; member tier savings still show (snippets/price.liquid).
+        {%- endcomment -%}
+        {%- liquid
+          assign at_sticky_hide_compare = false
+          if product.metafields.bundle.contents != blank
+            assign at_sticky_hide_compare = true
+          endif
+        -%}
+        {% render 'price',
+          product_resource: product,
+          show_sale_price_first: true,
+          hide_compare_at: at_sticky_hide_compare
+        %}
       </div>
 
+      {%- if at_bundle_sticky -%}
+        <a
+          href="#at-bundle-config"
+          class="sticky-add-to-cart__choose button"
+          data-at-bundle-choose
+        >
+          {{- section.settings.at_bundle_sticky_choose | default: 'Build your set' | escape -}}
+        </a>
+      {%- endif -%}
       <button
         type="button"
         class="sticky-add-to-cart__button add-to-cart-button button"
@@ -178,6 +224,7 @@
   settings: section.settings,
   media_gallery: media_gallery,
   product_details: product_details,
+  media_details: media_details,
   additional_blocks: additional_blocks
 %}
 
@@ -449,6 +496,34 @@
       "id": "enable_sticky_add_to_cart",
       "label": "t:settings.enable_sticky_add_to_cart",
       "default": true
+    },
+    {
+      "type": "select",
+      "id": "at_bundle_sticky",
+      "label": "Bundle purchase bar",
+      "info": "Products with bundle contents only. Shows the bundle price and piece count with \"Build your set\" until every size has been picked, then Add to cart. Stays clear of the chat button.",
+      "options": [
+        { "value": "off", "label": "Theme default" },
+        { "value": "mobile", "label": "Phones" },
+        { "value": "all", "label": "All screens" }
+      ],
+      "default": "mobile",
+      "visible_if": "{{ section.settings.enable_sticky_add_to_cart }}"
+    },
+    {
+      "type": "text",
+      "id": "at_bundle_sticky_title",
+      "label": "Bundle bar title",
+      "info": "[count] becomes the number of pieces.",
+      "default": "[count]-piece set",
+      "visible_if": "{{ section.settings.enable_sticky_add_to_cart and section.settings.at_bundle_sticky != 'off' }}"
+    },
+    {
+      "type": "text",
+      "id": "at_bundle_sticky_choose",
+      "label": "Bundle bar size button",
+      "default": "Build your set",
+      "visible_if": "{{ section.settings.enable_sticky_add_to_cart and section.settings.at_bundle_sticky != 'off' }}"
     },
     {
       "type": "color",

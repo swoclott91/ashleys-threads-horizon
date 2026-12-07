@@ -1,0 +1,26 @@
+{%- doc -%}
+  The product media gallery's badge (snippets/product-card-badge). On products with bundle
+  contents the gallery's "Badge on bundles" setting can swap Sale for a label such as
+  "9-piece set", or show no badge (sold out still shows).
+
+  @param {object} product - The product shown in the gallery
+  @param {object} block_settings - The media gallery block's settings
+
+  @example
+  {% render 'at-gallery-badge', product: selected_product, block_settings: block_settings %}
+{%- enddoc -%}
+{%- liquid
+  assign badge_label = ''
+  assign hide_sale = false
+  assign bundle_count = product.metafields.bundle.contents.value.total_quantity
+  if bundle_count > 0 and block_settings.at_bundle_badge != blank and block_settings.at_bundle_badge != 'default'
+    assign hide_sale = true
+    if block_settings.at_bundle_badge == 'label'
+      assign badge_label = block_settings.at_bundle_badge_label | replace: '[count]', bundle_count
+    endif
+  endif
+-%}
+{%- comment -%} "None": no badge at all (tag badges would otherwise stand in for Sale). {%- endcomment -%}
+{%- unless hide_sale and badge_label == blank and product.available -%}
+  {% render 'product-card-badge', product: product, featured_label: badge_label, hide_sale: hide_sale %}
+{%- endunless -%}

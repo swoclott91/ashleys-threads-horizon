@@ -1,0 +1,686 @@
+{%- doc -%}
+  Ashley's Threads bundles: visual "what's included" cards, one per garment style, with every
+  included color of that style grouped on one card.
+
+  Quantities and colors come from bundle.contents, derived from the native bundle components
+  by scripts/sync-bundle-contents.cjs. Names, copy, details, fit notes, image overrides and
+  order come from the bundle.components presentation metaobjects; a style without one still
+  gets a card from its product data. Images default to the component product's variant image
+  for the first included color. Nothing here affects what is added to the cart.
+
+  Works for same-style multipacks (one card), coordinated outfits and mixed sets.
+  Renders nothing on products without bundle.contents.
+
+  @example
+  {% content_for 'block', type: 'at-bundle-showcase', id: 'bundle-showcase' %}
+{%- enddoc -%}
+{%- liquid
+  assign product = closest.product
+  if request.visual_preview_mode and product == blank
+    assign product = collections.all.products.first
+  endif
+  assign contents = product.metafields.bundle.contents.value
+  assign presentation = product.metafields.bundle.components.value
+
+  # Card order: presentation order first, then any native component without presentation.
+  capture ordered_ids
+    render 'at-bundle-order', product: product
+  endcapture
+  assign ordered_ids = ordered_ids | strip | split: ','
+
+  if block.settings.image_ratio == 'portrait'
+    assign image_ratio = '4 / 5'
+  else
+    assign image_ratio = '1 / 1'
+  endif
+-%}
+{%- liquid
+  # Desktop columns fitted to the number of styles: never more columns than cards, and one fewer
+  # than the setting when that leaves fewer empty places in the last row (6 cards: 3 + 3, not 4 + 2).
+  assign card_count = contents.components.size
+  assign columns = block.settings.columns_desktop
+  if card_count < columns
+    assign columns = card_count
+  elsif columns > 2
+    assign fewer = columns | minus: 1
+    assign empty_now = card_count | modulo: columns
+    if empty_now > 0
+      assign empty_now = columns | minus: empty_now
+    endif
+    assign empty_fewer = card_count | modulo: fewer
+    if empty_fewer > 0
+      assign empty_fewer = fewer | minus: empty_fewer
+    endif
+    if empty_fewer < empty_now
+      assign columns = fewer
+    endif
+  endif
+-%}
+{%- if card_count > 0 -%}
+  <div
+    class="at-bundle-showcase{% if card_count == 1 %} at-bundle-showcase--single{% endif %}"
+    style="--at-showcase-columns: {{ columns }}; --at-showcase-columns-mobile: {{ block.settings.columns_mobile }}; --at-showcase-ratio: {{ image_ratio }};"
+    {{ block.shopify_attributes }}
+  >
+    {%- if block.settings.heading != blank or block.settings.intro != blank -%}
+      <div class="at-bundle-showcase__header">
+        {%- if block.settings.heading != blank -%}
+          <h2 class="at-bundle-showcase__heading {{ block.settings.heading_preset }}">
+            {{- block.settings.heading | escape -}}
+          </h2>
+        {%- endif -%}
+        {%- if block.settings.intro != blank -%}
+          <div class="at-bundle-showcase__intro">{{ block.settings.intro }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <ul class="at-bundle-showcase__grid list-unstyled">
+      {%- for product_id_text in ordered_ids -%}
+        {%- liquid
+          assign component = nil
+          for candidate in contents.components
+            assign candidate_id_text = candidate.product_id | append: ''
+            if candidate_id_text == product_id_text
+              assign component = candidate
+              break
+            endif
+          endfor
+
+          assign item = nil
+          for candidate in presentation
+            assign candidate_id_text = candidate.product.value.id | append: ''
+            if candidate_id_text == product_id_text
+              assign item = candidate
+              break
+            endif
+          endfor
+
+          if item
+            assign component_product = item.product.value
+          else
+            assign component_product = all_products[component.handle]
+          endif
+          assign title = item.display_title.value | default: component.title
+
+          # Consumer label: "5 Work tees". Falls back to the display title.
+          if component.quantity == 1
+            assign label = item.summary_singular.value | default: title
+          else
+            assign label = item.summary_plural.value | default: item.summary_singular.value | default: title
+          endif
+          assign label = label | capitalize
+          assign details_limit = block.settings.details_limit
+
+          # Photos: the image opens every included colour; each colour chip opens its own.
+          assign photos = ''
+          if block.settings.show_photos
+            capture photos
+              render 'at-bundle-photo-data', component: component, component_product: component_product
+            endcapture
+            assign photos = photos | strip
+            if photos == '[]'
+              assign photos = ''
+            endif
+          endif
+        -%}
+        {%- if component -%}
+          <li class="at-bundle-showcase__card">
+            <div class="at-bundle-showcase__media">
+              {%- if photos != blank -%}
+                <button
+                  type="button"
+                  class="at-bundle-showcase__media-button at-bundle-photos"
+                  data-at-bundle-photos="{{ photos | escape }}"
+                  data-at-bundle-photos-title="{{ title | escape }}"
+                  data-at-bundle-photos-no-preview
+                  aria-haspopup="dialog"
+                  aria-label="{{ 'View photos: ' | append: title | escape }}"
+                >
+              {%- endif -%}
+              {%- render 'at-bundle-component-image',
+                component: component,
+                item: item,
+                component_product: component_product,
+                width: 600,
+                sizes: '(min-width: 990px) calc(100vw / 4), (min-width: 750px) calc(100vw / 2), 50vw',
+                alt: title,
+                class: 'at-bundle-showcase__image',
+                prefer_garment: block.settings.garment_images
+              -%}
+              {%- if photos != blank -%}
+                </button>
+              {%- endif -%}
+            </div>
+
+            <div class="at-bundle-showcase__body">
+              <h3 class="at-bundle-showcase__title">
+                <span class="at-bundle-showcase__count">{{ component.quantity }}</span>
+                <span class="at-bundle-showcase__label">{{ label | escape }}</span>
+              </h3>
+              {%- assign label_down = label | downcase -%}
+              {%- assign title_down = title | downcase -%}
+              {%- if title_down != label_down -%}
+                <p class="at-bundle-showcase__subtitle">{{ title | escape }}</p>
+              {%- endif -%}
+
+              {%- if block.settings.show_role and item.role.value != blank -%}
+                <p class="at-bundle-showcase__role">{{ item.role.value | escape }}</p>
+              {%- endif -%}
+
+              <ul
+                class="at-bundle-showcase__colors list-unstyled"
+                aria-label="Included colors"
+              >
+                {%- for group in component.fixed -%}
+                  {%- liquid
+                    assign swatch = nil
+                    assign group_label = group.options | map: 'value' | join: ' / '
+                    assign first_option = group.options.first
+                    if first_option
+                      for value in component_product.options_by_name[first_option.name].values
+                        if value.name == first_option.value
+                          assign swatch = value.swatch
+                          break
+                        endif
+                      endfor
+                    endif
+                  -%}
+                  {%- if group.options.size > 0 -%}
+                    {%- liquid
+                      assign color_photos = ''
+                      if photos != blank
+                        capture color_photos
+                          render 'at-bundle-photo-data', component: component, component_product: component_product, only: first_option.value
+                        endcapture
+                        assign color_photos = color_photos | strip
+                        if color_photos == '[]'
+                          assign color_photos = ''
+                        endif
+                      endif
+                    -%}
+                    <li class="at-bundle-showcase__color-item">
+                    {%- if color_photos != blank -%}
+                    <button
+                      type="button"
+                      class="at-bundle-showcase__color at-bundle-photos"
+                      data-at-bundle-photos="{{ color_photos | escape }}"
+                      data-at-bundle-photos-title="{{ title | escape }}"
+                      aria-haspopup="dialog"
+                      aria-label="{{ 'View photos: ' | append: title | append: ', ' | append: group_label | escape }}"
+                    >
+                    {%- else -%}
+                    <span class="at-bundle-showcase__color">
+                    {%- endif -%}
+                      <span
+                        class="at-bundle-showcase__swatch"
+                        aria-hidden="true"
+                        {% if swatch.image %}
+                          style="background-image: url({{ swatch.image | image_url: width: 40 }});"
+                        {% elsif swatch.color %}
+                          style="background-color: {{ swatch.color }};"
+                        {% endif %}
+                      ></span>
+                      {%- if component.fixed.size > 1 or group.quantity > 1 -%}
+                        <span class="at-bundle-showcase__color-qty">{{ group.quantity }}</span>
+                      {%- endif -%}
+                      {{ group_label | escape }}
+                    {%- if color_photos != blank -%}</button>{%- else -%}</span>{%- endif -%}
+                    </li>
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+
+              {%- if block.settings.show_details and item.details.value.size > 0 -%}
+                <ul class="at-bundle-showcase__details list-unstyled">
+                  {%- for detail in item.details.value -%}
+                    <li{% if forloop.index > details_limit %} class="at-bundle-showcase__detail--extra"{% endif %}>
+                      <span
+                        class="at-bundle-showcase__check"
+                        aria-hidden="true"
+                      >
+                        {{- 'icon-checkmark.svg' | inline_asset_content -}}
+                      </span>
+                      {{ detail | escape }}
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+
+              {%- if block.settings.show_fit_note and item.fit_note.value != blank -%}
+                <p class="at-bundle-showcase__fit">{{ item.fit_note.value | escape }}</p>
+              {%- endif -%}
+
+              {%- liquid
+                assign show_link = block.settings.show_links
+                if item and item.show_link.value == false
+                  assign show_link = false
+                endif
+              -%}
+              {%- if block.settings.show_source or show_link and component_product.url != blank -%}
+                <p class="at-bundle-showcase__source">
+                  {%- if block.settings.show_source -%}
+                    <span class="at-bundle-showcase__source-name">{{ component_product.title | escape }}</span>
+                  {%- endif -%}
+                  {%- if show_link and component_product.url != blank -%}
+                    <a
+                      class="at-bundle-showcase__link"
+                      href="{{ component_product.url }}"
+                      aria-label="{{ 'View ' | append: component_product.title | escape }}"
+                    >
+                      {{- block.settings.link_label | escape -}}
+                    </a>
+                  {%- endif -%}
+                </p>
+              {%- endif -%}
+            </div>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+
+{%- endif -%}
+
+{% stylesheet %}
+  .at-bundle-showcase {
+    display: grid;
+    gap: var(--gap-2xl, 2rem);
+    width: 100%;
+  }
+
+  .at-bundle-showcase__header {
+    display: grid;
+    gap: var(--gap-xs, 0.5rem);
+    max-width: 40rem;
+  }
+
+  .at-bundle-showcase__heading,
+  .at-bundle-showcase__intro p {
+    margin: 0;
+  }
+
+  .at-bundle-showcase__intro {
+    font-size: var(--font-size--lg, 1.125rem);
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text, 0.75));
+  }
+
+  .at-bundle-showcase__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--at-showcase-columns-mobile, 2), minmax(0, 1fr));
+    gap: var(--gap-2xl, 2rem) var(--gap-sm, 0.75rem);
+    margin: 0;
+  }
+
+  @media screen and (min-width: 750px) {
+    .at-bundle-showcase__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gap-3xl, 2.5rem) var(--gap-xl, 1.5rem);
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .at-bundle-showcase__grid {
+      grid-template-columns: repeat(var(--at-showcase-columns, 4), minmax(0, 1fr));
+    }
+  }
+
+  /* One style (a same-style multipack): one card, photo beside the text from tablet up, full width
+     on phones, instead of a lone card in a column of a wide grid. */
+  .at-bundle-showcase--single .at-bundle-showcase__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media screen and (max-width: 749px) {
+    .at-bundle-showcase--single .at-bundle-showcase__media {
+      max-inline-size: 22rem;
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .at-bundle-showcase--single .at-bundle-showcase__grid {
+      max-inline-size: 60rem;
+    }
+
+    .at-bundle-showcase--single .at-bundle-showcase__card {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      grid-template-rows: auto;
+      align-items: center;
+      gap: var(--gap-2xl, 2rem);
+    }
+  }
+
+  .at-bundle-showcase__card {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: var(--gap-md, 1rem);
+    min-width: 0;
+  }
+
+  .at-bundle-showcase__media {
+    aspect-ratio: var(--at-showcase-ratio, 1 / 1);
+    overflow: hidden;
+    border-radius: var(--style-border-radius-inputs, 0.5rem);
+    background: color-mix(in srgb, var(--color-background) 70%, #ffffff);
+  }
+
+  .at-bundle-showcase__media-button {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+
+  .at-bundle-showcase__media-button:focus-visible {
+    outline: 2px solid var(--at-pdp-accent, currentColor);
+    outline-offset: -2px;
+  }
+
+  .at-bundle-showcase__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .at-bundle-showcase__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs, 0.5rem);
+    min-width: 0;
+    font-size: var(--font-size--md, 1rem);
+    line-height: 1.45;
+  }
+
+  .at-bundle-showcase__body p {
+    margin: 0;
+  }
+
+  .at-bundle-showcase__title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4em;
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-size: var(--font-size--xl, 1.25rem);
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .at-bundle-showcase__count {
+    color: var(--at-pdp-accent, currentColor);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .at-bundle-showcase__subtitle {
+    margin-block-start: -0.25rem;
+    font-size: var(--font-size--sm, 0.875rem);
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text, 0.75));
+  }
+
+  .at-bundle-showcase__role {
+    font-size: var(--font-size--md, 1rem);
+  }
+
+  .at-bundle-showcase__colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0;
+  }
+
+  .at-bundle-showcase__color {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem 0.25rem 0.375rem;
+    border: 1px solid var(--at-pdp-line, rgb(var(--color-border-rgb) / 0.6));
+    border-radius: 999px;
+    font-size: var(--font-size--sm, 0.875rem);
+    line-height: 1.2;
+  }
+
+  button.at-bundle-showcase__color {
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  button.at-bundle-showcase__color:hover,
+  button.at-bundle-showcase__color:focus-visible {
+    border-color: var(--at-pdp-accent, currentColor);
+  }
+
+  .at-bundle-showcase__color-qty {
+    font-weight: 700;
+  }
+
+  .at-bundle-showcase__swatch {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background-color: rgb(var(--color-foreground-rgb) / 0.12);
+    background-size: cover;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18);
+  }
+
+  .at-bundle-showcase__details {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    font-size: var(--font-size--sm, 0.875rem);
+  }
+
+  .at-bundle-showcase__details li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .at-bundle-showcase__check {
+    display: inline-flex;
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-block-start: 0.2rem;
+    color: var(--at-pdp-accent, currentColor);
+  }
+
+  .at-bundle-showcase__check svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .at-bundle-showcase__fit {
+    font-size: var(--font-size--sm, 0.875rem);
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text, 0.75));
+  }
+
+  .at-bundle-showcase__source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    margin-block-start: auto;
+    padding-block-start: var(--padding-sm, 0.75rem);
+    border-block-start: 1px solid var(--at-pdp-line, rgb(var(--color-border-rgb) / 0.5));
+    font-size: var(--font-size--xs, 0.8125rem);
+    line-height: 1.35;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text, 0.75));
+  }
+
+  .at-bundle-showcase__link {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .at-bundle-showcase__link:hover,
+  .at-bundle-showcase__link:focus-visible {
+    color: var(--at-pdp-accent, currentColor);
+  }
+
+  @media screen and (max-width: 749px) {
+    .at-bundle-showcase__title {
+      font-size: var(--font-size--lg, 1.125rem);
+    }
+
+    .at-bundle-showcase__body {
+      font-size: var(--font-size--sm, 0.875rem);
+    }
+
+    .at-bundle-showcase__role {
+      font-size: var(--font-size--sm, 0.875rem);
+    }
+
+    .at-bundle-showcase:not(.at-bundle-showcase--single)[style*='--at-showcase-columns-mobile: 2'] .at-bundle-showcase__detail--extra {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "AT Bundle contents",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "One card per garment style. Quantities and colors come from the native bundle (bundle.contents); names, copy and order from the Bundle component presentation metafield."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What's included"
+    },
+    {
+      "type": "select",
+      "id": "heading_preset",
+      "label": "Heading style",
+      "options": [
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" }
+      ],
+      "default": "h3"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "Introduction"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Columns on desktop",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on mobile",
+      "info": "With two columns, mobile cards show only the first features.",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image shape",
+      "options": [
+        { "value": "square", "label": "Square" },
+        { "value": "portrait", "label": "Portrait" }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_role",
+      "label": "Show role in the set",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_details",
+      "label": "Show fabric and construction details",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "details_limit",
+      "label": "Features shown on mobile (two columns)",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "checkbox",
+      "id": "show_fit_note",
+      "label": "Show fit notes",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_photos",
+      "label": "Garment photos",
+      "info": "The image opens every included color's photos; each color previews on hover and opens its own photos.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "garment_images",
+      "label": "Garment-only images",
+      "info": "Uses the flat-lay photo from the first included color's variant gallery where there is one. A bundle component's own image always comes first.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_links",
+      "label": "Link to individual products",
+      "info": "Each garment's presentation entry can also turn its link off.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "default": "View product"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_source",
+      "label": "Show manufacturer product name",
+      "info": "Shown small, below the garment features.",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "AT Bundle contents"
+    }
+  ]
+}
+{% endschema %}
