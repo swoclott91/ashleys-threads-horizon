@@ -1,43 +1,6 @@
-# Access Threads – Theme Development Rules
+# Ashley's Threads theme - feature notes and upgrade procedure
 
-This repository is a fork of Shopify’s Horizon theme.
-The goal is to remain updateable with upstream Horizon releases
-while adding Access Threads–specific UI and behavior.
-
-## Core Principles
-
-- Prefer adding new files over modifying existing Horizon core files.
-- Keep diffs against upstream Horizon minimal and easy to rebase.
-- All Access Threads customizations must be clearly identifiable.
-
-## Custom Code Location Rules
-
-All Access Threads–specific code must follow these conventions:
-
-- **Sections**: `sections/at-*.liquid`
-- **Snippets**: `snippets/at-*.liquid`
-- **Assets**:
-  - `assets/at-*.js`
-  - `assets/at-*.css`
-- **Templates**:
-  - Custom JSON templates such as:
-    - `product.access-threads.json`
-    - `page.access-threads-*.json`
-
-Do not place Access Threads logic directly inside core Horizon sections unless explicitly instructed.
-
-## Editing Existing Horizon Files
-
-If modification of an existing Horizon file is required:
-
-- Keep changes minimal and localized.
-- Surround custom logic with clear comments:
-
-```liquid
-{%- comment -%} AT CUSTOM: description of change {%- endcomment -%}
-...
-{%- comment -%} /AT CUSTOM {%- endcomment -%}
-```
+Start at `AGENTS.md`. The general rules that used to open this file (principles, where custom code goes, `AT CUSTOM` markers) are in `_shared/customizations.md`. Store targeting and upload order are in `_shared/theme-facts.md`. What remains here moves next into a feature map and an upgrade pipeline.
 
 ## Upstream Update Process
 
@@ -54,7 +17,7 @@ upstream  https://github.com/Shopify/horizon.git
 3. Sync local `main` with `origin/main` first (`git pull`)
 4. Create a backup branch: `git branch dev-backup-pre-vX.Y.Z`
 5. Merge: `git merge upstream/main --no-commit`
-6. Restore AT Cursor rules if upstream deleted `.cursor/`: `git checkout HEAD -- .cursor/rules/`
+6. Restore the agent files if upstream deleted or changed them: `git checkout HEAD -- AGENTS.md CLAUDE.md _shared/ _templates/ .cursor/rules/`
 7. Resolve conflicts in AT-modified core files (see below)
 8. Migrate `config/settings_data.json` color palette when crossing Horizon v4.0.0+ (see **Horizon v4 color palette**)
 9. Commit: `git commit -m "feat: merge upstream Horizon vX.Y.Z"`
@@ -63,7 +26,7 @@ upstream  https://github.com/Shopify/horizon.git
 
 Learnings from merging `upstream/main` (4.1.1 → 4.1.5):
 
-- **`.cursor/` removed upstream:** Shopify deleted the entire `.cursor/` tree. Always restore `.cursor/rules/` from HEAD before committing (keeps `access-threads.md`, accessibility rules, commit-message rules, etc.).
+- **`.cursor/` removed upstream:** Shopify deleted the entire `.cursor/` tree. Always restore the agent files from HEAD before committing (see step 6).
 - **Hover CSS relocated:** Card hover effects left `assets/base.css` for `snippets/card-hover-effect-styles.liquid` (rendered from `layout/theme.liquid`). Prefer upstream `base.css` here — do not re-paste the old hover media query.
 - **`calculateHeaderGroupHeight`:** Take upstream (`offsetHeight` + transparent-header add-back). AT mega-panel positioning still uses its own `#updatePanelTop` logic.
 - **`snippets/card-gallery.liquid`:** Upstream added a single-media fast path. Re-apply the AT **carousel-off** short-circuit on the multi-media branch (skip `where`/`map`/`reject`/`concat` over all media when `product_card_carousel` is false).
@@ -76,31 +39,16 @@ Learnings from merging `upstream/main` (4.1.1 → 4.1.5):
 
 Upstream removed global `color_schemes` in favor of `settings.color_palette` (5 slots) plus `palette_*` overrides and per-section `background_color` / `text_color` pickers.
 
-- **Access Threads discount bar:** inherits parent surface colors (drawer / cart / product). Do not reintroduce a fixed `color-custom-at-discount-progress` / `contrast-override` palette or `at_discount_progress_color_scheme`.
+- **AT discount bar:** inherits parent surface colors (drawer / cart / product). Do not reintroduce a fixed `color-custom-at-discount-progress` / `contrast-override` palette or `at_discount_progress_color_scheme`.
 - **Cart drawer:** lives in `snippets/cart-drawer.liquid` + `sections/cart-drawer-section.liquid`; header trigger is only a button in `snippets/header-actions.liquid`.
 - **Product badges:** `snippets/product-card-badge.liquid` uses `color-custom-badge-sale` / `color-custom-badge-sold-out` (not scheme IDs).
 - **No `color_scheme` settings:** Horizon v4 removed the global color scheme system. Do not leave `"type": "color_scheme"` in `config/settings_schema.json` or any block/section schema — Shopify will fail theme upload and the editor will 404. Use `background_color` / `text_color` + `contrast-override` (see `blocks/_header-menu.liquid`) or global classes `color-custom-popover` / `color-custom-drawer`.
 - **Template JSON cleanup:** Remove stale `color_scheme`, `inherit_color_scheme`, and `home_color_scheme` keys from all `templates/*.json` and `sections/*-group.json`. Script: `scripts/migrate-v4-color-schemes.py`.
 - **AT menu block:** `blocks/_at-menu.liquid` mirrors `_header-menu.liquid` color pickers; mobile drawer uses `color-custom-drawer`.
-- **GitHub theme sync upload order:** Shopify's GitHub integration can validate files before their dependencies finish uploading. Common failures:
-  - Template JSON before section liquid (`Section type 'section' does not refer to an existing section file`)
-  - Section liquid before block liquid (`invalid block type "email-signup": undefined block type`)
-  - Parent block preset before child block schema updates (`invalid block type "at-discount-progress": undefined setting 'style_class'`) — GitHub sync validated `at-buy-buttons` against the **already-deployed** child schema. Fix: push child blocks first (`blocks/at-discount-progress.liquid`, `blocks/at-bulk-add-to-cart.liquid`, `blocks/_at-buy-buttons-form.liquid`), then `blocks/at-buy-buttons.liquid`; or re-push the parent alone after the child succeeded. Prefer omitting new setting keys from parent presets when the child already has a schema `default`.
-  **Workaround:** push in ordered commits — (1) `blocks/*.liquid` dependencies, (2) `sections/*.liquid`, (3) template/group `.json`. Or use Shopify CLI 4.x with `shopify.theme.toml` (always `-e ashleys` in this repo):
-
-  ```bash
-  shopify theme push -e ashleys --only "config/*"
-  shopify theme push -e ashleys --only "blocks/*"
-  shopify theme push -e ashleys --only "sections/*" --only "snippets/*" --only "layout/*"
-  shopify theme push -e ashleys --only "templates/*" --only "assets/*" --only "locales/*"
-  shopify theme push -e ashleys
-  ```
-
-  Config must go first — block schemas use `{{ settings.color_palette.* }}` defaults that require `color_palette` in `settings_schema.json`.
-
+- **GitHub theme sync upload order:** see `_shared/theme-facts.md`.
 - **Mixed v3/v4 on live theme:** GitHub sync can leave **v4 config** (`color_palette` in `settings_data` / `settings_schema`) while **some block files stay on v3** (still declare `"type": "color_scheme"`). Shopify then shows *"color schemes must be defined in settings_data and settings_schema"* and the theme editor 404s. Known stale files on Ashley's main (2026-06): `blocks/email-signup.liquid`, `blocks/_search-input.liquid`. Fix: push v4 blocks via CLI (`shopify theme push -e ashleys-main --only "blocks/*" --allow-live`) or re-sync blocks after config.
 
-- **CLI store targeting:** Ashley's Threads is `ashleys-threads-3.myshopify.com` (live main `#187518812435`, dev-v4-upgrade `#187741045011`). Access Threads is a separate store — never run bare `shopify theme push` without `-e ashleys` or `-e ashleys-main`. See root `shopify.theme.toml`.
+- **CLI store targeting:** theme IDs and environments live only in `shopify.theme.toml`; see `_shared/theme-facts.md`.
 
 - **Horizon v4 theme events (breaking):** Upstream removed `CartAddEvent`, `CartUpdateEvent`, `VariantUpdateEvent`, and `ThemeEvents.cartUpdate` / `variantUpdate` / `discountUpdate` from `assets/events.js`. Cart/product listeners must use `@shopify/events` (`CartLinesUpdateEvent`, `ProductSelectEvent`, `StandardEvents.cartLinesUpdate`, etc. — see `product-form.js` / `cart-icon.js`). AT scripts that still imported the old names (`at-bulk-grid.js`, `at-discount-progress.js`, `wagner-fe.js`) **failed to load as ES modules**, so the bulk modal opened (Liquid + `dialog.js`) but the grid never rendered. After fixing imports, bump the `?v=` cache-buster on `at-bulk-grid.js` script tags.
 
@@ -171,7 +119,7 @@ When resolving conflicts, preserve both the upstream changes and the AT customiz
 - **Transparent header + popup nav items:** `.header[transparent]` defaults `--closed-underlay-height: 0px`. Only `:has(.menu-list__link:not([aria-haspopup]):hover)` set it to `100%` (plain links). Items with `aria-haspopup` matched the mega-menu `:has()` block without `--closed-underlay-height`, so the bar stayed visually transparent until Horizon’s `header-menu` JS set `--full-open-header-height` — which **AT Products** never triggers. Add `--closed-underlay-height: 100%` to that mega-menu `:has()` group in `header.liquid`.
 - **AT mega panel `top`:** `Math.min(#header-component.bottom, max visible .header__row bottom)`; subtract **`at-brands-panel::after`** bridge (or `--header-padding`); when the announcement bar stacks above the header (`header.top` not flush to viewport top, bar ends at/above `header.top`), subtract **`padding-top + padding-bottom`** on **`#header-group .announcement-bar`**. Skip that inset when **`header.top < ~4px`** (sticky flush). Else **`Math.min(nav, row, trigger)`** fallback. Re-run **`#updatePanelTop`** after layout changes. Seam overlap **`max(2, 1 + borderBottomWidth)`**. Dropdown **`z-index: calc(var(--layer-header-menu) + 1)`**.
 - **Active top-nav indicator:** No caret on mega / dropdown triggers. Underline `.menu-list__link-title` on host `:hover` / `[data-open]` / `:focus-within` (and `aria-expanded="true"`) so the active tab shows even if open is a frame late. Do **not** use `::after` on `.menu-list__link` — Horizon uses that for the mega-menu hover bridge. Tighter `padding-inline` keeps category labels closer.
-- **Custom theme icons:** Adding a picker option requires all of: **`snippets/icon.liquid`** (`when` case + paths), **`snippets/icon-or-image.liquid`** (non-`0 0 20 20` viewBox if paths exceed 20×20), **`blocks/icon.liquid`** and **`blocks/_accordion-row.liquid`** schema options, and **`locales/en.default.schema.json`** → `options.fast_truck` (use `t:options.<key>` with no spaces). Edits under **`.shopify-remote-main/`** are not deployed — change the repo root files. Category mega-menu icons only need the `icon.liquid` `when` case (name referenced from AT Menu category blocks).
+- **Custom theme icons:** Adding a picker option requires all of: **`snippets/icon.liquid`** (`when` case + paths), **`snippets/icon-or-image.liquid`** (non-`0 0 20 20` viewBox if paths exceed 20×20), **`blocks/icon.liquid`** and **`blocks/_accordion-row.liquid`** schema options, and **`locales/en.default.schema.json`** → `options.fast_truck` (use `t:options.<key>` with no spaces). Category mega-menu icons only need the `icon.liquid` `when` case (name referenced from AT Menu category blocks).
 - **AT nav + `menu-list__link`:** In the header block, links use both classes. **`blocks/_header-menu.liquid`** sets `.menu-list__link { flex-direction: column }` for the mega-menu bridge; override with **`.menu-list__link.at-menu__nav-link { flex-direction: row }`** in `at-menu.css`.
 
 ## Troubleshooting: Dev theme missing JSON templates (e.g. product)
