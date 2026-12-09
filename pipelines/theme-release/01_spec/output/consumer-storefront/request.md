@@ -1,0 +1,5 @@
+# Request - consumer storefront for Curated Sets and the two men's departments
+
+Owner brief, 2026-12-08 (ICM thread "Close men's Weekendwear and Workwear gaps"): bring the storefront scope back for separate approval. Prioritize the Curated Sets landing page and the business-first homepage's permanent "Better together. Easier to shop." bento for visitors whose intent is unknown. Then configure a simple consumer collection page for each department with a short intro, garment shortcuts, a dedicated set feature, one shopping guide and the native filterable grid. Reuse existing sections and settings. Show desktop and mobile previews before asking for release authorization.
+
+Collections built unpublished 2026-12-09: Men's Weekendwear `533065892115`, Men's Workwear `533065924883` ([ICM record](https://github.com/swoclott91/ashleys-threads-icm/blob/claude/project-thread-tn1wrt/records/2026-12-09-mens-department-collections/CONTEXT.md)). Page design: [consumer collection experience](https://github.com/swoclott91/ashleys-threads-icm/blob/claude/project-thread-tn1wrt/pipelines/collection-page/02_plan/output/consumer-collection-experience.md).
