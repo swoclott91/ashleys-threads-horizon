@@ -1,4 +1,4 @@
-draft
+approved (owner, 2026-12-09, decision card "Approve and fix RA7401B category")
 
 # Preview - consumer storefront
 
@@ -26,7 +26,7 @@ Screenshots (1440 and 390 wide) are in the project files, `consumer-storefront-p
 
 ## Anything wrong
 
-- **RA7401B is categorised as Pants (aa-1-12)**, so Weekendwear "Shorts" misses it and "Pants & joggers" includes it. Fix: set its category to Shorts. Not done; a product write needs its own OK.
+- **RA7401B category fixed 2026-12-09** (owner-approved): moved from Pants (aa-1-12) to Shorts (aa-1-14), so it now appears under Weekendwear "Shorts" and no longer under "Pants & joggers".
 - Category data is uneven elsewhere: shorts sit in two categories, hoodies in two, and CS450's product type is "Hats" (category is right). Shortcuts list every category involved, so they work today.
 - The set card shows no price. That is the current `at-set-card` design, not this change.
 - Unrelated, already on the dev theme: the 404 page's "Discover something new" shows a Liquid error (`product-list` line 39, not paginateable).
