@@ -1,6 +1,6 @@
 # 03_preview - see it on a real theme
 
-One job: put the change on a theme the owner can look at.
+One job: put the change on a theme the owner can look at, without changing the live theme.
 
 ## Inputs
 - Working (this run): `../02_build/output/build.md`, `../01_spec/output/spec.md`
@@ -10,9 +10,9 @@ One job: put the change on a theme the owner can look at.
 Do NOT load: the standards folders, feature cards.
 
 ## Process
-1. Pre-launch: after the PR merges into `dev`, Shopify's sync updates the dev theme; or push the branch with `-e ashleys-dev`.
-2. Public: merge `dev` into `staging`; Shopify's sync updates the staging theme.
-3. Never run a push without an `-e ashleys*` environment. Follow the upload order.
+1. Pre-launch: the dev theme is live, so merging into `dev` publishes the change. Preview before the merge on a review theme: duplicate the live dev theme, push only the branch's changed files to the duplicate, and check each file against git (see [owner review](https://github.com/swoclott91/ashleys-threads-icm/blob/main/_shared/owner-review.md#which-theme-to-preview)). Never push a branch to `-e ashleys-dev`; that is the live theme.
+2. Public: merge `dev` into `staging`; Shopify's sync updates the staging theme (`-e ashleys-staging`).
+3. Never run a push without an `-e ashleys*` environment, and check which theme it targets in `shopify.theme.toml` first. Follow the upload order.
 4. Walk the checks from the spec, desktop and mobile, and record the preview link.
 
 ## Outputs

@@ -1,5 +1,7 @@
-# Ashley's Threads — use: shopify theme <command> -e ashleys
-# Access Threads is a separate store; never push without -e ashleys in this repo.
+# Ashley's Threads — always pass an environment: shopify theme <command> -e <env>
+# Pre-launch (since 2026-12-09) ashleys-dev is the LIVE theme. ashleys targets the old
+# dev-v4-upgrade theme, not the live one. See _shared/theme-facts.md.
+# Access Threads is a separate store; never push without an -e ashleys* environment in this repo.
 
 [environments.ashleys]
 store = "ashleys-threads-3.myshopify.com"
