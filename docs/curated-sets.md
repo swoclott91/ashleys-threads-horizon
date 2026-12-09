@@ -37,7 +37,8 @@ cards show the product title and no eyebrow.
   `bundle.display_name` and collections with template suffix `curated-sets`.
 - `sections/at-curated-sets`: a row of set cards from a product picker. Presets: department
   ("Shop Curated Sets") and feature ("Curated by Ashley’s Threads" / "Better together. Easier
-  to shop." / "Explore curated sets"). Used for the featured set on department pages.
+  to shop." / "Explore curated sets").
+- `sections/main-collection` (AT CUSTOM): "Lead set card" puts one set first in the grid with `at-set-card`. Hidden when a filter or non-default sort is active, so a quick filter shows only garments.
 - `blocks/at-product-title`: on a product with `bundle.display_name`, eyebrow above the heading
   (outside the `h1`, so the heading is the set name alone) and the name in the editorial serif.
 - `assets/at-curated-sets.css`: `.at-set-eyebrow` (body font, 0.75rem, medium, 0.08em tracking,
@@ -52,7 +53,7 @@ cards show the product title and no eyebrow.
 |---|---|
 | `/pages/curated-sets` (`page.curated-sets`) | Intro, then a "Men’s Sets" and a "Women’s Sets" slider (Horizon `product-list`, carousel, product cards with price), each with "Shop all men’s / women’s" at the top right, then department links |
 | `/collections/mens-curated-sets`, `/collections/womens-curated-sets` | Manual collections of the active sets, template `collection.curated-sets` (breadcrumb, intro, grid, no filters). The sliders read these, so a new set appears once it is added to its collection |
-| Department pages | One featured set (`at-curated-sets`, `at-set-card`) |
+| Department pages | The department's set as the first card in the product grid (`main-collection` setting "Lead set card", `at-set-card`). Shown on the unfiltered, default-sorted first page only |
 
 ## Copy on the set page
 
