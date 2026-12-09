@@ -1,0 +1,296 @@
+.at-bo-guest {
+  --at-bo-ink: #103823;
+  --at-bo-green: #174532;
+  --at-bo-cream: #fff0d7;
+  --at-bo-sand: #f1e7da;
+  --at-bo-line: rgb(239 227 200 / 0.85);
+  --at-bo-radius: var(--style-border-radius-popover, 12px);
+  display: grid;
+  gap: 16px;
+  color: var(--at-bo-ink);
+}
+
+.at-bo-guest__intro {
+  max-width: 52rem;
+  margin: 0;
+  font-size: clamp(1rem, 1.3vw, 1.1875rem);
+  line-height: 1.4;
+}
+
+.at-bo-guest__steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media screen and (min-width: 990px) {
+  /* Same 40 / 30 / 30 split as the homepage bento. */
+  .at-bo-guest__steps {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 3fr);
+  }
+}
+
+.at-bo-guest__step {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: clamp(20px, 2.3vw, 32px);
+  border-radius: var(--at-bo-radius);
+  background: var(--at-bo-sand);
+  color: var(--at-bo-ink);
+}
+
+.at-bo-guest__step > p,
+.at-bo-guest__body p {
+  margin: 0;
+}
+
+.at-bo-guest__number {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.at-bo-guest__heading {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.5rem, 2.2vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.at-bo-guest__body {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+/* Step 1: the homepage membership card's green, dashed inner line and monogram. */
+.at-bo-guest__step--join {
+  --button-context-focus-color: var(--at-bo-cream);
+  /* Read inside the form's shadow root by assets/at-join-form.js. */
+  --at-join-field-bg: var(--at-bo-cream);
+  --at-join-field-ink: var(--at-bo-green);
+  background: var(--at-bo-green);
+  color: var(--at-bo-cream);
+}
+
+.at-bo-guest__step--join::after {
+  position: absolute;
+  z-index: -1;
+  inset: 8px;
+  border: 2px dashed var(--at-bo-line);
+  border-radius: max(5px, calc(var(--at-bo-radius) - 4px));
+  content: '';
+  pointer-events: none;
+}
+
+.at-bo-guest__monogram {
+  position: absolute;
+  inset-block-start: clamp(18px, 1.9vw, 28px);
+  inset-inline-end: clamp(18px, 1.9vw, 28px);
+  inline-size: clamp(40px, 4.6vw, 64px);
+  color: #efe3c8;
+  pointer-events: none;
+}
+
+.at-bo-guest__monogram svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.at-bo-guest__step--join .at-bo-guest__heading {
+  max-width: 14ch;
+}
+
+.at-bo-guest__join {
+  width: 100%;
+  margin-block-start: auto;
+}
+
+/* Shopify Forms renders after load and grows; the Shop sign-in arrives last, at the top.
+   Reserve the finished height and anchor the form to the bottom, as on the homepage card. */
+.at-bo-guest__join .shopify-app-block {
+  align-content: end;
+  min-height: var(--at-bo-form-height, 320px);
+}
+
+.at-bo-guest__signin {
+  align-self: center;
+  font-size: 1rem;
+}
+
+.at-bo-guest__signin a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* Step 2 example: one product with hearted colors. */
+.at-bo-guest__example {
+  display: grid;
+  grid-template-columns: minmax(84px, 38%) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  align-self: stretch;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f9f2e8;
+}
+
+.at-bo-guest__example img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.at-bo-guest__example-copy {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.at-bo-guest__example-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.at-bo-guest__swatches {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.at-bo-guest__swatch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
+.at-bo-guest__swatch-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.at-bo-guest__swatch .swatch {
+  --pill-width: 2.25rem;
+  flex: 0 0 auto;
+}
+
+.at-bo-guest__heart {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  color: var(--at-bo-ink);
+}
+
+.at-bo-guest__heart svg {
+  width: 100%;
+  height: 100%;
+}
+
+.at-bo-guest__swatch.is-saved .at-bo-guest__heart path {
+  fill: currentColor;
+}
+
+.at-bo-guest__cta {
+  margin-block-start: auto;
+}
+
+/* Step 3 example: rows as the signed-in page shows them. */
+.at-bo-guest__rows {
+  display: grid;
+  gap: 8px;
+  align-self: stretch;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.at-bo-guest__row {
+  display: grid;
+  grid-template-columns: 18px 48px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f9f2e8;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.at-bo-guest__row img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.at-bo-guest__row-title {
+  align-self: end;
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.at-bo-guest__check,
+.at-bo-guest__row img {
+  grid-row: 1 / span 2;
+}
+
+.at-bo-guest__check {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--at-bo-ink);
+  border-radius: 4px;
+}
+
+.at-bo-guest__check.is-checked {
+  background: var(--at-bo-ink) center / 12px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.2 4.8 9 10 3.4' fill='none' stroke='%23fff0d7' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.at-bo-guest__tag {
+  grid-column: 3;
+  justify-self: start;
+  padding: 3px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}

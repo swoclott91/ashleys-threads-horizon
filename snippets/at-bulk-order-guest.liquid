@@ -1,0 +1,124 @@
+{%- doc -%}
+  Bulk order page, signed-out guests: three steps that explain bulk ordering, with the
+  homepage's membership sign-up form in step 1.
+
+  1. Join free or sign in: green card (same look as the homepage "maker's advantage" card) with
+     the "Become a member" block (blocks/at-join-card.liquid), which holds the Shopify Forms app
+     block, then "Already a Member? Sign in" back to this page.
+  2. Heart your colors: an example product with its first color swatches, two of them hearted,
+     and a link to browse.
+  3. Build one order: example rows labelled Past purchase / Favorite, as they appear on this page
+     once signed in.
+
+  The examples in steps 2 and 3 are pictures of the flow, not controls: aria-hidden, no links.
+  Rendered by sections/at-multi-style-bulk-order.liquid; copy comes from that section's settings.
+
+  @param {string} join - Rendered "Become a member" block (the static `join` block)
+  @param {object} settings - The section's settings
+  @param {string} return_path - Path to come back to after signing in
+{%- enddoc -%}
+{%- liquid
+  assign s = settings
+  assign at_examples = s.guest_example_products
+  assign at_first = at_examples | first
+  assign at_return = return_path | url_encode
+  assign at_login_url = routes.storefront_login_url | append: '?return_to=' | append: at_return
+-%}
+{{ 'at-bulk-order-guest.css' | asset_url | stylesheet_tag }}
+<div class="at-bo-guest">
+  {%- if s.guest_intro != blank -%}
+    <p class="at-bo-guest__intro">{{ s.guest_intro | escape }}</p>
+  {%- endif -%}
+
+  <ol class="at-bo-guest__steps" role="list">
+    <li class="at-bo-guest__step at-bo-guest__step--join">
+      <span class="at-bo-guest__monogram" aria-hidden="true">
+        {{- 'at-monogram.svg' | inline_asset_content -}}
+      </span>
+      <p class="at-bo-guest__number"><span class="visually-hidden">Step </span>1</p>
+      <h2 class="at-bo-guest__heading">{{ s.guest_step1_heading | escape }}</h2>
+      {%- if s.guest_step1_body != blank -%}
+        <div class="at-bo-guest__body">{{ s.guest_step1_body }}</div>
+      {%- endif -%}
+      <div class="at-bo-guest__join">{{ join }}</div>
+      <p class="at-bo-guest__signin">
+        {{ s.guest_signin_prompt | escape }}
+        <a href="{{ at_login_url }}">{{ s.guest_signin_label | default: 'Sign in' | escape }}</a>
+      </p>
+    </li>
+
+    <li class="at-bo-guest__step">
+      <p class="at-bo-guest__number"><span class="visually-hidden">Step </span>2</p>
+      <h2 class="at-bo-guest__heading">{{ s.guest_step2_heading | escape }}</h2>
+      {%- if s.guest_step2_body != blank -%}
+        <div class="at-bo-guest__body">{{ s.guest_step2_body }}</div>
+      {%- endif -%}
+      {%- if at_first -%}
+        <div class="at-bo-guest__example at-bo-guest__example--heart" aria-hidden="true">
+          {%- if at_first.featured_image -%}
+            {{
+              at_first.featured_image
+              | image_url: width: 400
+              | image_tag: widths: '160, 240, 400', sizes: '(min-width: 990px) 9vw, 30vw', loading: 'lazy', alt: ''
+            }}
+          {%- endif -%}
+          <div class="at-bo-guest__example-copy">
+            <p class="at-bo-guest__example-title">{{ at_first.title | escape }}</p>
+            {%- for option in at_first.options_with_values -%}
+              {%- assign at_option_name = option.name | strip | downcase -%}
+              {%- if at_option_name == 'color' or at_option_name == 'colour' -%}
+                <ul class="at-bo-guest__swatches" role="list">
+                  {%- for value in option.values limit: 4 -%}
+                    <li class="at-bo-guest__swatch{% if forloop.index0 < 2 %} is-saved{% endif %}">
+                      {% render 'swatch', swatch: value.swatch, mode: 'pill' %}
+                      <span class="at-bo-guest__swatch-name">{{ value.name | escape }}</span>
+                      <span class="at-bo-guest__heart">{% render 'at-favorite-color-heart' %}</span>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+                {%- break -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- endif -%}
+      {%- if s.guest_step2_link != blank and s.guest_step2_link_label != blank -%}
+        <a class="button-secondary at-bo-guest__cta" href="{{ s.guest_step2_link }}">
+          {{- s.guest_step2_link_label | escape -}}
+        </a>
+      {%- endif -%}
+    </li>
+
+    <li class="at-bo-guest__step">
+      <p class="at-bo-guest__number"><span class="visually-hidden">Step </span>3</p>
+      <h2 class="at-bo-guest__heading">{{ s.guest_step3_heading | escape }}</h2>
+      {%- if s.guest_step3_body != blank -%}
+        <div class="at-bo-guest__body">{{ s.guest_step3_body }}</div>
+      {%- endif -%}
+      {%- if at_examples != blank -%}
+        <ul class="at-bo-guest__rows" role="list" aria-hidden="true">
+          {%- for at_p in at_examples limit: 3 -%}
+            <li class="at-bo-guest__row">
+              <span class="at-bo-guest__check{% if forloop.index0 < 2 %} is-checked{% endif %}"></span>
+              {%- if at_p.featured_image -%}
+                {{
+                  at_p.featured_image
+                  | image_url: width: 160
+                  | image_tag: widths: '80, 160', sizes: '56px', loading: 'lazy', alt: ''
+                }}
+              {%- endif -%}
+              <span class="at-bo-guest__row-title">{{ at_p.title | escape }}</span>
+              <span class="at-bo-guest__tag">
+                {%- if forloop.index0 == 1 -%}
+                  {{- 'at_bulk_order.source_favorite' | t -}}
+                {%- else -%}
+                  {{- 'at_bulk_order.source_purchase' | t -}}
+                {%- endif -%}
+              </span>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </li>
+  </ol>
+</div>

@@ -2,7 +2,48 @@
   "sections": {
     "bulk_order": {
       "type": "at-multi-style-bulk-order",
-      "settings": {}
+      "blocks": {
+        "join": {
+          "type": "at-join-card",
+          "name": "Become a member",
+          "static": true,
+          "settings": {
+            "label": "Become a free Member",
+            "display": "inline",
+            "style_class": "button-secondary"
+          },
+          "blocks": {
+            "join_form": {
+              "type": "shopify://apps/forms/blocks/inline/8744a304-fcb1-4347-b211-bb6b4759a76a",
+              "settings": {
+                "form_id": "1288344",
+                "text_color": "#fff0d7",
+                "button_background_color": "#fff0d7",
+                "button_label_color": "#174532",
+                "links_color": "#fff0d7",
+                "errors_color": "#ffc2b3",
+                "text_alignment": "center",
+                "form_alignment": "center",
+                "padding_top": 0,
+                "padding_bottom": 0,
+                "padding_right": 0,
+                "padding_left": 0
+              }
+            }
+          },
+          "block_order": [
+            "join_form"
+          ]
+        }
+      },
+      "settings": {
+        "guest_step2_link": "shopify://collections/all",
+        "guest_example_products": [
+          "comfort-colors-1717-heavyweight-ring-spun-tee",
+          "gildan-18500-heavy-blend-hooded-sweatshirt",
+          "richardson-112-trucker-cap"
+        ]
+      }
     }
   },
   "order": [

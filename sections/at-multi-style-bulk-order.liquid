@@ -30,6 +30,10 @@
   top of assets/at-multi-style-bulk-order.js. Sizes per color come from
   sections/at-bulk-color-data.liquid.
 
+  Signed-out guests: three steps that explain bulk ordering (snippets/at-bulk-order-guest.liquid),
+  with the homepage's membership sign-up form in step 1 through the static `join` block
+  (blocks/at-join-card.liquid holding the Shopify Forms app block, set in the page template).
+
   URL parameters (handled in the scripts; Liquid cannot read the query string):
   - `?tab=purchase` / `?tab=favorite`: open with that tab shown. Only filters, selects nothing.
   - `?reorder=<order ID or name>`: Review & reorder. The dialog loads the order's lines from
@@ -251,21 +255,8 @@
     {%- endif -%}
 
     {%- if at_signed_in == false and at_preview == false -%}
-      <div class="at-msbo__state">
-        <h2 class="h4">{{ 'at_bulk_order.guest_heading' | t }}</h2>
-        <p>{{ 'at_bulk_order.guest_body' | t }}</p>
-        <div class="at-msbo__state-actions">
-          {%- if shop.customer_accounts_enabled -%}
-            {{ shop | login_button }}
-          {%- endif -%}
-          <a
-            class="button{% if shop.customer_accounts_enabled %} button-secondary{% endif %}"
-            href="{{ routes.storefront_login_url }}?return_to={{ request.path | url_encode }}"
-          >
-            {{- 'actions.log_in' | t -}}
-          </a>
-        </div>
-      </div>
+      {%- capture at_guest_join -%}{% content_for 'block', type: 'at-join-card', id: 'join' %}{%- endcapture -%}
+      {%- render 'at-bulk-order-guest', join: at_guest_join, settings: section.settings, return_path: request.path -%}
     {%- elsif at_count_all == 0 -%}
       <div class="at-msbo__state">
         <h2 class="h4">{{ 'at_bulk_order.empty_heading' | t }}</h2>
@@ -537,6 +528,32 @@
       "type": "text",
       "id": "heading",
       "label": "Heading when the page has no title"
+    },
+    {
+      "type": "header",
+      "content": "Signed-out guests"
+    },
+    {
+      "type": "paragraph",
+      "content": "Guests see three steps. Step 1 holds the \"Become a member\" block with the Shopify Forms sign-up form (the same form as the homepage card)."
+    },
+    { "type": "text", "id": "guest_intro", "label": "Intro", "default": "Order every style, color and size you need in one cart. Here's how it works." },
+    { "type": "text", "id": "guest_step1_heading", "label": "Step 1 heading", "default": "Join free or sign in" },
+    { "type": "richtext", "id": "guest_step1_body", "label": "Step 1 text", "default": "<p>Members get Member pricing on every order, and your favorites and past orders are saved to your account.</p>" },
+    { "type": "text", "id": "guest_signin_prompt", "label": "Sign-in prompt", "default": "Already a Member?" },
+    { "type": "text", "id": "guest_signin_label", "label": "Sign-in link", "default": "Sign in" },
+    { "type": "text", "id": "guest_step2_heading", "label": "Step 2 heading", "default": "Heart the colors you use" },
+    { "type": "richtext", "id": "guest_step2_body", "label": "Step 2 text", "default": "<p>Tap the heart next to any color on a product page. Your saved colors wait for you here.</p>" },
+    { "type": "text", "id": "guest_step2_link_label", "label": "Step 2 link label", "default": "Browse blanks" },
+    { "type": "url", "id": "guest_step2_link", "label": "Step 2 link" },
+    { "type": "text", "id": "guest_step3_heading", "label": "Step 3 heading", "default": "Build one order from all of them" },
+    { "type": "richtext", "id": "guest_step3_body", "label": "Step 3 text", "default": "<p>Come back here, check your favorites and past purchases, set sizes and quantities for every style, and add them to your cart together.</p>" },
+    {
+      "type": "product_list",
+      "id": "guest_example_products",
+      "label": "Example products",
+      "limit": 3,
+      "info": "Pictured in steps 2 and 3. The first one shows its colors with hearts."
     },
     {
       "type": "header",
