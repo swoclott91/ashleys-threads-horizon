@@ -1,4 +1,4 @@
-draft
+approved (owner, 2026-12-09, decision card "Approve; publish both for preview")
 
 # Spec - consumer storefront: Curated Sets landing, homepage bento, two department pages
 

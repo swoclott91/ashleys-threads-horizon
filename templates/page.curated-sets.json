@@ -1,0 +1,191 @@
+{
+  "sections": {
+    "intro": {
+      "type": "section",
+      "blocks": {
+        "eyebrow": {
+          "type": "text",
+          "settings": {
+            "text": "<p><strong>Curated by Ashley’s Threads</strong></p>",
+            "width": "fit-content",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "custom",
+            "wrap": "pretty",
+            "font": "var(--font-body--family)",
+            "font_size": "0.75rem",
+            "letter_spacing": "loose",
+            "case": "uppercase"
+          },
+          "blocks": {}
+        },
+        "title": {
+          "type": "text",
+          "settings": {
+            "text": "<h1>Curated Sets</h1>",
+            "width": "fit-content",
+            "max_width": "none",
+            "alignment": "left",
+            "type_preset": "h1",
+            "wrap": "pretty"
+          },
+          "blocks": {}
+        },
+        "copy": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Quality apparel at exceptional value, selected to work together. Shop a complete set for yourself or your household, in the sizes you need.</p>",
+            "width": "fit-content",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "rte",
+            "wrap": "pretty"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "title",
+        "copy"
+      ],
+      "settings": {
+        "at_visibility": "all",
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 12,
+        "section_width": "page-width",
+        "background_media": "none",
+        "background_color": "#fcf0e5",
+        "padding-block-start": 48,
+        "padding-block-end": 40
+      }
+    },
+    "sets": {
+      "type": "at-curated-sets",
+      "settings": {
+        "sets": [
+          "mens-off-duty-edit",
+          "mens-workhorse-edit",
+          "the-heavyweight-six-bundle",
+          "mens-performance-edit",
+          "the-modern-workweek-bundle",
+          "womens-off-duty-edit"
+        ],
+        "eyebrow": "",
+        "heading": "Shop every set",
+        "copy": "",
+        "alignment": "left",
+        "card_cta": "Shop the set",
+        "columns_desktop": 3,
+        "link_label": "",
+        "link": "",
+        "padding_top": 40,
+        "padding_bottom": 40
+      }
+    },
+    "departments": {
+      "type": "section",
+      "blocks": {
+        "heading": {
+          "type": "text",
+          "settings": {
+            "text": "<h2>Shop by department</h2>",
+            "width": "fit-content",
+            "max_width": "none",
+            "alignment": "left",
+            "type_preset": "h3",
+            "wrap": "pretty"
+          },
+          "blocks": {}
+        },
+        "copy": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Prefer to pick piece by piece? Every garment in our sets is sold on its own too.</p>",
+            "width": "fit-content",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "rte",
+            "wrap": "pretty"
+          },
+          "blocks": {}
+        },
+        "links": {
+          "type": "group",
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "flex-start",
+            "vertical_alignment": "center",
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "flex-start",
+            "gap": 12,
+            "width": "fill",
+            "width_mobile": "fill",
+            "height": "fit"
+          },
+          "blocks": {
+            "weekend": {
+              "type": "button",
+              "settings": {
+                "label": "Men’s Weekendwear",
+                "link": "shopify://collections/mens-weekendwear",
+                "open_in_new_tab": false,
+                "style_class": "button",
+                "width": "fit-content",
+                "width_mobile": "fit-content"
+              },
+              "blocks": {}
+            },
+            "work": {
+              "type": "button",
+              "settings": {
+                "label": "Men’s Workwear",
+                "link": "shopify://collections/mens-workwear",
+                "open_in_new_tab": false,
+                "style_class": "button-secondary",
+                "width": "fit-content",
+                "width_mobile": "fit-content"
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "weekend",
+            "work"
+          ]
+        }
+      },
+      "block_order": [
+        "heading",
+        "copy",
+        "links"
+      ],
+      "settings": {
+        "at_visibility": "all",
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 12,
+        "section_width": "page-width",
+        "background_media": "none",
+        "background_color": "",
+        "padding-block-start": 24,
+        "padding-block-end": 56
+      }
+    }
+  },
+  "order": [
+    "intro",
+    "sets",
+    "departments"
+  ]
+}
