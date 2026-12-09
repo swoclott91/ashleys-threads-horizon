@@ -16,6 +16,7 @@ Verified 2026-12-07 by searching `dev` for `AT CUSTOM:` outside `at-*` files. Re
 | `sections/header.liquid` | 103 | uses an `_at-menu` block in place of `_header-menu` when present | [AT menu](objects/at-menu.md) |
 | `sections/header.liquid` | 625 | hover rules for the fixed mega panel over a transparent header | [AT menu](objects/at-menu.md) |
 | `sections/header.liquid` | 814 | keeps the top row elevated while the brands panel is open | [AT menu](objects/at-menu.md) |
+| `snippets/media.liquid` | 26 | image block shows a bound video when its file metafield holds a video (bundle editorial media) | [bundle PDP](../docs/bundle-pdp.md) |
 | `snippets/card-gallery.liquid` | 139 | skips variant-image walks when `product_card_carousel` is off | none (performance) |
 | `snippets/product-media.liquid` | 38 | variant metafield file references alongside product media | [variant gallery](objects/variant-gallery.md) |
 | `snippets/product-media-gallery-content.liquid` | 110 | uses `custom.variant_gallery_images` when a variant has it | [variant gallery](objects/variant-gallery.md) |
