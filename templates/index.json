@@ -937,7 +937,12 @@
         "preview_recent_products": [
           "gildan-64000-softstyle-t-shirt",
           "comfort-colors-1717-heavyweight-ring-spun-tee"
-        ]
+        ],
+        "sets_eyebrow": "Curated sets",
+        "sets_heading": "Better together. Easier to shop.",
+        "sets_link_label": "Explore curated sets",
+        "sets_link": "shopify://pages/curated-sets",
+        "sets_product": "mens-off-duty-edit"
       }
     },
     "at_home_top": {
@@ -5091,90 +5096,10 @@
         "padding-block-start": 48,
         "padding-block-end": 48
       }
-    },
-    "at_curated_sets_bento": {
-      "type": "section",
-      "blocks": {
-        "eyebrow": {
-          "type": "text",
-          "settings": {
-            "text": "<p><strong>Curated by Ashley’s Threads</strong></p>",
-            "width": "fit-content",
-            "max_width": "normal",
-            "alignment": "center",
-            "type_preset": "custom",
-            "wrap": "pretty",
-            "font": "var(--font-body--family)",
-            "font_size": "0.75rem",
-            "letter_spacing": "loose",
-            "case": "uppercase"
-          },
-          "blocks": {}
-        },
-        "heading": {
-          "type": "text",
-          "settings": {
-            "text": "<h2>Better together. Easier to shop.</h2>",
-            "width": "fit-content",
-            "max_width": "none",
-            "alignment": "center",
-            "type_preset": "h2",
-            "wrap": "pretty"
-          },
-          "blocks": {}
-        },
-        "copy": {
-          "type": "text",
-          "settings": {
-            "text": "<p>Thoughtfully selected apparel that works together, for you and your household.</p>",
-            "width": "fit-content",
-            "max_width": "normal",
-            "alignment": "center",
-            "type_preset": "rte",
-            "wrap": "pretty"
-          },
-          "blocks": {}
-        },
-        "button": {
-          "type": "button",
-          "settings": {
-            "label": "Shop Curated Sets",
-            "link": "shopify://pages/curated-sets",
-            "open_in_new_tab": false,
-            "style_class": "button",
-            "width": "fit-content",
-            "width_mobile": "fit-content"
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "eyebrow",
-        "heading",
-        "copy",
-        "button"
-      ],
-      "settings": {
-        "at_visibility": "guests",
-        "content_direction": "column",
-        "vertical_on_mobile": true,
-        "horizontal_alignment": "flex-start",
-        "vertical_alignment": "center",
-        "horizontal_alignment_flex_direction_column": "center",
-        "vertical_alignment_flex_direction_column": "center",
-        "gap": 10,
-        "section_width": "page-width",
-        "background_media": "none",
-        "background_color": "#fcf0e5",
-        "padding-block-start": 32,
-        "padding-block-end": 32
-      },
-      "name": "Curated Sets bento"
     }
   },
   "order": [
     "at_guest_home",
-    "at_curated_sets_bento",
     "at_home_top",
     "at_home_shortcuts",
     "at_make_tiles",
