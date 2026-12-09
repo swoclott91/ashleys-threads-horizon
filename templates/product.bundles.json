@@ -955,7 +955,11 @@
           "settings": {
             "media_type": "image",
             "image": "{{ closest.product.metafields.bundle.editorial_image.value }}",
-            "image_position": "cover"
+            "image_position": "cover",
+            "video": "{{ closest.product.metafields.bundle.editorial_image.value }}",
+            "video_autoplay": true,
+            "video_loop": true,
+            "video_position": "cover"
           },
           "blocks": {}
         },

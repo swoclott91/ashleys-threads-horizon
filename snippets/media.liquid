@@ -22,6 +22,18 @@
     assign show_video = true
   endif
 %}
+{%- comment -%}
+  AT CUSTOM: an image block whose image and video are both bound to one file metafield
+  (product.bundles editorial media) shows the video when the file is a video.
+  image_picker resolves to nil for a video file, and video resolves to nil for an image.
+{%- endcomment -%}
+{% liquid
+  if show_image and block_settings.image == blank and block_settings.video != blank
+    assign show_image = false
+    assign show_video = true
+  endif
+%}
+{%- comment -%} /AT CUSTOM {%- endcomment -%}
 
 <div
   class="

@@ -30,7 +30,7 @@ All definitions are on products in the `bundle` namespace, with storefront read 
 | `bundle.shipping_message` | single line | Per-bundle shipping line; blank shows nothing. |
 | `bundle.story_heading` | single line | Heading of the editorial section ("One less thing to think about on Monday morning."). |
 | `bundle.story` | rich text | Editorial body copy; bound with `metafield_tag`. |
-| `bundle.editorial_image` | file (image) | Image beside "Why these pieces belong together". Blank shows the theme placeholder. |
+| `bundle.editorial_image` | file (image or video) | Image or video beside "Why these pieces belong together". A video plays muted, looped and automatically, with its own preview frame as the poster. Blank shows the theme placeholder. Video support added 2026-12-09 (owner). |
 | `bundle.components` | list of `bundle_component` metaobjects | Presentation only: display name, summary labels, role, fabric/construction details, fit note, optional image, link toggle, optional colour photos. List order is display order. |
 | `bundle_component.color_photos` | list of `bundle_color_photos` metaobjects (colour, photos) | Owner-supplied photos for one included colour, models matching the set's gender (owner, 2026-12-07). They replace the feed photos for that colour in the preview and the colour gallery. The colour must match the garment's colour name; case and spaces are ignored. |
 
