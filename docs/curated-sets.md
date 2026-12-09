@@ -22,16 +22,37 @@ cards show the product title and no eyebrow.
 
 ## Pieces
 
-- `snippets/at-set-eyebrow`: "Men’s · Weekendwear" as text; CSS uppercases it.
-- `snippets/at-set-card`: image, eyebrow, editorial title, line, "Shop the set →".
+- `snippets/at-set-eyebrow`: "Men’s · Weekendwear" as text; CSS uppercases it. With
+  `links: true` (set page title only) each half links to its published collection: the gender
+  to its sets collection, the department to `<gender>-<department>` (`mens-workwear`). A half
+  with no published collection stays plain text.
+- `snippets/at-set-card`: image, price, eyebrow, editorial title, line, "Shop the set →".
+  Styled like the store's product tile (tan card, 12px radius, multiplied photo well).
+- `blocks/_product-card-style-info`: on any product card, a set shows the set eyebrow, the
+  editorial name in the serif and "[count]-piece set" (from `bundle.contents`) in place of
+  brand, style number and specs. So sets read the same in sliders, collection grids, search and
+  recommendations.
+- `snippets/at-set-breadcrumbs`: set pages read "Curated Sets › Men’s Sets"; the sets
+  collections read "Curated Sets". Called from `sections/at-breadcrumbs` for products with
+  `bundle.display_name` and collections with template suffix `curated-sets`.
 - `sections/at-curated-sets`: a row of set cards from a product picker. Presets: department
   ("Shop Curated Sets") and feature ("Curated by Ashley’s Threads" / "Better together. Easier
-  to shop." / "Explore curated sets"). Not placed on any template yet.
+  to shop." / "Explore curated sets"). Used for the featured set on department pages.
 - `blocks/at-product-title`: on a product with `bundle.display_name`, eyebrow above the heading
   (outside the `h1`, so the heading is the set name alone) and the name in the editorial serif.
 - `assets/at-curated-sets.css`: `.at-set-eyebrow` (body font, 0.75rem, medium, 0.08em tracking,
   uppercase, forest green `color5`) and `.at-set-title` (the "Editorial serif" theme setting,
   regular weight). Loaded by the section and on bundle pages (`snippets/at-pdp-styles`).
+  Section headings ("Start with a set") use the theme heading font; the serif is for set
+  names only.
+
+## Where sets live
+
+| Place | What |
+|---|---|
+| `/pages/curated-sets` (`page.curated-sets`) | Intro, then a "Men’s Sets" and a "Women’s Sets" slider (Horizon `product-list`, carousel, product cards with price), each with "Shop all men’s / women’s" at the top right, then department links |
+| `/collections/mens-curated-sets`, `/collections/womens-curated-sets` | Manual collections of the active sets, template `collection.curated-sets` (breadcrumb, intro, grid, no filters). The sliders read these, so a new set appears once it is added to its collection |
+| Department pages | One featured set (`at-curated-sets`, `at-set-card`) |
 
 ## Copy on the set page
 
@@ -50,5 +71,7 @@ Buttons and links are sentence case. "Wardrobe" is not used for the feature.
 ## Adding a set
 
 Fill the five fields above, set the product title to the gender-qualified name, and leave the
-title block's Eyebrow setting blank. New departments need adding to the choice list on the
+title block's Eyebrow setting blank. Add the set to `mens-curated-sets` or
+`womens-curated-sets` (manual order) so it shows in the slider, the sets page and the
+breadcrumb. New departments need adding to the choice list on the
 `bundle.primary_department` definition first.

@@ -34,7 +34,7 @@
         "copy": {
           "type": "text",
           "settings": {
-            "text": "<p>Quality apparel at exceptional value, selected to work together. Shop a complete set for yourself or your household, in the sizes you need.</p>",
+            "text": "<p>Quality apparel at exceptional value, selected to work together. Pick a set, choose your colors and sizes, and check out in one step.</p>",
             "width": "fit-content",
             "max_width": "normal",
             "alignment": "left",
@@ -61,31 +61,344 @@
         "section_width": "page-width",
         "background_media": "none",
         "background_color": "#fcf0e5",
-        "padding-block-start": 48,
-        "padding-block-end": 40
+        "padding-block-start": 40,
+        "padding-block-end": 24
       }
     },
-    "sets": {
-      "type": "at-curated-sets",
+    "mens_sets": {
+      "type": "product-list",
+      "name": "Men's sets",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "center",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 8,
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "custom_height": 100,
+            "background_media": "none",
+            "background_color": "",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "title": {
+              "type": "text",
+              "name": "Heading",
+              "settings": {
+                "text": "<h2>Men’s Sets</h2>",
+                "width": "fit-content",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "h3",
+                "wrap": "pretty"
+              },
+              "blocks": {}
+            },
+            "see_all": {
+              "type": "button",
+              "name": "Shop all",
+              "settings": {
+                "label": "Shop all men’s",
+                "link": "shopify://collections/mens-curated-sets",
+                "open_in_new_tab": false,
+                "style_class": "button-unstyled",
+                "width": "fit-content",
+                "width_mobile": "fit-content"
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "title",
+            "see_all"
+          ]
+        },
+        "static-product-card": {
+          "type": "_product-card",
+          "static": true,
+          "settings": {
+            "product_card_gap": 4,
+            "background_color": "",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "card-gallery": {
+              "type": "_product-card-gallery",
+              "settings": {
+                "play_first_video": false,
+                "show_variant_image": false,
+                "show_favorite": false,
+                "featured_badge_label": "",
+                "at_sale_badge": false,
+                "image_ratio": "portrait",
+                "border": "none",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_color": "",
+                "border_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "price": {
+              "type": "price",
+              "settings": {
+                "show_sale_price_first": true,
+                "at_show_member_bar": false,
+                "at_discount_pill": true,
+                "show_installments": false,
+                "show_tax_info": false,
+                "type_preset": "h4",
+                "width": "100%",
+                "alignment": "left",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "text_color": "",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "set_info": {
+              "type": "_product-card-style-info",
+              "name": "Set info",
+              "settings": {
+                "show_vendor": true,
+                "show_specs": true,
+                "tile": true
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "card-gallery",
+            "price",
+            "set_info"
+          ]
+        }
+      },
       "settings": {
-        "sets": [
-          "mens-off-duty-edit",
-          "mens-workhorse-edit",
-          "the-heavyweight-six-bundle",
-          "mens-performance-edit",
-          "the-modern-workweek-bundle",
-          "womens-off-duty-edit"
-        ],
-        "eyebrow": "",
-        "heading": "Shop every set",
-        "copy": "",
-        "alignment": "left",
-        "card_cta": "Shop the set",
-        "columns_desktop": 3,
-        "link_label": "",
-        "link": "",
-        "padding_top": 40,
-        "padding_bottom": 40
+        "at_visibility": "all",
+        "collection": "mens-curated-sets",
+        "layout_type": "carousel",
+        "carousel_on_mobile": true,
+        "max_products": 12,
+        "columns": 4,
+        "mobile_columns": "1",
+        "mobile_card_size": "60cqw",
+        "columns_gap": 16,
+        "rows_gap": 16,
+        "icons_style": "arrow",
+        "icons_shape": "circle",
+        "section_width": "page-width",
+        "horizontal_alignment": "flex-start",
+        "gap": 16,
+        "background_color": "#fcf0e5",
+        "padding-block-start": 24,
+        "padding-block-end": 24
+      }
+    },
+    "womens_sets": {
+      "type": "product-list",
+      "name": "Women's sets",
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "center",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 8,
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "custom_height": 100,
+            "background_media": "none",
+            "background_color": "",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "title": {
+              "type": "text",
+              "name": "Heading",
+              "settings": {
+                "text": "<h2>Women’s Sets</h2>",
+                "width": "fit-content",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "h3",
+                "wrap": "pretty"
+              },
+              "blocks": {}
+            },
+            "see_all": {
+              "type": "button",
+              "name": "Shop all",
+              "settings": {
+                "label": "Shop all women’s",
+                "link": "shopify://collections/womens-curated-sets",
+                "open_in_new_tab": false,
+                "style_class": "button-unstyled",
+                "width": "fit-content",
+                "width_mobile": "fit-content"
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "title",
+            "see_all"
+          ]
+        },
+        "static-product-card": {
+          "type": "_product-card",
+          "static": true,
+          "settings": {
+            "product_card_gap": 4,
+            "background_color": "",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "card-gallery": {
+              "type": "_product-card-gallery",
+              "settings": {
+                "play_first_video": false,
+                "show_variant_image": false,
+                "show_favorite": false,
+                "featured_badge_label": "",
+                "at_sale_badge": false,
+                "image_ratio": "portrait",
+                "border": "none",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_color": "",
+                "border_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "price": {
+              "type": "price",
+              "settings": {
+                "show_sale_price_first": true,
+                "at_show_member_bar": false,
+                "at_discount_pill": true,
+                "show_installments": false,
+                "show_tax_info": false,
+                "type_preset": "h4",
+                "width": "100%",
+                "alignment": "left",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "text_color": "",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "set_info": {
+              "type": "_product-card-style-info",
+              "name": "Set info",
+              "settings": {
+                "show_vendor": true,
+                "show_specs": true,
+                "tile": true
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "card-gallery",
+            "price",
+            "set_info"
+          ]
+        }
+      },
+      "settings": {
+        "at_visibility": "all",
+        "collection": "womens-curated-sets",
+        "layout_type": "carousel",
+        "carousel_on_mobile": true,
+        "max_products": 12,
+        "columns": 4,
+        "mobile_columns": "1",
+        "mobile_card_size": "60cqw",
+        "columns_gap": 16,
+        "rows_gap": 16,
+        "icons_style": "arrow",
+        "icons_shape": "circle",
+        "section_width": "page-width",
+        "horizontal_alignment": "flex-start",
+        "gap": 16,
+        "background_color": "#fcf0e5",
+        "padding-block-start": 24,
+        "padding-block-end": 24
       }
     },
     "departments": {
@@ -178,14 +491,15 @@
         "section_width": "page-width",
         "background_media": "none",
         "background_color": "",
-        "padding-block-start": 24,
+        "padding-block-start": 32,
         "padding-block-end": 56
       }
     }
   },
   "order": [
     "intro",
-    "sets",
+    "mens_sets",
+    "womens_sets",
     "departments"
   ]
 }

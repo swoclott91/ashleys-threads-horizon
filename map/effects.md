@@ -11,6 +11,7 @@ Verified 2026-12-07 by searching `dev` for `AT CUSTOM:` outside `at-*` files. Re
 | `blocks/_product-details.liquid` | 75 | schema `blocks` adds at-popup-link, at-variant-picker, at-buy-buttons, size-guide | [buy buttons](objects/buy-buttons-and-bulk-grid.md), [size guide](objects/size-guide.md) |
 | `blocks/icon.liquid` | 2 | collection picker for metaobject collection refs, URL fallback | [AT menu](objects/at-menu.md) |
 | `sections/footer-utilities.liquid` | 97 | four-column grid when `at-footer-utility-text` is present (schema also sets `max_blocks` 4) | [footer utilities](objects/footer-utilities.md) |
+| `sections/product-list.liquid` | 39 | no `paginate` around the product loop (paginate rejects the assigned `products` array: "Array 'products' is not paginateable"; also fixed the 404 page) | [curated sets](../docs/curated-sets.md) |
 | `sections/header.liquid` | 103 | uses an `_at-menu` block in place of `_header-menu` when present | [AT menu](objects/at-menu.md) |
 | `sections/header.liquid` | 625 | hover rules for the fixed mega panel over a transparent header | [AT menu](objects/at-menu.md) |
 | `sections/header.liquid` | 814 | keeps the top row elevated while the brands panel is open | [AT menu](objects/at-menu.md) |
