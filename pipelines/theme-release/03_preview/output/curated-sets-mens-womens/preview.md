@@ -27,3 +27,10 @@ Screenshots (1440 and 390 wide): project files, `curated-sets-mens-womens-2026-1
 
 - Off-Duty sets show $200.00, their lowest price, without "From".
 - "Pairs well with" on the set page renders empty placeholder cards. It does the same before this change.
+
+## Follow-up, 2026-12-09 (owner: "remove the shop by department now, and shorten the cards")
+
+- "Shop by department" removed from the landing page.
+- Slider cards shortened: square photos, six across on desktop, 44% of the screen wide on phones, tighter section spacing.
+- 1440×900: the Women’s Sets heading and the top of its first card are above the fold. 390×844: the heading is above the fold and the card starts right at the fold.
+- Screenshots: `landing-compact-desktop.webp`, `landing-compact-mobile.webp` in the same project folder.

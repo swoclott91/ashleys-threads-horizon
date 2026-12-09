@@ -50,7 +50,7 @@ cards show the product title and no eyebrow.
 
 | Place | What |
 |---|---|
-| `/pages/curated-sets` (`page.curated-sets`) | Intro, then a "Men’s Sets" and a "Women’s Sets" slider (Horizon `product-list`, carousel, product cards with price), each with "Shop all men’s / women’s" at the top right, then department links |
+| `/pages/curated-sets` (`page.curated-sets`) | Intro, then a "Men’s Sets" and a "Women’s Sets" slider (Horizon `product-list`, carousel, product cards with price, square photos, six across on desktop and 44% wide on phones so both sliders start above the fold), each with "Shop all men’s / women’s" at the top right |
 | `/collections/mens-curated-sets`, `/collections/womens-curated-sets` | Manual collections of the active sets, template `collection.curated-sets` (breadcrumb, intro, grid, no filters). The sliders read these, so a new set appears once it is added to its collection |
 | Department pages | One featured set (`at-curated-sets`, `at-set-card`) |
 
