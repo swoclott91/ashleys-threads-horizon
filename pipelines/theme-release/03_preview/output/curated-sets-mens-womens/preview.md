@@ -48,8 +48,10 @@ fills in (`extend_media: false`).
 Department pages already show the set card in the tile design with its price ("From $200.00"
 on Men’s Weekendwear): `weekendwear-live-lead-set-desktop.webp`.
 
-Set pages: "Pairs well with" (Shopify complementary recommendations) showed empty cards
-because no complementary products are set up in Search & Discovery. It is turned off on
+Set pages: "Pairs well with" (Shopify complementary recommendations, fetched in the browser
+after the page loads) showed empty placeholder cards, although O1's four companions are set
+and published on the Online Store. Why the fetch doesn't fill them is not confirmed (it needs a
+browser with the store password). It is turned off on
 `product.bundles` and replaced with "More Men’s Sets": the other sets in the gender's sets
 collection, four across on desktop, two on phones, "Shop all men’s sets" below. The women's set
 page shows nothing there until a second women's set exists.

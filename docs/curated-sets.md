@@ -56,7 +56,7 @@ cards show the product title and no eyebrow.
 |---|---|
 | `/pages/curated-sets` (`page.curated-sets`) | Intro, then a "Men’s Sets" and a "Women’s Sets" slider (Horizon `product-list`, carousel, product cards with price, square photos, six across on desktop and 44% wide on phones so both sliders start above the fold), each with "Shop all men’s / women’s" at the top right |
 | `/collections/mens-curated-sets`, `/collections/womens-curated-sets` | Manual collections of the active sets, template `collection.curated-sets` (breadcrumb, intro, grid, no filters). The sliders read these, so a new set appears once it is added to its collection |
-| Set pages (`product.bundles`) | After the story, "More Men’s Sets" / "More Women’s Sets" (`at-curated-sets`, source "More sets like this one"). Shopify's complementary "Pairs well with" row is turned off: no complementary products are set up in Search & Discovery, so it showed empty cards |
+| Set pages (`product.bundles`) | After the story, "More Men’s Sets" / "More Women’s Sets" (`at-curated-sets`, source "More sets like this one"). Shopify's complementary "Pairs well with" row is turned off: it loads in the browser after the page and showed empty placeholder cards on set pages, although the companions are set (`shopify--discovery--product_recommendation.complementary_products`) and published. The section is kept, disabled, so it can return once the load is fixed |
 | Department pages | The department's set as the first card in the product grid (`main-collection` setting "Lead set card", `at-set-card`). Shown on the unfiltered, default-sorted first page only |
 
 ## Copy on the set page
