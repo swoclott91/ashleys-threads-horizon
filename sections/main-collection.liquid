@@ -60,6 +60,35 @@
 
       {% paginate collection.products by products_per_page %}
         {% capture children %}
+          {%- comment -%} AT CUSTOM: lead set card. A curated set picked in the section settings is the first card on the unfiltered, default-sorted first page, so a quick filter ("Tees") shows only tees. docs/curated-sets.md {%- endcomment -%}
+          {%- liquid
+            assign at_lead_set = section.settings.at_lead_set
+            assign at_show_lead_set = false
+            if at_lead_set != blank and paginate.current_page == 1
+              assign at_show_lead_set = true
+              for at_filter in collection.filters
+                if at_filter.active_values.size > 0 or at_filter.min_value.value != nil or at_filter.max_value.value != nil
+                  assign at_show_lead_set = false
+                endif
+              endfor
+              if collection.sort_by != blank and collection.sort_by != collection.default_sort_by
+                assign at_show_lead_set = false
+              endif
+            endif
+          -%}
+          {%- if at_show_lead_set -%}
+            <li
+              class="product-grid__item at-lead-set"
+              style="--at-set-serif: {{ settings.at_editorial_serif_font.family }}, {{ settings.at_editorial_serif_font.fallback_families }}; --at-set-accent: {{ settings.color_palette.color5 | default: '#243e34' }};"
+            >
+              {{ 'at-curated-sets.css' | asset_url | stylesheet_tag }}
+              {%- style -%}
+                {{ settings.at_editorial_serif_font | font_face: font_display: 'swap' }}
+              {%- endstyle -%}
+              {%- render 'at-set-card', product: at_lead_set, cta: section.settings.at_lead_set_cta, heading_tag: 'h3' -%}
+            </li>
+          {%- endif -%}
+          {%- comment -%} /AT CUSTOM {%- endcomment -%}
           {% for product in collection.products %}
             <li
               id="{{ section.id }}-{{ product.id }}"
@@ -89,6 +118,40 @@
     </div>
   </results-list>
 </collection-component>
+
+{% stylesheet %}
+  /* AT CUSTOM: lead set card in the product grid (snippets/at-set-card). Sized to sit beside
+     the garment cards: smaller title and tighter copy in the two-up phone grid. */
+  .at-lead-set .at-set-card__eyebrow,
+  .at-lead-set .at-set-eyebrow {
+    margin: 0;
+  }
+
+  @media screen and (max-width: 749px) {
+    .at-lead-set .at-set-card__body {
+      padding: 0.5rem 0.5rem 0.75rem;
+    }
+
+    .at-lead-set .at-set-card__price {
+      font-size: 0.875rem;
+      margin: 0;
+    }
+
+    .at-lead-set .at-set-card__title {
+      font-size: 1.125rem;
+    }
+
+    .at-lead-set .at-set-card__line {
+      font-size: 0.75rem;
+    }
+
+    .at-lead-set .at-set-card__cta {
+      margin-block-start: 0.25rem;
+      font-size: 0.75rem;
+    }
+  }
+  /* /AT CUSTOM */
+{% endstylesheet %}
 
 {% schema %}
 {
@@ -169,6 +232,19 @@
       "step": 4,
       "default": 24,
       "visible_if": "{{ section.settings.enable_infinite_scroll == false }}"
+    },
+    {
+      "type": "product",
+      "id": "at_lead_set",
+      "label": "Lead set card",
+      "info": "AT CUSTOM: a curated set shown as the first card on the unfiltered first page"
+    },
+    {
+      "type": "text",
+      "id": "at_lead_set_cta",
+      "label": "Lead set link text",
+      "default": "Shop the set",
+      "visible_if": "{{ section.settings.at_lead_set != blank }}"
     },
     {
       "type": "header",
