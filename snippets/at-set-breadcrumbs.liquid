@@ -1,0 +1,67 @@
+{%- doc -%}
+  Curated Sets breadcrumb trail, in the same markup as snippets/at-breadcrumbs.
+
+  Set product page (a product with bundle.display_name):
+    Curated Sets › Men’s Sets
+  "Men’s Sets" is the gender's sets collection (mens-curated-sets / womens-curated-sets),
+  chosen from bundle.gender, shown only when it is published and holds this set.
+
+  Sets collection page (collection template suffix "curated-sets"):
+    Curated Sets
+
+  "Curated Sets" is the page with handle curated-sets. A missing or unpublished target is left
+  out; when nothing is left the snippet prints nothing and the section hides the row.
+  The set page's eyebrow links on to the department (blocks/at-product-title).
+  docs/curated-sets.md.
+
+  @param {product} [product] - The current set product
+  @param {collection} [collection] - The current collection page
+  @param {string} page_type - The request page type
+{%- enddoc -%}
+{%- liquid
+  assign at_landing = pages['curated-sets']
+  assign at_landing_url = ''
+  if at_landing != blank and at_landing.url != blank
+    assign at_landing_url = at_landing.url
+  endif
+
+  assign at_has_parent = false
+  if page_type == 'product'
+    assign at_gender = product.metafields.bundle.gender.value | strip | downcase
+    case at_gender
+      when "men's", 'men’s', 'mens'
+        assign at_parent = collections['mens-curated-sets']
+      when "women's", 'women’s', 'womens'
+        assign at_parent = collections['womens-curated-sets']
+    endcase
+    if at_parent.id != blank and at_parent.url != blank and at_parent.published_at != blank
+      assign at_membership = product.collections | where: 'id', at_parent.id
+      if at_membership.size > 0
+        assign at_has_parent = true
+      endif
+    endif
+  endif
+-%}
+{%- if at_landing_url != blank or at_has_parent -%}
+  <ol class="at-breadcrumbs__list" role="list">
+    {%- if at_landing_url != blank -%}
+      <li class="at-breadcrumbs__item {% if at_has_parent %}at-breadcrumbs__item--ancestor{% else %}at-breadcrumbs__item--parent{% endif %}">
+        <a class="at-breadcrumbs__link" href="{{ at_landing_url | escape }}">
+          {%- if at_has_parent == false -%}<span class="at-breadcrumbs__back" aria-hidden="true">‹</span>{%- endif -%}
+          <span class="at-breadcrumbs__label">{{ at_landing.title | escape }}</span>
+        </a>
+      </li>
+    {%- endif -%}
+    {%- if at_has_parent -%}
+      <li class="at-breadcrumbs__item at-breadcrumbs__item--parent">
+        {%- if at_landing_url != blank -%}
+          <span class="at-breadcrumbs__separator" aria-hidden="true">›</span>
+        {%- endif -%}
+        <a class="at-breadcrumbs__link" href="{{ at_parent.url | escape }}" data-collection-id="{{ at_parent.id }}">
+          <span class="at-breadcrumbs__back" aria-hidden="true">‹</span>
+          <span class="at-breadcrumbs__label">{{ at_parent.title | escape }}</span>
+        </a>
+      </li>
+    {%- endif -%}
+  </ol>
+{%- endif -%}

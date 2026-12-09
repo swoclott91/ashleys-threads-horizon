@@ -36,7 +36,7 @@
 
   {% capture list_items %}
     {% if curated_products != blank or section.settings.collection != blank and shop.products_count != 0 %}
-      {% paginate products by max_items %}
+      {%- comment -%} AT CUSTOM: no paginate. `products` is an assigned variable (a curated pick or the collection's products), which paginate rejects ("Array 'products' is not paginateable"); max_products is at most 16, so the loop limit is enough. {%- endcomment -%}
         {% for product in products limit: max_items %}
         <div
           class="resource-list__item"
@@ -53,7 +53,7 @@
             <!--@list/split-->
           {% endunless %}
         {% endfor %}
-      {% endpaginate %}
+      {%- comment -%} /AT CUSTOM {%- endcomment -%}
     {% else %}
       {% for i in (1..max_items) %}
         <div

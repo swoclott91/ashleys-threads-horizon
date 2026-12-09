@@ -1,11 +1,14 @@
 {%- doc -%}
   Curated Sets: one set card or tile. Image, then the standard hierarchy:
-  eyebrow (GENDER · PRIMARY DEPARTMENT), editorial title, one supporting line, "Shop the set →".
+  price, eyebrow (GENDER · PRIMARY DEPARTMENT), editorial title, one supporting line,
+  "Shop the set →". Styled like the store's product tile (blocks/_product-card-style-info,
+  tile look) so a set sits naturally next to the garments on department pages.
 
   Reads structured fields only (docs/curated-sets.md):
   - title: bundle.display_name (no gender), falling back to the product title
   - eyebrow: snippets/at-set-eyebrow (bundle.gender + bundle.primary_department)
   - line: bundle.card_description, falling back to bundle.subtitle
+  - price: the set price; "From" when the set's options change the price
   The whole card is one link. Its text includes the eyebrow, so men's and women's sets that
   share a name ("The Off-Duty Edit") still read differently to screen readers.
 
@@ -27,6 +30,10 @@
     render 'at-set-eyebrow', product: product
   endcapture
   assign at_image = product.featured_media.preview_image
+  assign at_price = product.price | money
+  if product.price_varies
+    assign at_price = 'content.price_from' | t: price: at_price
+  endif
 -%}
 <a class="at-set-card" href="{{ product.url }}" data-set-id="{{ product.metafields.bundle.set_id.value | escape }}">
   <div class="at-set-card__media" style="--at-set-card-ratio: {{ at_ratio }};">
@@ -43,6 +50,7 @@
     {%- endif -%}
   </div>
   <div class="at-set-card__body">
+    <p class="at-set-card__price">{{ at_price }}</p>
     {%- if at_eyebrow != blank -%}
       <p class="at-set-eyebrow">{{ at_eyebrow }}</p>
     {%- endif -%}

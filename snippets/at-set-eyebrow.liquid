@@ -7,7 +7,13 @@
   department. Casing is left to CSS (.at-set-eyebrow is uppercase), so screen readers get
   "Men’s · Weekendwear". Prints nothing when either field is blank.
 
+  With links: true (set page title), each half links when it has a published home:
+  the gender to its sets collection (mens-curated-sets / womens-curated-sets) and the
+  department to the gender's department collection (mens-workwear, mens-weekendwear, ...,
+  handle = gender + department). A half with no published collection stays plain text.
+
   @param {product} product - The curated set (a bundle product).
+  @param {boolean} [links] - Link each half to its collection when one is published.
 
   @example
   <p class="at-set-eyebrow">{% render 'at-set-eyebrow', product: product %}</p>
@@ -16,6 +22,28 @@
   assign at_gender = product.metafields.bundle.gender.value | strip | replace: "'", '’'
   assign at_department = product.metafields.bundle.primary_department.value | strip
   if at_gender != blank and at_department != blank
-    echo at_gender | append: ' · ' | append: at_department | escape
+    if links
+      assign at_gender_slug = at_gender | handleize | remove: '-'
+      assign at_gender_handle = at_gender_slug | append: '-curated-sets'
+      assign at_department_handle = at_department | handleize | prepend: '-' | prepend: at_gender_slug
+      assign at_gender_home = collections[at_gender_handle]
+      assign at_department_home = collections[at_department_handle]
+      assign at_gender_text = at_gender | escape
+      assign at_department_text = at_department | escape
+
+      if at_gender_home != blank and at_gender_home.url != blank and at_gender_home.published_at != blank
+        echo '<a class="at-set-eyebrow__link" href="' | append: at_gender_home.url | append: '">' | append: at_gender_text | append: '</a>'
+      else
+        echo at_gender_text
+      endif
+      echo ' · '
+      if at_department_home != blank and at_department_home.url != blank and at_department_home.published_at != blank
+        echo '<a class="at-set-eyebrow__link" href="' | append: at_department_home.url | append: '">' | append: at_department_text | append: '</a>'
+      else
+        echo at_department_text
+      endif
+    else
+      echo at_gender | append: ' · ' | append: at_department | escape
+    endif
   endif
 -%}
