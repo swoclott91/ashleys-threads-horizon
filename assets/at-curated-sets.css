@@ -82,6 +82,14 @@
   }
 }
 
+/* One featured set (department pages): keep the card at a single-column width instead of
+   stretching it across the page. */
+@media screen and (min-width: 600px) {
+  .at-curated-sets__grid:has(> li:only-child) {
+    grid-template-columns: minmax(0, 26rem);
+  }
+}
+
 .at-curated-sets__more {
   display: flex;
   margin-block-start: clamp(1.5rem, 3vw, 2.5rem);

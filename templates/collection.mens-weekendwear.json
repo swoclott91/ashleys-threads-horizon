@@ -1,0 +1,419 @@
+{
+  "sections": {
+    "at_breadcrumbs": {
+      "type": "at-breadcrumbs",
+      "settings": {
+        "enabled": true,
+        "use_attributes": true,
+        "section_width": "page-width",
+        "alignment": "left",
+        "mobile_display": "auto",
+        "padding-block-start": 12,
+        "padding-block-end": 8
+      }
+    },
+    "intro": {
+      "type": "section",
+      "blocks": {
+        "eyebrow": {
+          "type": "text",
+          "settings": {
+            "text": "<p><strong>Men’s department</strong></p>",
+            "width": "fit-content",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "custom",
+            "wrap": "pretty",
+            "font": "var(--font-body--family)",
+            "font_size": "0.75rem",
+            "letter_spacing": "loose",
+            "case": "uppercase"
+          },
+          "blocks": {}
+        },
+        "title": {
+          "type": "text",
+          "settings": {
+            "text": "<h1>{{ closest.collection.title }}</h1>",
+            "width": "fit-content",
+            "max_width": "none",
+            "alignment": "left",
+            "type_preset": "h1",
+            "wrap": "pretty"
+          },
+          "blocks": {}
+        },
+        "description": {
+          "type": "text",
+          "settings": {
+            "text": "{{ closest.collection.description }}",
+            "width": "fit-content",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "rte",
+            "wrap": "pretty"
+          },
+          "blocks": {}
+        },
+        "shortcuts": {
+          "type": "at-guide-navigation",
+          "settings": {
+            "label": "Shop Weekendwear by garment",
+            "label_1": "Tees",
+            "link_1": "/collections/mens-weekendwear?filter.p.t.category=aa-1-13-8",
+            "label_2": "Sweatshirts & hoodies",
+            "link_2": "/collections/mens-weekendwear?filter.p.t.category=aa-1-13-14&filter.p.t.category=aa-1-13-13",
+            "label_3": "Shorts",
+            "link_3": "/collections/mens-weekendwear?filter.p.t.category=aa-1-14&filter.p.t.category=aa-1-1-1-3",
+            "label_4": "Pants & joggers",
+            "link_4": "/collections/mens-weekendwear?filter.p.t.category=aa-1-1-1-4&filter.p.t.category=aa-1-12",
+            "label_5": "Jackets",
+            "link_5": "/collections/mens-weekendwear?filter.p.t.category=aa-1-10-2-2"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "title",
+        "description",
+        "shortcuts"
+      ],
+      "settings": {
+        "at_visibility": "all",
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 12,
+        "section_width": "page-width",
+        "background_media": "none",
+        "background_color": "#fcf0e5",
+        "padding-block-start": 40,
+        "padding-block-end": 40
+      }
+    },
+    "featured_set": {
+      "type": "at-curated-sets",
+      "settings": {
+        "sets": [
+          "mens-off-duty-edit"
+        ],
+        "eyebrow": "",
+        "heading": "Start with a set",
+        "copy": "One easy weekend rotation, chosen to work together.",
+        "alignment": "left",
+        "card_cta": "Shop the set",
+        "columns_desktop": 2,
+        "link_label": "",
+        "link": "",
+        "padding_top": 40,
+        "padding_bottom": 24
+      }
+    },
+    "main": {
+      "type": "main-collection",
+      "blocks": {
+        "filters": {
+          "type": "filters",
+          "static": true,
+          "settings": {
+            "enable_filtering": true,
+            "filter_style": "vertical",
+            "filter_width": "centered",
+            "text_label_case": "default",
+            "show_swatch_label": true,
+            "show_filter_label": false,
+            "enable_sorting": true,
+            "enable_grid_density": true,
+            "background_color": "",
+            "text_color": "",
+            "padding-block-start": 8,
+            "padding-block-end": 8,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0,
+            "facets_margin_bottom": 8,
+            "facets_margin_right": 20
+          },
+          "blocks": {}
+        },
+        "product-card": {
+          "type": "_product-card",
+          "static": true,
+          "settings": {
+            "product_card_gap": 4,
+            "background_color": "",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "card-gallery": {
+              "type": "_product-card-gallery",
+              "settings": {
+                "play_first_video": false,
+                "show_variant_image": false,
+                "show_favorite": true,
+                "featured_badge_label": "",
+                "at_sale_badge": false,
+                "image_ratio": "portrait",
+                "border": "none",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_color": "",
+                "border_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "price_EzJzMm": {
+              "type": "price",
+              "settings": {
+                "show_sale_price_first": true,
+                "at_show_member_bar": true,
+                "at_discount_pill": true,
+                "show_installments": true,
+                "show_tax_info": false,
+                "type_preset": "h4",
+                "width": "100%",
+                "alignment": "left",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "text_color": "",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "style_info": {
+              "type": "_product-card-style-info",
+              "name": "Style info",
+              "settings": {
+                "show_vendor": true,
+                "show_specs": true,
+                "tile": true
+              },
+              "blocks": {}
+            },
+            "swatches": {
+              "type": "swatches",
+              "name": "t:names.swatches",
+              "settings": {
+                "product_swatches_alignment": "flex-start",
+                "product_swatches_alignment_mobile": "flex-start",
+                "hide_padding": false,
+                "product_swatches_padding_top": 4,
+                "product_swatches_padding_bottom": 0,
+                "product_swatches_padding_left": 0,
+                "product_swatches_padding_right": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "card-gallery",
+            "price_EzJzMm",
+            "style_info",
+            "swatches"
+          ]
+        }
+      },
+      "settings": {
+        "layout_type": "grid",
+        "product_card_size": "medium",
+        "mobile_product_card_size": "small",
+        "enable_infinite_scroll": true,
+        "products_per_page": 12,
+        "product_grid_width": "centered",
+        "full_width_on_mobile": true,
+        "columns_gap_horizontal": 20,
+        "columns_gap_vertical": 20,
+        "padding-inline-start": 0,
+        "padding-inline-end": 0,
+        "background_color": "",
+        "padding-block-start": 0,
+        "padding-block-end": 32
+      }
+    },
+    "guide": {
+      "type": "section",
+      "blocks": {
+        "heading": {
+          "type": "text",
+          "settings": {
+            "text": "<h2>Fleece, French terry or light woven: which to pick</h2>",
+            "width": "fit-content",
+            "max_width": "none",
+            "alignment": "left",
+            "type_preset": "h2",
+            "wrap": "pretty"
+          },
+          "blocks": {}
+        },
+        "accordion": {
+          "type": "accordion",
+          "settings": {
+            "icon": "caret",
+            "dividers": true,
+            "divider_thickness": 1,
+            "type_preset": "h6"
+          },
+          "blocks": {
+            "row_1": {
+              "type": "_accordion-row",
+              "settings": {
+                "heading": "Cool mornings and evenings",
+                "open_by_default": false,
+                "icon": "none",
+                "at_heading_tag": "h3"
+              },
+              "blocks": {
+                "body": {
+                  "type": "text",
+                  "settings": {
+                    "text": "<p>Reach for fleece. The Reflex fleece hoodie and sweatpants are brushed inside for warmth without bulk.</p>",
+                    "width": "fit-content",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "rte",
+                    "wrap": "pretty"
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "body"
+              ]
+            },
+            "row_2": {
+              "type": "_accordion-row",
+              "settings": {
+                "heading": "Mild days and layering",
+                "open_by_default": false,
+                "icon": "none",
+                "at_heading_tag": "h3"
+              },
+              "blocks": {
+                "body": {
+                  "type": "text",
+                  "settings": {
+                    "text": "<p>French terry is lighter than fleece and breathes better. The bomber and French terry pants layer over a tee without overheating.</p>",
+                    "width": "fit-content",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "rte",
+                    "wrap": "pretty"
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "body"
+              ]
+            },
+            "row_3": {
+              "type": "_accordion-row",
+              "settings": {
+                "heading": "Hot days",
+                "open_by_default": false,
+                "icon": "none",
+                "at_heading_tag": "h3"
+              },
+              "blocks": {
+                "body": {
+                  "type": "text",
+                  "settings": {
+                    "text": "<p>Pick a light woven or knit short. The stretch woven short dries fast and moves with you; the piqué gym short and lightweight sweatshort are soft cotton-blend options.</p>",
+                    "width": "fit-content",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "rte",
+                    "wrap": "pretty"
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "body"
+              ]
+            },
+            "row_4": {
+              "type": "_accordion-row",
+              "settings": {
+                "heading": "Care",
+                "open_by_default": false,
+                "icon": "none",
+                "at_heading_tag": "h3"
+              },
+              "blocks": {
+                "body": {
+                  "type": "text",
+                  "settings": {
+                    "text": "<p>Wash cold with like colors and tumble dry low. Cotton-rich pieces can shrink slightly in a hot dryer.</p>",
+                    "width": "fit-content",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "rte",
+                    "wrap": "pretty"
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "body"
+              ]
+            }
+          },
+          "block_order": [
+            "row_1",
+            "row_2",
+            "row_3",
+            "row_4"
+          ]
+        }
+      },
+      "block_order": [
+        "heading",
+        "accordion"
+      ],
+      "settings": {
+        "at_visibility": "all",
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 12,
+        "section_width": "page-width",
+        "background_media": "none",
+        "background_color": "",
+        "padding-block-start": 32,
+        "padding-block-end": 56
+      }
+    }
+  },
+  "order": [
+    "at_breadcrumbs",
+    "intro",
+    "featured_set",
+    "guide",
+    "main"
+  ]
+}
