@@ -1,7 +1,14 @@
 {%- if section.settings.enabled -%}
   {%- if request.page_type == 'product' or request.page_type == 'collection' -%}
     {%- capture trail -%}
-      {%- render 'at-breadcrumbs', product: product, collection: collection, page_type: request.page_type, shop: shop, use_attributes: section.settings.use_attributes -%}
+      {%- comment -%} Curated Sets: set pages and the sets collections use their own trail (snippets/at-set-breadcrumbs). {%- endcomment -%}
+      {%- if request.page_type == 'product' and product.metafields.bundle.display_name.value != blank -%}
+        {%- render 'at-set-breadcrumbs', product: product, page_type: request.page_type -%}
+      {%- elsif request.page_type == 'collection' and collection.template_suffix == 'curated-sets' -%}
+        {%- render 'at-set-breadcrumbs', collection: collection, page_type: request.page_type -%}
+      {%- else -%}
+        {%- render 'at-breadcrumbs', product: product, collection: collection, page_type: request.page_type, shop: shop, use_attributes: section.settings.use_attributes -%}
+      {%- endif -%}
     {%- endcapture -%}
     {%- assign trail = trail | strip -%}
     {%- if trail != blank -%}
