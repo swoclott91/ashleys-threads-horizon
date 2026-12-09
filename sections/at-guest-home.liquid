@@ -207,7 +207,13 @@
   }
   /* Shopify Forms renders after load and grows (Shop sign-in, email, consent, button,
      note). Reserve its finished height so the card, and the grid rows it sets, don't jump. */
-  .at-guest-home__membership .shopify-app-block { min-height: var(--at-guest-form-height, 320px); }
+  .at-guest-home__membership .shopify-app-block {
+    /* Fields render first and the Shop sign-in arrives last, at the top. Anchoring the form to
+       the bottom of its reserved space lets the Shop button fill the gap above instead of
+       pushing the fields down. Block-level align-content keeps the form's own display. */
+    align-content: end;
+    min-height: var(--at-guest-form-height, 320px);
+  }
 
   /* Curated Sets box: guests only, under "Build your next order". */
   .at-guest-home__grid:has(.at-guest-home__sets) {
@@ -356,6 +362,11 @@
       grid-template-rows: max-content 1fr max-content;
     }
     .at-guest-home__grid:has(.at-guest-home__sets) .at-member-home__bulk { min-height: 0; }
+    /* Guest bento: 40 / 30 / 30, so the left cards fill their width and the sign-up card and
+       the right column get room. */
+    .at-guest-home__grid:has(.at-guest-home__sets) {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 3fr);
+    }
   }
 
   /* Desktop: keep the whole bento above the fold. The monogram sits beside the heading
