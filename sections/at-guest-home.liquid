@@ -11,10 +11,19 @@
 -%}
 <div class="section-background at-guest-home__background"></div>
 <div class="section section--page-width at-guest-home">
-  <div class="at-guest-home__intro">
-    {% content_for 'block', type: 'text', id: 'heading' %}
-    {% content_for 'block', type: 'text', id: 'intro' %}
-  </div>
+  {%- liquid
+    assign guest_bulk_heading = ''
+    if home_tier == 'guest'
+      assign guest_bulk_heading = section.settings.guest_bulk_heading | strip
+    endif
+  -%}
+  {%- comment -%} Guests: the bulk card's heading is the page's h1, so the intro is left out. {%- endcomment -%}
+  {%- if guest_bulk_heading == blank -%}
+    <div class="at-guest-home__intro">
+      {% content_for 'block', type: 'text', id: 'heading' %}
+      {% content_for 'block', type: 'text', id: 'intro' %}
+    </div>
+  {%- endif -%}
   <div class="at-guest-home__grid{% if home_tier != 'guest' %} at-guest-home__grid--member{% endif %}">
     {%- capture personal_styles -%}
       {%- if home_tier != 'guest' -%}
@@ -23,7 +32,11 @@
     {%- endcapture -%}
     {%- assign personal_styles = personal_styles | strip -%}
     <div class="at-member-home__bulk">
-      <h2 class="h2">{{ 'at_member_home.bulk.heading' | t }}</h2>
+      {%- if guest_bulk_heading != blank -%}
+        <h1 class="h2 at-member-home__bulk-title">{{ guest_bulk_heading | escape }}</h1>
+      {%- else -%}
+        <h2 class="h2">{{ 'at_member_home.bulk.heading' | t }}</h2>
+      {%- endif -%}
       {%- if personal_styles != blank -%}
         <p>{{ 'at_member_home.bulk.description' | t }}</p>
         {{ personal_styles }}
@@ -383,7 +396,7 @@
       gap: clamp(6px, .7vw, 12px);
       padding: clamp(16px, 1.7vw, 26px);
     }
-    .at-guest-home__grid:has(.at-guest-home__sets) .at-member-home__bulk h2 { font-size: clamp(1.75rem, 2.6vw, 2.75rem); }
+    .at-guest-home__grid:has(.at-guest-home__sets) .at-member-home__bulk :is(h1, h2) { font-size: clamp(1.75rem, 2.6vw, 2.75rem); }
     .at-guest-home__grid:has(.at-guest-home__sets) .at-member-home__bulk-thumbnails { max-width: 27rem; }
     .at-guest-home__sets { padding-block: clamp(12px, 1.2vw, 18px); }
     .at-guest-home__sets-media img { max-height: 160px; object-fit: contain; }
@@ -470,7 +483,7 @@
     --button-context-focus-color: var(--at-member-cream);
     --bulk-text: var(--at-member-cream);
   }
-  .at-member-home__bulk h2 {
+  .at-member-home__bulk :is(h1, h2) {
     max-width: 15ch;
     margin: 0;
     color: inherit;
@@ -480,6 +493,7 @@
     letter-spacing: -.035em;
     text-wrap: balance;
   }
+  .at-member-home__bulk .at-member-home__bulk-title { max-width: 20ch; }
   .at-member-home__bulk > p {
     margin: 0;
     color: inherit;
@@ -654,6 +668,7 @@
   "settings": [
     { "type": "product_list", "id": "bulk_starter_products", "label": "t:settings.at_home_bulk_starter_products", "limit": 3 },
     { "type": "product_list", "id": "preview_recent_products", "label": "t:settings.at_member_home_preview_products", "limit": 3 },
+    { "type": "text", "id": "guest_bulk_heading", "label": "Guest bulk heading", "info": "Guests only. Becomes the page heading and replaces the intro above the cards. Leave blank to keep the intro.", "default": "The easiest place to build your next bulk order" },
     { "type": "header", "content": "Curated Sets box (guests)" },
     { "type": "text", "id": "sets_eyebrow", "label": "Eyebrow", "default": "Curated sets" },
     { "type": "text", "id": "sets_heading", "label": "Heading", "default": "Better together. Easier to shop." },
