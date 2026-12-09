@@ -13,8 +13,9 @@
   Curated Sets: on a product with bundle.display_name, the title is that editorial name
   ("The Off-Duty Edit", no gender) in the editorial serif, under the standard eyebrow
   "MEN’S · WEEKENDWEAR" (snippets/at-set-eyebrow, from bundle.gender and
-  bundle.primary_department). The eyebrow sits outside the heading so the heading is the set
-  name alone. The Shopify product title (gender-qualified) is left for cart, checkout, search
+  bundle.primary_department). Each half links up when it has a published home: "Men’s" to
+  Men’s Sets, "Weekendwear" to Men’s Weekendwear. The eyebrow sits outside the heading so
+  the heading is the set name alone. The Shopify product title (gender-qualified) is left for cart, checkout, search
   and SEO. docs/curated-sets.md.
 
   Eyebrow setting: optional text. When it resolves to text it replaces the brand and style
@@ -66,7 +67,7 @@
       assign at_set_eyebrow = at_eyebrow | escape
     else
       capture at_set_eyebrow
-        render 'at-set-eyebrow', product: product
+        render 'at-set-eyebrow', product: product, links: true
       endcapture
     endif
   endif
