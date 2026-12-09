@@ -44,6 +44,29 @@
         </a>
       {%- endif -%}
     </div>
+    {%- if home_tier == 'guest' and section.settings.sets_link != blank -%}
+      {%- assign sets_product = section.settings.sets_product -%}
+      <div class="at-guest-home__sets">
+        <div class="at-guest-home__sets-copy">
+          {%- if section.settings.sets_eyebrow != blank -%}
+            <p class="at-guest-home__sets-eyebrow">{{ section.settings.sets_eyebrow | escape }}</p>
+          {%- endif -%}
+          <h2 class="at-guest-home__sets-heading">{{ section.settings.sets_heading | escape }}</h2>
+          <a class="at-guest-home__sets-link" href="{{ section.settings.sets_link }}">
+            {{- section.settings.sets_link_label | escape -}}
+          </a>
+        </div>
+        {%- if sets_product.featured_image -%}
+          <div class="at-guest-home__sets-media">
+            {{
+              sets_product.featured_image
+              | image_url: width: 480
+              | image_tag: widths: '160, 240, 320, 480', sizes: '(min-width: 750px) 14vw, 36vw', loading: 'lazy', alt: ''
+            }}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
     <div class="at-guest-home__membership{% if home_tier == 'member' %} at-member-home__upgrade{% endif %}">
       <span class="at-guest-home__membership-monogram" aria-hidden="true">
         {{- 'at-monogram.svg' | inline_asset_content -}}
@@ -182,6 +205,74 @@
     inline-size: 100%;
     block-size: auto;
   }
+  /* Shopify Forms renders after load and grows (Shop sign-in, email, consent, button,
+     note). Reserve its finished height so the card, and the grid rows it sets, don't jump. */
+  .at-guest-home__membership .shopify-app-block { min-height: var(--at-guest-form-height, 320px); }
+
+  /* Curated Sets box: guests only, under "Build your next order". */
+  .at-guest-home__grid:has(.at-guest-home__sets) {
+    grid-template-areas: "bulk" "sets" "membership" "discovery" "seasonal";
+  }
+  .at-guest-home__sets {
+    position: relative;
+    grid-area: sets;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+    align-items: center;
+    gap: clamp(10px, 1.4vw, 20px);
+    min-width: 0;
+    padding: clamp(14px, 1.8vw, 26px);
+    border-radius: var(--at-guest-radius);
+    background: #e5e4d2;
+    color: var(--at-guest-ink);
+  }
+  .at-guest-home__sets-copy { display: grid; gap: 6px; min-width: 0; }
+  .at-guest-home__sets-eyebrow {
+    margin: 0;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .at-guest-home__sets-heading {
+    margin: 0;
+    color: var(--at-guest-ink);
+    font-size: clamp(1.375rem, 2.2vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -.025em;
+    text-wrap: balance;
+  }
+  .at-guest-home__sets-link {
+    margin-block-start: 4px;
+    color: var(--at-guest-ink);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .at-guest-home__sets-link::after { content: " →" / ""; }
+  /* The whole box is the link's target. */
+  .at-guest-home__sets-link::before {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--at-guest-radius);
+    content: '';
+  }
+  .at-guest-home__sets-link:hover { text-decoration: underline; }
+  .at-guest-home__sets-link:focus-visible { outline: none; }
+  .at-guest-home__sets:has(.at-guest-home__sets-link:focus-visible) {
+    outline: 2px solid var(--at-guest-ink);
+    outline-offset: 2px;
+  }
+  .at-guest-home__sets-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+    mix-blend-mode: multiply;
+  }
+
   .at-guest-home__recent,
   .at-guest-home__categories { grid-area: discovery; min-width: 0; }
   .at-guest-home__categories {
@@ -254,6 +345,17 @@
       grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, .87fr);
       grid-template-rows: max-content 1fr;
     }
+  }
+
+  @media screen and (min-width: 750px) {
+    .at-guest-home__grid:has(.at-guest-home__sets) {
+      grid-template-areas:
+        "bulk membership discovery"
+        "bulk membership seasonal"
+        "sets membership seasonal";
+      grid-template-rows: max-content 1fr max-content;
+    }
+    .at-guest-home__grid:has(.at-guest-home__sets) .at-member-home__bulk { min-height: 0; }
   }
 
   @media screen and (min-width: 750px) and (max-width: 1099px) {
@@ -520,7 +622,13 @@
   "enabled_on": { "templates": ["index"] },
   "settings": [
     { "type": "product_list", "id": "bulk_starter_products", "label": "t:settings.at_home_bulk_starter_products", "limit": 3 },
-    { "type": "product_list", "id": "preview_recent_products", "label": "t:settings.at_member_home_preview_products", "limit": 3 }
+    { "type": "product_list", "id": "preview_recent_products", "label": "t:settings.at_member_home_preview_products", "limit": 3 },
+    { "type": "header", "content": "Curated Sets box (guests)" },
+    { "type": "text", "id": "sets_eyebrow", "label": "Eyebrow", "default": "Curated sets" },
+    { "type": "text", "id": "sets_heading", "label": "Heading", "default": "Better together. Easier to shop." },
+    { "type": "text", "id": "sets_link_label", "label": "Link label", "default": "Explore curated sets" },
+    { "type": "url", "id": "sets_link", "label": "Link", "info": "Leave blank to hide the box." },
+    { "type": "product", "id": "sets_product", "label": "Set for the image", "info": "Shows the set's featured image." }
   ]
 }
 {% endschema %}
