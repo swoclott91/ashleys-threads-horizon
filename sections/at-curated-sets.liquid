@@ -10,11 +10,47 @@
 
   Sets come from the product picker in the order chosen. Unpublished products are skipped by
   Shopify on the storefront, so a set only appears once it is published.
+
+  Source "More sets like this one" (set pages, product.bundles): the other sets in this set's
+  gender collection (mens-curated-sets / womens-curated-sets, from bundle.gender), current set
+  left out. Heading "More Men’s Sets" and a "Shop all men’s sets" link to that collection; the section
+  prints nothing when there is no other set. Cards sit two across on phones.
 {%- endcomment -%}
 {%- liquid
   assign at_sets = section.settings.sets
+  assign at_more = false
+  assign at_heading = section.settings.heading
+  assign at_link = section.settings.link
+  assign at_link_label = section.settings.link_label
+  if section.settings.source == 'same_gender'
+    assign at_more = true
+    assign at_sets = nil
+    assign at_this = product
+    assign at_gender = at_this.metafields.bundle.gender.value | strip | replace: "'", '’'
+    if at_gender != blank
+      assign at_gender_handle = at_gender | handleize | remove: '-' | append: '-curated-sets'
+      assign at_home = collections[at_gender_handle]
+      if at_home != blank and at_home.published_at != blank
+        assign at_sets = at_home.products
+        if at_heading == blank
+          assign at_heading = 'More ' | append: at_gender | append: ' Sets'
+        endif
+        assign at_link = at_home.url
+        if at_link_label == blank
+          assign at_link_label = at_gender | downcase | prepend: 'Shop all ' | append: ' sets'
+        endif
+      endif
+    endif
+  endif
+  assign at_limit = section.settings.columns_desktop | default: 3
   assign at_count = 0
   for p in at_sets
+    if at_more and p.id == at_this.id
+      continue
+    endif
+    if at_more and at_count >= at_limit
+      break
+    endif
     assign at_count = at_count | plus: 1
   endfor
   assign at_columns = section.settings.columns_desktop | default: 3
@@ -22,7 +58,7 @@
     assign at_columns = at_count
   endif
 -%}
-{%- if at_count > 0 or request.design_mode -%}
+{%- if at_count > 0 or request.design_mode and at_more == false -%}
   {{ 'at-curated-sets.css' | asset_url | stylesheet_tag }}
   {%- style -%}
     {{ settings.at_editorial_serif_font | font_face: font_display: 'swap' }}
@@ -33,21 +69,21 @@
       --at-curated-columns: {{ at_columns }};
     }
   {%- endstyle -%}
-  <div class="section section--page-width">
+  <div class="section section--page-width"{% if section.settings.background_color != blank %} style="background-color: {{ section.settings.background_color }};"{% endif %}>
     <section
       class="at-curated-sets"
       id="AtCuratedSets-{{ section.id }}"
       style="padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;"
-      {% if section.settings.heading != blank %}aria-labelledby="AtCuratedSetsHeading-{{ section.id }}"{% endif %}
+      {% if at_heading != blank %}aria-labelledby="AtCuratedSetsHeading-{{ section.id }}"{% endif %}
     >
-      {%- if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.copy != blank -%}
+      {%- if section.settings.eyebrow != blank or at_heading != blank or section.settings.copy != blank -%}
         <div class="at-curated-sets__intro{% if section.settings.alignment == 'center' %} at-curated-sets__intro--center{% endif %}">
           {%- if section.settings.eyebrow != blank -%}
             <p class="at-set-eyebrow">{{ section.settings.eyebrow | escape }}</p>
           {%- endif -%}
-          {%- if section.settings.heading != blank -%}
+          {%- if at_heading != blank -%}
             <h2 class="at-set-title at-curated-sets__heading" id="AtCuratedSetsHeading-{{ section.id }}">
-              {{- section.settings.heading | escape -}}
+              {{- at_heading | escape -}}
             </h2>
           {%- endif -%}
           {%- if section.settings.copy != blank -%}
@@ -57,8 +93,12 @@
       {%- endif -%}
 
       {%- if at_count > 0 -%}
-        <ul class="at-curated-sets__grid" role="list">
+        <ul class="at-curated-sets__grid{% if at_more %} at-curated-sets__grid--compact{% endif %}" role="list">
+          {%- assign at_shown = 0 -%}
           {%- for p in at_sets -%}
+            {%- if at_more and p.id == at_this.id -%}{%- continue -%}{%- endif -%}
+            {%- if at_shown >= at_count -%}{%- break -%}{%- endif -%}
+            {%- assign at_shown = at_shown | plus: 1 -%}
             <li>
               {%- render 'at-set-card', product: p, cta: section.settings.card_cta, heading_tag: 'h3' -%}
             </li>
@@ -68,9 +108,9 @@
         <p class="at-curated-sets__copy">Choose sets in the section settings.</p>
       {%- endif -%}
 
-      {%- if section.settings.link_label != blank and section.settings.link != blank -%}
+      {%- if at_link_label != blank and at_link != blank -%}
         <div class="at-curated-sets__more">
-          <a class="button button-secondary" href="{{ section.settings.link }}">{{ section.settings.link_label | escape }}</a>
+          <a class="button button-secondary" href="{{ at_link }}">{{ at_link_label | escape }}</a>
         </div>
       {%- endif -%}
     </section>
@@ -88,10 +128,22 @@
       "content": "Set cards read each set's structured fields: display name, gender, primary department and card description (bundle namespace). Keep the Shopify product title gender-qualified."
     },
     {
+      "type": "select",
+      "id": "source",
+      "label": "Sets to show",
+      "options": [
+        { "value": "picked", "label": "Picked below" },
+        { "value": "same_gender", "label": "More sets like this one (set pages)" }
+      ],
+      "default": "picked",
+      "info": "On a set page, \"More sets like this one\" shows the other sets for the same gender, up to the column count. Leave heading and button label blank for \"More Men’s Sets\" and \"Shop all men’s sets\"."
+    },
+    {
       "type": "product_list",
       "id": "sets",
       "label": "Sets",
-      "limit": 12
+      "limit": 12,
+      "visible_if": "{{ section.settings.source == 'picked' }}"
     },
     {
       "type": "text",
@@ -146,6 +198,12 @@
       "id": "link",
       "label": "Button link",
       "info": "Leave blank to hide the button."
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "info": "Optional. Match the page surface, e.g. #fcf0e5 on set pages."
     },
     {
       "type": "range",
