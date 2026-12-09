@@ -7,9 +7,7 @@ Status:
 - Fourth iteration (this document): November 27, 2026, same branch `pro/membership-pdp-v3`. Mobile above-the-fold purchase, no repeated benefits, and the price comparison moved to actual catalog prices (see Price comparison).
 - Theme only. This work makes no Wagner, Shopify admin, product or policy changes. The Wagner route it calls, `GET /apps/wagner/pro-compare`, was built separately in Wagner PR #65 (merged November 27, 2026, behind `PRO_COMPARE_ENABLED`; contract in Wagner `docs/MEMBER_CONTRACT.md` §7).
 
-Live status:
-- `main` (the live theme) has the first version, and the Pro product uses the `pro-membership` template, so shoppers see version one.
-- Iterations 2 and 3 reach shoppers only when `dev` is merged into `main`.
+Live status (updated 2026-12-09): the `dev` theme is now the live theme, so the iterations merged into `dev` are what the live theme shows. `main` still has the first version and is unpublished until launch.
 
 ## Strategy (owner brief, November 27, 2026)
 
