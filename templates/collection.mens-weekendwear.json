@@ -87,30 +87,12 @@
         "vertical_alignment": "center",
         "horizontal_alignment_flex_direction_column": "flex-start",
         "vertical_alignment_flex_direction_column": "center",
-        "gap": 12,
+        "gap": 8,
         "section_width": "page-width",
         "background_media": "none",
         "background_color": "#fcf0e5",
-        "padding-block-start": 40,
-        "padding-block-end": 40
-      }
-    },
-    "featured_set": {
-      "type": "at-curated-sets",
-      "settings": {
-        "sets": [
-          "mens-off-duty-edit"
-        ],
-        "eyebrow": "",
-        "heading": "Start with a set",
-        "copy": "One easy weekend rotation, chosen to work together.",
-        "alignment": "left",
-        "card_cta": "Shop the set",
-        "columns_desktop": 2,
-        "link_label": "",
-        "link": "",
-        "padding_top": 40,
-        "padding_bottom": 24
+        "padding-block-start": 24,
+        "padding-block-end": 20
       }
     },
     "main": {
@@ -248,172 +230,15 @@
         "padding-inline-end": 0,
         "background_color": "",
         "padding-block-start": 0,
-        "padding-block-end": 32
-      }
-    },
-    "guide": {
-      "type": "section",
-      "blocks": {
-        "heading": {
-          "type": "text",
-          "settings": {
-            "text": "<h2>Fleece, French terry or light woven: which to pick</h2>",
-            "width": "fit-content",
-            "max_width": "none",
-            "alignment": "left",
-            "type_preset": "h2",
-            "wrap": "pretty"
-          },
-          "blocks": {}
-        },
-        "accordion": {
-          "type": "accordion",
-          "settings": {
-            "icon": "caret",
-            "dividers": true,
-            "divider_thickness": 1,
-            "type_preset": "h6"
-          },
-          "blocks": {
-            "row_1": {
-              "type": "_accordion-row",
-              "settings": {
-                "heading": "Cool mornings and evenings",
-                "open_by_default": false,
-                "icon": "none",
-                "at_heading_tag": "h3"
-              },
-              "blocks": {
-                "body": {
-                  "type": "text",
-                  "settings": {
-                    "text": "<p>Reach for fleece. The Reflex fleece hoodie and sweatpants are brushed inside for warmth without bulk.</p>",
-                    "width": "fit-content",
-                    "max_width": "normal",
-                    "alignment": "left",
-                    "type_preset": "rte",
-                    "wrap": "pretty"
-                  },
-                  "blocks": {}
-                }
-              },
-              "block_order": [
-                "body"
-              ]
-            },
-            "row_2": {
-              "type": "_accordion-row",
-              "settings": {
-                "heading": "Mild days and layering",
-                "open_by_default": false,
-                "icon": "none",
-                "at_heading_tag": "h3"
-              },
-              "blocks": {
-                "body": {
-                  "type": "text",
-                  "settings": {
-                    "text": "<p>French terry is lighter than fleece and breathes better. The bomber and French terry pants layer over a tee without overheating.</p>",
-                    "width": "fit-content",
-                    "max_width": "normal",
-                    "alignment": "left",
-                    "type_preset": "rte",
-                    "wrap": "pretty"
-                  },
-                  "blocks": {}
-                }
-              },
-              "block_order": [
-                "body"
-              ]
-            },
-            "row_3": {
-              "type": "_accordion-row",
-              "settings": {
-                "heading": "Hot days",
-                "open_by_default": false,
-                "icon": "none",
-                "at_heading_tag": "h3"
-              },
-              "blocks": {
-                "body": {
-                  "type": "text",
-                  "settings": {
-                    "text": "<p>Pick a light woven or knit short. The stretch woven short dries fast and moves with you; the piqué gym short and lightweight sweatshort are soft cotton-blend options.</p>",
-                    "width": "fit-content",
-                    "max_width": "normal",
-                    "alignment": "left",
-                    "type_preset": "rte",
-                    "wrap": "pretty"
-                  },
-                  "blocks": {}
-                }
-              },
-              "block_order": [
-                "body"
-              ]
-            },
-            "row_4": {
-              "type": "_accordion-row",
-              "settings": {
-                "heading": "Care",
-                "open_by_default": false,
-                "icon": "none",
-                "at_heading_tag": "h3"
-              },
-              "blocks": {
-                "body": {
-                  "type": "text",
-                  "settings": {
-                    "text": "<p>Wash cold with like colors and tumble dry low. Cotton-rich pieces can shrink slightly in a hot dryer.</p>",
-                    "width": "fit-content",
-                    "max_width": "normal",
-                    "alignment": "left",
-                    "type_preset": "rte",
-                    "wrap": "pretty"
-                  },
-                  "blocks": {}
-                }
-              },
-              "block_order": [
-                "body"
-              ]
-            }
-          },
-          "block_order": [
-            "row_1",
-            "row_2",
-            "row_3",
-            "row_4"
-          ]
-        }
-      },
-      "block_order": [
-        "heading",
-        "accordion"
-      ],
-      "settings": {
-        "at_visibility": "all",
-        "content_direction": "column",
-        "vertical_on_mobile": true,
-        "horizontal_alignment": "flex-start",
-        "vertical_alignment": "center",
-        "horizontal_alignment_flex_direction_column": "flex-start",
-        "vertical_alignment_flex_direction_column": "center",
-        "gap": 12,
-        "section_width": "page-width",
-        "background_media": "none",
-        "background_color": "",
-        "padding-block-start": 32,
-        "padding-block-end": 56
+        "padding-block-end": 32,
+        "at_lead_set": "mens-off-duty-edit",
+        "at_lead_set_cta": "Shop the set"
       }
     }
   },
   "order": [
     "at_breadcrumbs",
     "intro",
-    "featured_set",
-    "guide",
     "main"
   ]
 }
