@@ -61,8 +61,8 @@
         "section_width": "page-width",
         "background_media": "none",
         "background_color": "#fcf0e5",
-        "padding-block-start": 40,
-        "padding-block-end": 24
+        "padding-block-start": 24,
+        "padding-block-end": 8
       }
     },
     "mens_sets": {
@@ -157,7 +157,7 @@
                 "show_favorite": false,
                 "featured_badge_label": "",
                 "at_sale_badge": false,
-                "image_ratio": "portrait",
+                "image_ratio": "square",
                 "border": "none",
                 "border_width": 1,
                 "border_opacity": 100,
@@ -218,19 +218,19 @@
         "layout_type": "carousel",
         "carousel_on_mobile": true,
         "max_products": 12,
-        "columns": 4,
+        "columns": 6,
         "mobile_columns": "1",
-        "mobile_card_size": "60cqw",
-        "columns_gap": 16,
+        "mobile_card_size": "44cqw",
+        "columns_gap": 12,
         "rows_gap": 16,
         "icons_style": "arrow",
         "icons_shape": "circle",
         "section_width": "page-width",
         "horizontal_alignment": "flex-start",
-        "gap": 16,
+        "gap": 12,
         "background_color": "#fcf0e5",
-        "padding-block-start": 24,
-        "padding-block-end": 24
+        "padding-block-start": 8,
+        "padding-block-end": 16
       }
     },
     "womens_sets": {
@@ -325,7 +325,7 @@
                 "show_favorite": false,
                 "featured_badge_label": "",
                 "at_sale_badge": false,
-                "image_ratio": "portrait",
+                "image_ratio": "square",
                 "border": "none",
                 "border_width": 1,
                 "border_opacity": 100,
@@ -386,120 +386,25 @@
         "layout_type": "carousel",
         "carousel_on_mobile": true,
         "max_products": 12,
-        "columns": 4,
+        "columns": 6,
         "mobile_columns": "1",
-        "mobile_card_size": "60cqw",
-        "columns_gap": 16,
+        "mobile_card_size": "44cqw",
+        "columns_gap": 12,
         "rows_gap": 16,
         "icons_style": "arrow",
         "icons_shape": "circle",
         "section_width": "page-width",
         "horizontal_alignment": "flex-start",
-        "gap": 16,
-        "background_color": "#fcf0e5",
-        "padding-block-start": 24,
-        "padding-block-end": 24
-      }
-    },
-    "departments": {
-      "type": "section",
-      "blocks": {
-        "heading": {
-          "type": "text",
-          "settings": {
-            "text": "<h2>Shop by department</h2>",
-            "width": "fit-content",
-            "max_width": "none",
-            "alignment": "left",
-            "type_preset": "h3",
-            "wrap": "pretty"
-          },
-          "blocks": {}
-        },
-        "copy": {
-          "type": "text",
-          "settings": {
-            "text": "<p>Prefer to pick piece by piece? Every garment in our sets is sold on its own too.</p>",
-            "width": "fit-content",
-            "max_width": "normal",
-            "alignment": "left",
-            "type_preset": "rte",
-            "wrap": "pretty"
-          },
-          "blocks": {}
-        },
-        "links": {
-          "type": "group",
-          "settings": {
-            "content_direction": "row",
-            "vertical_on_mobile": false,
-            "horizontal_alignment": "flex-start",
-            "vertical_alignment": "center",
-            "horizontal_alignment_flex_direction_column": "flex-start",
-            "vertical_alignment_flex_direction_column": "flex-start",
-            "gap": 12,
-            "width": "fill",
-            "width_mobile": "fill",
-            "height": "fit"
-          },
-          "blocks": {
-            "weekend": {
-              "type": "button",
-              "settings": {
-                "label": "Men’s Weekendwear",
-                "link": "shopify://collections/mens-weekendwear",
-                "open_in_new_tab": false,
-                "style_class": "button",
-                "width": "fit-content",
-                "width_mobile": "fit-content"
-              },
-              "blocks": {}
-            },
-            "work": {
-              "type": "button",
-              "settings": {
-                "label": "Men’s Workwear",
-                "link": "shopify://collections/mens-workwear",
-                "open_in_new_tab": false,
-                "style_class": "button-secondary",
-                "width": "fit-content",
-                "width_mobile": "fit-content"
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": [
-            "weekend",
-            "work"
-          ]
-        }
-      },
-      "block_order": [
-        "heading",
-        "copy",
-        "links"
-      ],
-      "settings": {
-        "at_visibility": "all",
-        "content_direction": "column",
-        "vertical_on_mobile": true,
-        "horizontal_alignment": "flex-start",
-        "vertical_alignment": "center",
-        "horizontal_alignment_flex_direction_column": "flex-start",
-        "vertical_alignment_flex_direction_column": "center",
         "gap": 12,
-        "section_width": "page-width",
-        "background_media": "none",
-        "background_color": "",
-        "padding-block-start": 32,
-        "padding-block-end": 56
+        "background_color": "#fcf0e5",
+        "padding-block-start": 8,
+        "padding-block-end": 48
       }
     }
   },
   "order": [
     "intro",
     "mens_sets",
-    "womens_sets",
-    "departments"
+    "womens_sets"
   ]
 }
