@@ -412,6 +412,23 @@
     {% endif %}
   "
 >
+  <script>
+    /**
+     * Sets the initial menu style (inline menu vs. drawer) before the header content is parsed.
+     * The browser can paint while the rest of the page is still loading. Without a menu style, that
+     * first frame shows the drawer layout and the mobile navigation bar on desktop, and the
+     * pre-paint header measurement in layout/theme.liquid includes the navigation bar.
+     * The overflow list is not parsed yet, so only touch support decides the style here.
+     * Mimics setHeaderMenuStyle() in utilities.js
+     */
+    (function setHeaderMenuStyle() {
+      const headerComponent = document.currentScript?.parentElement;
+      if (!headerComponent) return;
+
+      const isTouchDevice = 'ontouchstart' in window && navigator.maxTouchPoints > 0;
+      headerComponent.dataset.menuStyle = isTouchDevice ? 'drawer' : 'menu';
+    })();
+  </script>
   <div class="header__underlay header__underlay-closed"></div>
   <div
     class="header__underlay header__underlay-open"
@@ -491,8 +508,8 @@
       %}
     {% endcapture %}
 
-    {% assign content = content | strip %}
-    {% if content != blank %}
+    {% assign stripped_content = content | strip %}
+    {% if stripped_content != blank %}
       <div
         class="{{ class | strip }}"
         ref="headerRowTop"
@@ -579,8 +596,7 @@
 
     position: absolute;
     top: 0;
-    left: 0;
-    right: 0;
+    inset-inline: 0;
 
     z-index: var(--layer-overlay);
 
@@ -708,6 +724,12 @@
     .header[data-sticky-state='active'] {
       view-transition-name: none;
     }
+  }
+
+  /* A view-transition-name makes the header a backdrop root, so the menu drawer's backdrop-filter
+     would dim only the header instead of the page. */
+  .header[data-sticky-state='active']:has(.menu-drawer-container[open]) {
+    view-transition-name: none;
   }
 
   .header[data-sticky-state='idle'] {
@@ -1104,12 +1126,16 @@
     }
   }
 
-  /* Transparent header layout. Keep this in sync with snippets/section.liquid's first-section height compensation. */
-  body:has(#header-component[transparent]) .content-for-layout > .shopify-section:first-child {
+  /* Transparent header layout. Keep this in sync with snippets/section.liquid's first-section height compensation.
+     Header-dependent page rules use #header-group as the :has() subject and reach the page with `~`.
+     With body as the subject, every [open] or [aria-expanded] change in the header restyles the whole page. */
+  #header-group:has(> .header-section > #header-component[transparent])
+    ~ .content-for-layout
+    > .shopify-section:first-child {
     margin-top: calc(var(--header-group-height) * -1);
   }
 
-  body:has(#header-component[transparent]) #header-group > .header-section {
+  #header-group:has(> .header-section > #header-component[transparent]) > .header-section {
     z-index: var(--layer-menu-drawer);
   }
 
@@ -1117,7 +1143,7 @@
   the rest of the page content. Keep a class at the end of this selector: a `*` there
   gives the browser nothing to filter on, and it then recalculates the styles of every
   element below. */
-  body:has(#header-component[transparent]) #header-group > .shopify-section:not(.header-section) {
+  #header-group:has(> .header-section > #header-component[transparent]) > .shopify-section:not(.header-section) {
     z-index: calc(var(--layer-menu-drawer) - 1);
   }
 
@@ -1146,6 +1172,7 @@
     align-items: center;
     gap: 4px;
     font-family: var(--menu-localization-font);
+    font-style: var(--font-paragraph--style);
     font-size: var(--menu-localization-font-size);
     font-weight: var(--menu-top-level-font-weight);
     padding-inline: var(--padding-2xs);
@@ -1155,7 +1182,7 @@
   .dropdown-localization__button .svg-wrapper.icon-caret {
     height: var(--icon-size-xs);
     width: var(--icon-size-xs);
-    right: var(--margin-xs);
+    inset-inline-end: var(--margin-xs);
     top: calc(50% - var(--padding-2xs));
     flex-shrink: 0;
     transition: transform var(--animation-speed) var(--animation-easing);
@@ -1248,18 +1275,19 @@
   }
 
   dropdown-localization-component .localization-wrapper.right-bound {
-    right: 0;
-    left: unset;
+    inset-inline-end: 0;
+    inset-inline-start: unset;
   }
 
   dropdown-localization-component .localization-wrapper.left-bound {
-    left: -8px;
-    right: unset;
+    inset-inline-start: -8px;
+    inset-inline-end: unset;
   }
 
   /* Additional specificity due to dropdown-localization-component getting a low score */
   dropdown-localization-component .language-selector.language-selector {
-    padding: 10px 8px 10px 16px;
+    padding-block: 10px;
+    padding-inline: 16px 8px;
   }
 
   dropdown-localization-component .localization-form__currency {
@@ -1332,15 +1360,15 @@
       "options": [
         {
           "value": "left",
-          "label": "t:options.left"
+          "label": "t:options.direction_start"
         },
         {
           "value": "center",
-          "label": "t:options.center"
+          "label": "t:options.direction_center"
         },
         {
           "value": "right",
-          "label": "t:options.right"
+          "label": "t:options.direction_end"
         }
       ],
       "default": "center"
@@ -1356,15 +1384,15 @@
       "options": [
         {
           "value": "left",
-          "label": "t:options.left"
+          "label": "t:options.direction_start"
         },
         {
           "value": "center",
-          "label": "t:options.center"
+          "label": "t:options.direction_center"
         },
         {
           "value": "right",
-          "label": "t:options.right"
+          "label": "t:options.direction_end"
         }
       ],
       "default": "left"
@@ -1396,7 +1424,7 @@
     {
       "type": "link_list",
       "id": "customer_account_menu",
-      "label": "t:settings.menu",
+      "label": "t:settings.customer_account_menu",
       "default": "customer-account-main-menu"
     },
     {
@@ -1437,7 +1465,7 @@
       "options": [
         {
           "value": "left",
-          "label": "t:options.left"
+          "label": "t:options.direction_start"
         },
         {
           "value": "center",
@@ -1445,7 +1473,7 @@
         },
         {
           "value": "right",
-          "label": "t:options.right"
+          "label": "t:options.direction_end"
         }
       ],
       "default": "right",
@@ -1553,11 +1581,11 @@
       "options": [
         {
           "value": "left",
-          "label": "t:options.left"
+          "label": "t:options.direction_start"
         },
         {
           "value": "right",
-          "label": "t:options.right"
+          "label": "t:options.direction_end"
         }
       ],
       "default": "right",
