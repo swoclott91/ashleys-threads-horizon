@@ -326,7 +326,11 @@ export class OverflowList extends DeclarativeShadowElement {
       }
     });
 
-    if (hasOverflow) {
+    // AT CUSTOM: card swatch lists can omit items server-side (data-unrendered-count, see
+    // variant-swatches.liquid). Keep the "More" button even when every rendered item fits.
+    const showMore = hasOverflow || this.hasAttribute('data-unrendered-count');
+
+    if (showMore) {
       moreSlot.style.removeProperty('order');
     }
     lastVisibleElement?.style.removeProperty('order');
@@ -343,7 +347,7 @@ export class OverflowList extends DeclarativeShadowElement {
     this.style.setProperty('--overflow-count', `${overflowingElements.length}`);
 
     // Adjust the "More" button visibility.
-    moreSlot.hidden = !hasOverflow;
+    moreSlot.hidden = !showMore;
 
     if (hasOverflow) {
       // Set the width and height of the placeholder so the list can grow if there is space.
