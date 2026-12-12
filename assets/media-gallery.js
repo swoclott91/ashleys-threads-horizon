@@ -41,18 +41,31 @@ export class MediaGallery extends Component {
   #handleProductSelect = (event) => {
     if (!(event.target instanceof Element) || event.target.closest('product-card')) return;
 
+    // AT CUSTOM: show the ring spinner over the visible image(s) while the new variant's gallery is
+    // fetched, then keep it on each visible new image until that image has loaded. The short delay
+    // avoids a flash when the response comes back fast.
+    const pendingTimer = setTimeout(() => markLoading(visibleMediaContainers(this)), 150);
+
     event.promise
       .then(({ detail }) => {
-        if (!detail?.html) return;
+        clearTimeout(pendingTimer);
+        if (!detail?.html) return clearLoading(this);
 
         const { html } = detail;
         const newMediaGallery = html.querySelector('media-gallery');
-        if (!newMediaGallery) return;
+        if (!newMediaGallery) return clearLoading(this);
 
         this.replaceWith(newMediaGallery);
+        // Two frames so the slideshow has scrolled to the selected slide before we measure.
+        requestAnimationFrame(() => requestAnimationFrame(() => waitForVisibleImages(newMediaGallery)));
       })
       .catch((error) => {
-        if (error?.name !== 'AbortError') console.warn('[media-gallery] Event promise rejected:', error);
+        clearTimeout(pendingTimer);
+        // An abort means a newer selection took over; it manages the spinner from here.
+        if (error?.name !== 'AbortError') {
+          clearLoading(this);
+          console.warn('[media-gallery] Event promise rejected:', error);
+        }
       });
   };
 
@@ -95,6 +108,58 @@ export class MediaGallery extends Component {
 
   get presentation() {
     return this.dataset.presentation;
+  }
+}
+
+// AT CUSTOM: gallery loading spinner helpers.
+const LOADING_ATTR = 'data-at-media-loading';
+
+/**
+ * The gallery's media containers that are on screen and not clipped by the carousel.
+ * @param {Element} gallery
+ * @returns {HTMLElement[]}
+ */
+function visibleMediaContainers(gallery) {
+  /** @type {HTMLElement[]} */
+  const containers = Array.from(gallery.querySelectorAll('.product-media-container'));
+  return containers.filter((container) => {
+    if (container.closest('dialog:not([open])')) return false;
+    const rect = container.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return false;
+    const clip = (container.closest('slideshow-slides') ?? gallery).getBoundingClientRect();
+    const left = Math.max(rect.left, clip.left, 0);
+    const right = Math.min(rect.right, clip.right, window.innerWidth);
+    const top = Math.max(rect.top, clip.top, 0);
+    const bottom = Math.min(rect.bottom, clip.bottom, window.innerHeight);
+    // At least a third of the image must be showing.
+    return right - left > rect.width / 3 && bottom - top > 0;
+  });
+}
+
+/** @param {HTMLElement[]} containers */
+function markLoading(containers) {
+  for (const container of containers) container.setAttribute(LOADING_ATTR, '');
+}
+
+/** @param {Element} gallery */
+function clearLoading(gallery) {
+  for (const el of gallery.querySelectorAll(`[${LOADING_ATTR}]`)) el.removeAttribute(LOADING_ATTR);
+}
+
+/**
+ * Keeps the spinner on each visible container of a freshly inserted gallery until its image loads.
+ * @param {Element} gallery
+ */
+function waitForVisibleImages(gallery) {
+  for (const container of visibleMediaContainers(gallery)) {
+    const img = container.querySelector('.product-media img, img');
+    if (!(img instanceof HTMLImageElement) || img.complete) continue;
+
+    container.setAttribute(LOADING_ATTR, '');
+    const done = () => container.removeAttribute(LOADING_ATTR);
+    img.addEventListener('load', done, { once: true });
+    img.addEventListener('error', done, { once: true });
+    setTimeout(done, 10000);
   }
 }
 

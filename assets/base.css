@@ -1907,6 +1907,34 @@ main > .shopify-section:first-child .section:not(.disable-section-top-offset) {
   animation: at-panel-nav-spin 0.7s linear infinite;
 }
 
+/* AT CUSTOM: product gallery spinner while a new colour's images load (media-gallery.js). */
+.product-media-container[data-at-media-loading] .product-media {
+  opacity: 0.45;
+  transition: opacity 0.2s ease;
+}
+
+.product-media-container[data-at-media-loading]::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(50% - 1.125rem);
+  inset-inline-start: calc(50% - 1.125rem);
+  z-index: 2;
+  box-sizing: border-box;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 3px solid rgb(var(--color-foreground-rgb) / var(--opacity-20));
+  border-block-start-color: rgb(var(--color-foreground-rgb) / var(--opacity-70));
+  border-radius: 50%;
+  animation: at-panel-nav-spin 0.7s linear infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-media-container[data-at-media-loading]::after {
+    animation-duration: 2s;
+  }
+}
+
 @keyframes at-panel-nav-spin {
   to {
     transform: rotate(360deg);
