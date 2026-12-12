@@ -1,5 +1,6 @@
 import { ResizeNotifier } from '@theme/utilities';
 import { DeclarativeShadowElement } from '@theme/component';
+import { getIntersectionRoot } from '@theme/scroll-container';
 
 /**
  * Event class for overflow minimum items updates
@@ -121,6 +122,16 @@ export class OverflowList extends DeclarativeShadowElement {
     const firstElement = elements[0];
     const lastElement = elements[elements.length - 1];
 
+    // AT CUSTOM: on desktop (>=990px) Horizon scrolls `.page-wrapper`, not the document. With the default
+    // (viewport) root, the root margin never reaches past that scroll container, so lists only reflowed
+    // once they were on screen and visibly popped in. Use the scroll container as root when it contains us.
+    const scrollRoot = getIntersectionRoot();
+    this.#intersectionObserver = new IntersectionObserver(this.#handleIntersection, {
+      root: scrollRoot?.contains(this) ? scrollRoot : null,
+      // Extend the root margin to around one more viewport of a typical mobile screen.
+      rootMargin: '640px 360px 640px 360px',
+    });
+
     // Observe the first and last elements to trigger a reflow when they are visible.
     // That way we can get their height from the IntersectionObserver for free (without reflows).
     if (firstElement) {
@@ -134,7 +145,7 @@ export class OverflowList extends DeclarativeShadowElement {
   disconnectedCallback() {
     this.#resizeObserver.disconnect();
     this.#mutationObserver.disconnect();
-    this.#intersectionObserver.disconnect();
+    this.#intersectionObserver?.disconnect();
   }
 
   get schedule() {
@@ -169,9 +180,10 @@ export class OverflowList extends DeclarativeShadowElement {
    * @param {IntersectionObserverEntry[]} entries
    */
   #handleIntersection = (entries) => {
-    const entry = entries[0];
-    if (entry?.isIntersecting) {
-      this.#intersectionObserver.disconnect();
+    // AT CUSTOM: the last item of a long single-row list is clipped horizontally, so check every entry.
+    const entry = entries.find((candidate) => candidate.isIntersecting);
+    if (entry) {
+      this.#intersectionObserver?.disconnect();
       setTimeout(() => {
         // Remove the leftover <template> for dynamically injected <overflow-list> elements.
         this.querySelector(':scope > template[shadowrootmode="open"]')?.remove();
@@ -379,10 +391,8 @@ export class OverflowList extends DeclarativeShadowElement {
    */
   #mutationObserver = new MutationObserver(this.#handleChange);
 
-  #intersectionObserver = new IntersectionObserver(this.#handleIntersection, {
-    // Extend the root margin to around one more viewport of a typical mobile screen.
-    rootMargin: '640px 360px 640px 360px',
-  });
+  /** @type {IntersectionObserver | undefined} */
+  #intersectionObserver;
 }
 
 if (!customElements.get('overflow-list')) {

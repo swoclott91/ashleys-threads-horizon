@@ -210,6 +210,10 @@
                   data-input-id="{{ product_option.position }}-{{ forloop.index0 }}"
                   data-option-name="{{ product_option.name | escape }}"
                   data-option-media-id="{{ featured_media.id }}"
+                  {%- if featured_media.preview_image %}
+                    data-option-media-src="{{ featured_media.preview_image | image_url: width: 3840 }}"
+                    data-option-media-ratio="{{ featured_media.preview_image.aspect_ratio }}"
+                  {%- endif %}
                   data-option-value-id="{{ product_option_value.id }}"
                   data-option-available="{{ product_option_value.available }}"
                   data-has-available-variant="{% if first_available_variant %}true{% else %}false{% endif %}"

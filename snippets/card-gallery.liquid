@@ -203,39 +203,11 @@
               assign class = media_class | replace: '[media_type]', media.media_type | append: media_class_suffix
 
               # AT CUSTOM: hidden variant slides only exist so a swatch hover/click can switch to them.
-              # Rendering a full slide + responsive <img> (8-width srcset) for every color made cards on
-              # many-color products 80KB+ each. Emit a minimal placeholder slide instead; product-card.js
-              # builds src/srcset/sizes from data-deferred-src right before the slide is shown.
-              # The grid-template-rows vars from slideshow-slide.liquid only apply to content-below-media
-              # slideshows, never cards, so they are omitted here.
+              # Rendering one per color made cards on many-color products 80KB+ and ~130 DOM nodes
+              # heavier. They are no longer rendered: each swatch input carries its image
+              # (data-option-media-src, see variant-swatches.liquid) and product-card.js creates the
+              # slide the first time that color is previewed or selected.
               if hidden
-                assign focal_point = media.presentation.focal_point | append: ''
-                echo '<slideshow-slide ref="slides[]" aria-hidden="true" style="--slideshow-timeline: --slide-'
-                echo forloop.index0
-                echo '; --product-media-fit: '
-                echo media_fit | default: 'cover'
-                echo '" class="'
-                echo class
-                echo '" variant-image slide-id="'
-                echo media.id
-                echo '" hidden><div class="product-media" style="--ratio: '
-                echo media.preview_image.aspect_ratio
-                echo '" data-media-id="'
-                echo media.id
-                echo '"><img class="product-media__image" alt="'
-                echo media.alt | escape
-                echo '" loading="lazy" data-deferred-src="'
-                echo media.preview_image | image_url: width: 3840
-                echo '"'
-                if focal_point != blank and focal_point != '50.0% 50.0%'
-                  echo ' style="--focal-point: '
-                  echo focal_point
-                  echo ';"'
-                endif
-                if settings.transition_to_main_product
-                  echo ' ref="imagesToTransition[]"'
-                endif
-                echo '></div></slideshow-slide>'
                 continue
               endif
 

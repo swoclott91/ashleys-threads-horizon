@@ -6,8 +6,8 @@ import { SlideshowSelectEvent } from '@theme/events';
 import { morph } from '@theme/morph';
 import { StandardEvents, ProductSelectEvent } from '@shopify/events';
 
-/** Widths for placeholder variant slides; matches product-media.liquid's default widths. */
-const DEFERRED_SLIDE_WIDTHS = [240, 352, 832, 1200, 1600, 1920, 2560, 3840];
+/** Widths for on-demand variant slides; matches product-media.liquid's default widths. */
+const VARIANT_SLIDE_WIDTHS = [240, 352, 832, 1200, 1600, 1920, 2560, 3840];
 
 /**
  * @typedef {object} ProductCardLinkRefs
@@ -422,16 +422,17 @@ export class ProductCard extends ProductCardLink {
     const selectedImageId = this.variantPicker?.selectedOption.dataset.optionMediaId;
 
     if (slideshow && selectedImageId) {
-      this.#hydrateVariantSlide(selectedImageId);
-      const { slides = [] } = slideshow.refs;
+      this.#withVariantSlide(selectedImageId, () => {
+        const { slides = [] } = slideshow.refs;
 
-      for (const slide of slides) {
-        if (slide.getAttribute('variant-image') == null) continue;
+        for (const slide of slides) {
+          if (slide.getAttribute('variant-image') == null) continue;
 
-        slide.hidden = slide.getAttribute('slide-id') !== selectedImageId;
-      }
+          slide.hidden = slide.getAttribute('slide-id') !== selectedImageId;
+        }
 
-      slideshow.select({ id: selectedImageId }, undefined, { animate: false });
+        slideshow.select({ id: selectedImageId }, undefined, { animate: false });
+      });
     }
   }
 
@@ -473,36 +474,88 @@ export class ProductCard extends ProductCardLink {
     if (!slideshow) return;
 
     this.resetVariant.cancel();
-    this.#hydrateVariantSlide(id);
-    slideshow.select({ id }, undefined, { animate: false });
+    this.#withVariantSlide(id, () => slideshow.select({ id }, undefined, { animate: false }));
   }
 
   /**
-   * AT CUSTOM: hidden variant slides are rendered as placeholders (see card-gallery.liquid).
-   * Build the responsive srcset the first time a slide is about to be shown.
-   * @param {string | null | undefined} id - The slide (media) id.
+   * AT CUSTOM: card-gallery.liquid no longer renders a hidden slide for every variant image. When a swatch
+   * previews or selects a color whose slide doesn't exist yet, build it from the swatch input's
+   * data-option-media-src / data-option-media-ratio and append it as a hidden variant-image slide.
+   *
+   * Slideshow refs update in a MutationObserver callback (a microtask), so when a slide is created the
+   * callback runs on the next microtask; otherwise it runs synchronously, as before.
+   * @param {string | null | undefined} id - The media id of the variant image.
+   * @param {() => void} callback - Runs once the slide is selectable.
    */
-  #hydrateVariantSlide(id) {
-    if (!id) return;
+  #withVariantSlide(id, callback) {
+    if (this.#createVariantSlide(id)) {
+      queueMicrotask(callback);
+    } else {
+      callback();
+    }
+  }
 
-    const image = this.refs.slideshow?.querySelector(`slideshow-slide[slide-id="${CSS.escape(String(id))}"] img[data-deferred-src]`);
-    if (!(image instanceof HTMLImageElement)) return;
+  /**
+   * @param {string | null | undefined} id - The media id of the variant image.
+   * @returns {boolean} Whether a slide was created.
+   */
+  #createVariantSlide(id) {
+    const { slideshow } = this.refs;
+    if (!slideshow || !id) return false;
 
-    const url = new URL(image.dataset.deferredSrc || '', window.location.href);
-    image.removeAttribute('data-deferred-src');
+    const escapedId = CSS.escape(String(id));
+    if (slideshow.querySelector(`slideshow-slide[slide-id="${escapedId}"]`)) return false;
 
-    // Placeholders omit `sizes`; reuse a rendered card image's (lazy slides use "auto, ...").
-    const renderedImages = Array.from(this.refs.slideshow?.querySelectorAll('img[sizes]') ?? []);
-    const reference = renderedImages.find((img) => img.sizes.startsWith('auto')) ?? renderedImages[0];
-    image.sizes = reference instanceof HTMLImageElement ? reference.sizes : '100vw';
+    const input = this.querySelector(`input[data-option-media-id="${escapedId}"][data-option-media-src]`);
+    const container = slideshow.querySelector('slideshow-slides');
+    const template = container?.querySelector(':scope > slideshow-slide');
+    if (!(input instanceof HTMLInputElement) || !container || !(template instanceof HTMLElement)) return false;
 
-    image.srcset = DEFERRED_SLIDE_WIDTHS.map((width) => {
+    const templateImage = template.querySelector('img');
+    const slide = /** @type {HTMLElement} */ (template.cloneNode(false));
+    const slideCount = container.querySelectorAll(':scope > slideshow-slide').length;
+
+    slide.className = template.className.replace(/product-media-container--\S+/, 'product-media-container--image');
+    slide.style.setProperty('--slideshow-timeline', `--slide-${slideCount}`);
+    slide.setAttribute('slide-id', String(id));
+    slide.setAttribute('variant-image', '');
+    slide.setAttribute('aria-hidden', 'true');
+    slide.removeAttribute('reveal');
+    slide.hidden = true;
+
+    const media = document.createElement('div');
+    media.className = 'product-media';
+    media.dataset.mediaId = String(id);
+    if (input.dataset.optionMediaRatio) media.style.setProperty('--ratio', input.dataset.optionMediaRatio);
+
+    const image = document.createElement('img');
+    image.className = 'product-media__image';
+    image.alt = '';
+    image.loading = 'lazy';
+    const transitionRef = templateImage?.getAttribute('ref');
+    if (transitionRef) image.setAttribute('ref', transitionRef);
+
+    // Reuse a rendered card image's sizes (lazy slides use "auto, ...").
+    const renderedImages = Array.from(slideshow.querySelectorAll('img[sizes]'));
+    const reference = renderedImages.find((img) => img instanceof HTMLImageElement && img.sizes.startsWith('auto'));
+    const fallback = renderedImages[0];
+    image.sizes =
+      reference instanceof HTMLImageElement ? reference.sizes : fallback instanceof HTMLImageElement ? fallback.sizes : '100vw';
+
+    const url = new URL(input.dataset.optionMediaSrc || '', window.location.href);
+    image.srcset = VARIANT_SLIDE_WIDTHS.map((width) => {
       url.searchParams.set('width', String(width));
       return `${url.href} ${width}w`;
     }).join(', ');
     url.searchParams.set('width', '3840');
     image.setAttribute('data_max_resolution', url.href);
     image.src = url.href;
+
+    media.append(image);
+    slide.append(media);
+    container.append(slide);
+
+    return true;
   }
 
   /**
@@ -555,8 +608,7 @@ export class ProductCard extends ProductCardLink {
     if (this.variantPicker?.selectedOption) {
       const id = this.variantPicker.selectedOption.dataset.optionMediaId;
       if (id) {
-        this.#hydrateVariantSlide(id);
-        slideshow.select({ id }, undefined, { animate: false });
+        this.#withVariantSlide(id, () => slideshow.select({ id }, undefined, { animate: false }));
         return;
       }
     }
