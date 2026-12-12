@@ -158,13 +158,21 @@
       endif
     %}
 
+    {%- comment -%}
+      AT CUSTOM: header.js requires a headerMenu ref and header-menu.js an overflowMenu ref.
+      Without them both components threw MissingRefError on connect, which stopped the
+      header's sticky / --header-height setup. This menu has no overflow list, so the
+      overflowMenu ref is an empty stand-in (header-menu.js treats it as absent).
+    {%- endcomment -%}
     <header-menu
+      ref="headerMenu"
       class="header-menu{{ background_color_classes }}"
       {% if parent_background_color.alpha == 1 and parent_background_brightness <= 128 %}
         data-at-dark-nav
       {% endif %}
       {{ block.shopify_attributes }}
     >
+      <span ref="overflowMenu" hidden></span>
       <div class="header-menu__inner">
         <nav
           class="at-menu__nav"
