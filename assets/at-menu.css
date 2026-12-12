@@ -1665,6 +1665,37 @@
   text-underline-offset: 0.2em;
 }
 
+/* AT CUSTOM: "View all <item> →" text link — desktop panels (featured rail, Brands toolbar) and
+   mobile view headers. Same look as the featured card's "Explore collection →". */
+.at-menu__view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  min-height: var(--minimum-touch-target);
+  color: var(--at-header-accent, var(--color-foreground));
+  font-family: var(--font-body--family);
+  font-size: var(--font-size--sm);
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.at-menu__view-all:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.at-panel__view-all {
+  flex-shrink: 0;
+  margin-inline-start: var(--gap-sm);
+}
+
+/* Mobile category views carry View all in their header. */
+.at-products--mobile .at-products__browse {
+  display: none;
+}
+
 .at-products__featured-card:hover .at-products__featured-cta {
   text-decoration: underline;
   text-underline-offset: 0.2em;

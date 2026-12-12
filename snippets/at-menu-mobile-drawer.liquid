@@ -302,16 +302,17 @@
           <span class="svg-wrapper">{{- 'icon-chevron-left.svg' | inline_asset_content -}}</span>
         </button>
         <h2 class="at-panel__title">{{- brands_nav_title | escape -}}</h2>
+        {%- if cta_1_label != blank and cta_1_link != blank -%}
+          <a href="{{ cta_1_link }}" class="at-menu__view-all at-panel__view-all">
+            {{- 'actions.view_all' | t -}}
+            <span class="visually-hidden">{{ brands_nav_title | escape }}</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        {%- endif -%}
       </div>
 
-      {%- if cta_1_label != blank or cta_2_label != blank or cta_3_label != blank -%}
+      {%- if cta_2_link != blank or cta_3_link != blank -%}
         <div class="at-brands-dir__ctas at-brands-dir__ctas--mobile" role="group" aria-label="Brand collections">
-          {%- if cta_1_label != blank and cta_1_link != blank -%}
-            <a href="{{ cta_1_link }}" class="at-brands-dir__cta at-brands-dir__cta--primary">
-              {{- cta_1_label -}}
-              <span aria-hidden="true">&rarr;</span>
-            </a>
-          {%- endif -%}
           {%- if cta_2_label != blank and cta_2_link != blank -%}
             <a href="{{ cta_2_link }}" class="at-brands-dir__cta">{{- cta_2_label -}}</a>
           {%- endif -%}

@@ -69,11 +69,10 @@
     </a>
   {%- endif -%}
   {%- if cat_link.url != blank -%}
-    {%- if has_card == false or featured_url != cat_link.url -%}
-      <a href="{{ cat_link.url | escape }}" class="{{ class_prefix }}__browse">
-        {{- 'content.menu_shop_all_category' | t: category: cat_link.title | escape }}
-        <span aria-hidden="true">&rarr;</span>
-      </a>
-    {%- endif -%}
+    {%- comment -%} AT CUSTOM: always offer the category's full listing (mobile shows it in the view header instead). {%- endcomment -%}
+    <a href="{{ cat_link.url | escape }}" class="{{ class_prefix }}__browse at-menu__view-all">
+      {{- 'actions.view_all' | t }} {{ cat_link.title | escape }}
+      <span aria-hidden="true">&rarr;</span>
+    </a>
   {%- endif -%}
 </aside>

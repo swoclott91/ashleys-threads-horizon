@@ -156,6 +156,13 @@ class AtBrandsPanel extends Component {
   /** Grace window after open where leave events are ignored. */
   static #OPEN_GRACE_MS = 120;
 
+  /**
+   * The trigger is a link to the item's page. Set when a touch / pen tap opened the panel, so
+   * that tap's click shows the panel instead of navigating; the next tap follows the link.
+   * @type {boolean}
+   */
+  #openedByTap = false;
+
   /** @type {ResizeObserver | null} */
   #headerResizeObserver = null;
 
@@ -187,6 +194,8 @@ class AtBrandsPanel extends Component {
     this.addEventListener('input', this.#onDelegatedSearchInput);
     this.addEventListener('click', this.#onDelegatedSearchClearClick);
     this.addEventListener('pointerover', this.#onDelegatedSidebarPointerOver);
+    this.refs.trigger?.addEventListener('click', this.#onTriggerClick);
+    this.refs.trigger?.addEventListener('focus', this.#onTriggerFocus);
 
     AtBrandsPanel.#fixHeaderGroupHeight();
 
@@ -221,6 +230,8 @@ class AtBrandsPanel extends Component {
     this.removeEventListener('click', this.#onDelegatedSearchClearClick);
     this.removeEventListener('pointerover', this.#onDelegatedSidebarPointerOver);
     this.removeEventListener('focusin', this.#onFirstInteraction);
+    this.refs.trigger?.removeEventListener('click', this.#onTriggerClick);
+    this.refs.trigger?.removeEventListener('focus', this.#onTriggerFocus);
     this.#clearCloseTimer();
     this.#clearFocusOutTimer();
     this.#unbindHeaderLayoutListeners();
@@ -232,12 +243,39 @@ class AtBrandsPanel extends Component {
     }
   }
 
-  #onPointerEnter = () => {
+  /**
+   * @param {PointerEvent} event
+   */
+  #onPointerEnter = (event) => {
     this.#clearCloseTimer();
     if (this.dataset.mode !== 'directory' && this.dataset.mode !== 'products') {
       this.#onFirstInteraction();
     }
+    if (event.pointerType !== 'mouse' && this.dataset.open === undefined) {
+      this.#openedByTap = true;
+    }
     this.open();
+  };
+
+  /**
+   * Trigger link click. Mouse: follow the link to the item's page. Touch / pen: the tap that
+   * opened the panel only shows it.
+   * @param {MouseEvent} event
+   */
+  #onTriggerClick = (event) => {
+    if (this.#openedByTap) {
+      this.#openedByTap = false;
+      event.preventDefault();
+      this.open();
+      return;
+    }
+    // A modified click (new tab) leaves the page here; drop focus so the panel can close on leave.
+    if (event.detail > 0) this.refs.trigger?.blur();
+  };
+
+  /** Keyboard focus on the trigger opens the panel (Enter then follows the link). */
+  #onTriggerFocus = () => {
+    if (this.refs.trigger?.matches(':focus-visible')) this.open();
   };
 
   /**
@@ -370,7 +408,7 @@ class AtBrandsPanel extends Component {
   // ─── Open / close ────────────────────────────────────────────────────────
 
   /**
-   * Opens the panel. Called on pointerenter (#onPointerEnter) and by the trigger's on:click="/open".
+   * Opens the panel: on pointerenter, on keyboard focus of the trigger, or on a first touch tap.
    */
   open() {
     this.#clearCloseTimer();
@@ -439,6 +477,7 @@ class AtBrandsPanel extends Component {
     panel.setAttribute('hidden', '');
     delete this.dataset.open;
     this.#openedAt = 0;
+    this.#openedByTap = false;
     trigger?.setAttribute('aria-expanded', 'false');
 
     AtBrandsPanel.#fixHeaderGroupHeight();

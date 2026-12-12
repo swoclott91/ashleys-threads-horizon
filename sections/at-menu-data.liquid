@@ -97,6 +97,13 @@
                 <span class="svg-wrapper">{{- 'icon-chevron-left.svg' | inline_asset_content -}}</span>
               </button>
               <h2 class="at-panel__title">{{- cat_link.title | escape -}}</h2>
+              {%- if cat_link.url != blank -%}
+                <a href="{{ cat_link.url | escape }}" class="at-menu__view-all at-panel__view-all">
+                  {{- 'actions.view_all' | t -}}
+                  <span class="visually-hidden">{{ cat_link.title | escape }}</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+              {%- endif -%}
             </div>
 
             <div class="at-panel__body at-products at-products--mobile">

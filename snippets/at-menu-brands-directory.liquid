@@ -37,16 +37,21 @@
   class="at-brands-panel at-brands-panel--directory"
   data-mode="directory"
 >
-  <button
+  {%- comment -%}
+    AT CUSTOM: the trigger is a link to the item's page. Hover / keyboard focus open the
+    panel; a first tap on touch opens it (assets/at-menu.js AtBrandsPanel#onTriggerClick).
+  {%- endcomment -%}
+  <a
+    href="{{ panel_link.url }}"
     ref="trigger"
     class="menu-list__link at-menu__nav-link"
     aria-expanded="false"
     aria-controls="{{ panel_id }}"
     aria-haspopup="true"
-    on:click="/open"
+    {% if panel_link.current %}aria-current="page"{% endif %}
   >
     <span class="menu-list__link-title">{{- panel_link.title -}}</span>
-  </button>
+  </a>
 
   <div
     id="{{ panel_id }}"
@@ -58,7 +63,7 @@
       <div class="at-brands-dir__toolbar">
         <div class="at-brands-dir__ctas" role="group" aria-label="Brand collections">
           {%- if cta_1_label != blank and cta_1_link != blank -%}
-            <a href="{{ cta_1_link }}" class="at-brands-dir__cta at-brands-dir__cta--primary">
+            <a href="{{ cta_1_link }}" class="at-menu__view-all">
               {{- cta_1_label -}}
               <span aria-hidden="true">&rarr;</span>
             </a>
