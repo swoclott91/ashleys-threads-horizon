@@ -59,6 +59,11 @@ class FacetsFormComponent extends Component {
 
     newParameters.delete('page');
 
+    // AT CUSTOM: the single filter form also owns the top-bar sort inputs, so the
+    // current sort can appear more than once; keep the first enabled value.
+    const sortValues = newParameters.getAll('sort_by');
+    if (sortValues.length > 1) newParameters.set('sort_by', sortValues[0] ?? '');
+
     const searchQuery = this.#getSearchQuery();
     if (searchQuery) newParameters.set(SEARCH_QUERY, searchQuery);
 
@@ -113,7 +118,8 @@ class FacetsFormComponent extends Component {
    * @returns {Promise<void>}
    */
   #updateSection() {
-    const viewTransition = !this.closest('dialog');
+    // AT CUSTOM: the vertical-layout form lives in the (closed) filters drawer on desktop.
+    const viewTransition = !this.closest('dialog[open]');
 
     if (viewTransition) {
       return startViewTransition(() => sectionRenderer.renderSection(this.sectionId), ['product-grid']);
@@ -811,7 +817,18 @@ class SortingFilterComponent extends Component {
       }
     }
 
+    // AT CUSTOM: other sort controls submit with the same form; switch them off while
+    // this one's value is read so the stale value can't win.
+    const otherSortControls = /** @type {Array<HTMLInputElement | HTMLSelectElement>} */ (
+      [...(this.closest('.shopify-section')?.querySelectorAll('sorting-filter-component') ?? [])]
+        .filter((component) => component !== this)
+        .flatMap((component) => [...component.querySelectorAll('[name="sort_by"]')])
+        .filter((control) => !(/** @type {HTMLInputElement} */ (control).disabled))
+    );
+    otherSortControls.forEach((control) => (control.disabled = true));
+
     facetsForm.updateFilters();
+    otherSortControls.forEach((control) => (control.disabled = false));
     this.updateFacetStatus(event);
 
     // Re-enable the input after the form-submission

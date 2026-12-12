@@ -5,6 +5,7 @@
   @param {string} sort_by - The current sort by
   @param {string} filter_style - The filter style
   @param {string} [suffix] - { 'desktop' | 'mobile' | 'overflow' } Used on `form` attributes to connect inputs to a form[id]
+  @param {string} [form_suffix] - Overrides `suffix` for the `form` attribute only (AT CUSTOM: single filter form)
   @param {string} [sort_position] - { 'desktop' | 'mobile' } Used in a data-testID selector for automated testing
   @param {boolean} should_use_select_on_mobile - Whether to use a select element for the sorting component on mobile
   @param {string} section_id - The section ID
@@ -121,7 +122,9 @@
                   type="radio"
                   name="sort_by"
                   id="sort-option-{{ option.value }}-{{ section_id }}"
-                  {% if suffix != blank %}
+                  {% if form_suffix != blank %}
+                    form="FacetFiltersForm--{{ section_id }}-{{ form_suffix }}"
+                  {% elsif suffix != blank %}
                     form="FacetFiltersForm--{{ section_id }}-{{ suffix }}"
                   {% endif %}
                   value="{{ option.value }}"
