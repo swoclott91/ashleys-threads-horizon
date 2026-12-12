@@ -62,9 +62,10 @@
     <div class="at-brands-dir__main">
       <div class="at-brands-dir__toolbar">
         <div class="at-brands-dir__ctas" role="group" aria-label="Brand collections">
-          {%- if cta_1_label != blank and cta_1_link != blank -%}
+          {%- if cta_1_link != blank -%}
+            {%- comment -%} AT CUSTOM: same "View all <item> →" as the category panels; links to CTA 1's URL. {%- endcomment -%}
             <a href="{{ cta_1_link }}" class="at-menu__view-all">
-              {{- cta_1_label -}}
+              {{- 'actions.view_all' | t }} {{ panel_link.title | escape }}
               <span aria-hidden="true">&rarr;</span>
             </a>
           {%- endif -%}
