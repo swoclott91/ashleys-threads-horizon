@@ -53,6 +53,9 @@
   }
 
   .checkbox .icon-checkmark {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
     height: var(--checkbox-size);
     width: var(--checkbox-size);
     flex-shrink: 0;
@@ -83,8 +86,13 @@
     text-overflow: ellipsis;
   }
 
-  .checkbox .icon-checkmark path {
-    stroke: var(--color-background);
+  /* AT CUSTOM: the checkmark stroke, from assets/icon-checkmark.svg via --checkbox-checkmark-mask */
+  .checkbox .icon-checkmark::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-background);
+    mask: var(--checkbox-checkmark-mask) center / 100% 100% no-repeat;
     opacity: var(--checkbox-path-opacity);
     transition: opacity var(--animation-speed) var(--animation-easing);
   }

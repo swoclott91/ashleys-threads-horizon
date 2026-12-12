@@ -54,7 +54,8 @@
       ref="{{ labelRef }}"
     {% endif %}
   >
-    {{ 'icon-checkmark.svg' | inline_asset_content }}
+    {% # AT CUSTOM: CSS-drawn checkmark (checkbox-styles). The inline SVG repeated per filter option, twice per page. %}
+    <span class="icon-checkmark" aria-hidden="true"></span>
     <span class="checkbox__label-text">{{- label -}}</span>
   </label>
 </div>

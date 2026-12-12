@@ -540,6 +540,8 @@
     --icon-size-md: 1.375rem;
     --icon-size-lg: 1.5rem;
     --icon-stroke-width: {% if settings.icon_stroke == 'thin' %}1px{% elsif settings.icon_stroke == 'heavy' %}2px{% else %}1.5px{% endif %};
+    /* AT CUSTOM: checkbox checkmark (assets/icon-checkmark.svg) as a mask, at the icon stroke width */
+    --checkbox-checkmark-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.75439 10.7485L7.68601 14.5888C7.79288 14.7288 7.84632 14.7988 7.91174 14.8242C7.96907 14.8466 8.03262 14.8469 8.09022 14.8253C8.15596 14.8007 8.21026 14.7314 8.31886 14.5927L15.2475 5.74658' fill='none' stroke='%23000' stroke-width='{% if settings.icon_stroke == 'thin' %}1{% elsif settings.icon_stroke == 'heavy' %}2{% else %}1.5{% endif %}' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
     /* Input */
     --input-padding-y: 0.8rem;
