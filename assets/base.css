@@ -33,16 +33,23 @@ html {
   }
 }
 
-html[scroll-lock],
-html[scroll-lock] .page-wrapper {
+html[scroll-lock] {
   overflow: hidden;
+}
+
+/* Only lock .page-wrapper where it is the scroll container. Below 990px the document scrolls, and
+   overflow on .page-wrapper would make it the sticky header's scroll container, moving the header off screen. */
+@media (min-width: 990px) {
+  html[scroll-lock] .page-wrapper {
+    overflow: hidden;
+  }
 }
 
 .page-wrapper {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  transition: margin-right var(--animation-speed) var(--animation-timing-fade-out);
+  transition: margin-inline-end var(--animation-speed) var(--animation-timing-fade-out);
 }
 
 @media (min-width: 990px) {
@@ -57,10 +64,15 @@ html[scroll-lock] .page-wrapper {
   .page-wrapper--drawer-open shopify-account::part(dialog) {
     translate: calc(-1 * var(--theme-drawer-width, var(--sidebar-width)));
   }
+
+  /* The theme drawer opens from the inline-end edge, so the shift mirrors in RTL */
+  [dir='rtl'] .page-wrapper--drawer-open shopify-account::part(dialog) {
+    translate: var(--theme-drawer-width, var(--sidebar-width));
+  }
 }
 
 .page-wrapper--drawer-open {
-  margin-right: var(--theme-drawer-width, var(--sidebar-width));
+  margin-inline-end: var(--theme-drawer-width, var(--sidebar-width));
   transition-timing-function: var(--animation-timing-fade-in);
 }
 
@@ -74,8 +86,13 @@ svg {
 }
 
 img {
-  width: 100%;
   height: auto;
+}
+
+/* Theme images fill their container. Images in blog post content keep the size from their width
+   attribute or their intrinsic size, and max-width keeps them inside the column. */
+img:where(:not(.blog-post-content img)) {
+  width: 100%;
 }
 
 input,
@@ -372,8 +389,7 @@ p:empty {
   grid-column: 1 / -1;
 
   @media screen and (min-width: 750px) {
-    padding-left: var(--page-margin);
-    padding-right: var(--page-margin);
+    padding-inline: var(--page-margin);
   }
 }
 
@@ -497,9 +513,9 @@ p:empty {
 }
 
 .text-left {
-  --text-align: left;
+  --text-align: start;
 
-  text-align: left;
+  text-align: start;
 }
 
 .text-center {
@@ -509,9 +525,9 @@ p:empty {
 }
 
 .text-right {
-  --text-align: right;
+  --text-align: end;
 
-  text-align: right;
+  text-align: end;
 }
 
 .text-inherit {
@@ -523,7 +539,7 @@ p:empty {
 }
 
 .justify-left {
-  justify-content: left;
+  justify-content: flex-start;
 }
 
 .justify-center {
@@ -531,7 +547,7 @@ p:empty {
 }
 
 .justify-right {
-  justify-content: right;
+  justify-content: flex-end;
 }
 
 .svg-wrapper {
@@ -848,6 +864,8 @@ summary::-webkit-details-marker {
   --button-border-width: var(--style-border-width-secondary);
 
   font-family: var(--button-font-family-secondary);
+  font-style: var(--button-font-style-secondary);
+  font-weight: var(--button-font-weight-secondary);
   text-transform: var(--button-text-case-secondary);
   border-radius: var(--style-border-radius-buttons-secondary);
 }
@@ -934,6 +952,11 @@ input:not(:placeholder-shown)::placeholder {
   font-size: var(--font-paragraph--size);
 }
 
+/* Link-style buttons that also carry a button class keep the paragraph weight, not the button font weight */
+.button-unstyled:where(.button, .button-secondary, .button-custom) {
+  font-weight: var(--font-paragraph--weight);
+}
+
 .button-unstyled:hover {
   background-color: inherit;
 }
@@ -1013,9 +1036,9 @@ summary:hover {
 .close-button {
   position: fixed;
 
-  /* Keep the fixed close button clear of the status bar and right-side notch (viewport-fit=cover) */
+  /* Keep the fixed close button clear of the status bar and inline-end notch (viewport-fit=cover) */
   top: max(var(--margin-lg), var(--safe-area-inset-top, 0px));
-  right: max(var(--margin-lg), var(--safe-area-inset-right, 0px));
+  inset-inline-end: max(var(--margin-lg), var(--safe-area-inset-right, 0px));
   width: var(--minimum-touch-target);
   height: var(--minimum-touch-target);
   z-index: var(--layer-flat);
@@ -1026,6 +1049,11 @@ summary:hover {
 
   /* For the outline radius */
   border-radius: 50%;
+}
+
+/* Safe-area env() values are physical; in RTL the button sits by the left-side notch */
+[dir='rtl'] .close-button {
+  inset-inline-end: max(var(--margin-lg), var(--safe-area-inset-left, 0px));
 }
 
 /* This triggers iOS < 16.4. The outline bug is not recognized as a lack of @supports */
@@ -1252,7 +1280,7 @@ summary:hover {
 
 .field__input {
   flex-grow: 1;
-  text-align: left;
+  text-align: start;
   border-radius: var(--style-border-radius-inputs);
   transition: box-shadow var(--animation-speed) ease, background-color var(--animation-speed) ease;
   padding: var(--input-padding);
@@ -1284,7 +1312,7 @@ summary:hover {
 .field__label {
   color: rgb(var(--color-input-text-rgb) / var(--opacity-80));
   font-size: var(--font-paragraph--size);
-  left: var(--input-padding-x);
+  inset-inline-start: var(--input-padding-x);
   top: 50%;
   transform: translateY(-50%);
   margin-bottom: 0;
@@ -1391,7 +1419,7 @@ input[type='radio'] {
   content: '';
   position: absolute;
   top: 50%;
-  left: 50%;
+  left: 50%; /* stylelint-disable-line csstools/use-logical -- centring pair with a physical translate(-50%) */
   transform: translate(-50%, -50%);
   width: calc(var(--checkbox-size) / 2);
   height: calc(var(--checkbox-size) / 2);
@@ -1440,7 +1468,7 @@ input[type='radio'] {
   content: '';
   position: absolute;
   top: 50%;
-  left: 50%;
+  left: 50%; /* stylelint-disable-line csstools/use-logical -- centring pair with a physical translate(-50%) */
   transform: translate(-50%, -50%);
   width: var(--checkbox-size);
   height: var(--checkbox-size);
@@ -1685,6 +1713,20 @@ input[type='radio'] {
 slideshow-container[animate-arrows]:hover > slideshow-arrows .slideshow-control,
 slideshow-component:focus-within > slideshow-container[animate-arrows] > slideshow-arrows .slideshow-control {
   animation: arrowsSlideIn var(--animation-speed) var(--animation-easing) forwards;
+}
+
+/* Clipped controls preserve accessible paging without intercepting touch taps. */
+@media (hover: none) and (pointer: coarse) {
+  .resource-list__carousel > [animate-arrows] > :where(slideshow-arrows) > .slideshow-control:not(:focus-visible) {
+    position: absolute;
+    clip: rect(0 0 0 0);
+    animation: none;
+  }
+
+  .resource-list__carousel > [animate-arrows] > :where(slideshow-arrows) > .slideshow-control:focus-visible {
+    opacity: 1;
+    animation: none;
+  }
 }
 
 @keyframes arrowsSlideIn {

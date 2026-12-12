@@ -257,6 +257,7 @@
     "page_text_color_default_info": "Default for theme sections",
     "manage_countries_regions": "[Manage countries/regions](/admin/settings/markets)",
     "manage_languages": "[Manage languages](/admin/settings/languages)",
+    "shop_pay_payment_options": "Displays Shop Pay Installments and HSA/FSA badges when available.",
     "transparent_background": "Review each template where transparent background is applied for readability",
     "video_alt_text": "Describe the video for assistive tech users",
     "video_autoplay": "Videos will be muted by default",
@@ -276,7 +277,8 @@
     "at_discount_progress_track": "Optional color for the unfilled part of the rail. Leave blank to use the Empty progress track fill option.",
     "at_discount_progress_pending": "Color of the \"in progress\" segment between the filled rail and the next milestone. Defaults to your Color Palette gold (foreground).",
     "at_bulk_grid_surface": "Background for the bulk grid table header and color column. Defaults to your Color Palette background.",
-    "size_guide_type_preset": "Applies to the open-dialog control when layout is Standalone."
+    "size_guide_type_preset": "Applies to the open-dialog control when layout is Standalone.",
+    "show_physical_stores_help": "Also list locations marked as a physical storefront that have the product in stock, even when they don't offer pickup."
   },
   "names": {
     "at_home_features": "Home feature row",
@@ -558,6 +560,18 @@
     "dairy_free": "Dairy free",
     "default": "Default",
     "diamond": "Diamond",
+    // Horizontal position that follows reading direction. In right-to-left languages (ar, he, ur) translate as "Bottom start", not "Bottom left"
+    "direction_bottom_start": "Bottom left",
+    // Horizontal position that follows reading direction. Same in all languages
+    "direction_center": "Center",
+    // Horizontal position that follows reading direction. In right-to-left languages (ar, he, ur) translate as "End", not "Right"
+    "direction_end": "Right",
+    // Horizontal position that follows reading direction. In right-to-left languages (ar, he, ur) translate as "Start", not "Left"
+    "direction_start": "Left",
+    // Horizontal position that follows reading direction. In right-to-left languages (ar, he, ur) translate as "Top end", not "Top right"
+    "direction_top_end": "Top right",
+    // Horizontal position that follows reading direction. In right-to-left languages (ar, he, ur) translate as "Top start", not "Top left"
+    "direction_top_start": "Top left",
     "dissolve": "Dissolve",
     "dots": "Dots",
     "dotted": "Dotted",
@@ -939,6 +953,8 @@
     "custom_mobile_width": "Custom mobile width",
     "custom_width": "Custom width",
     "custom_liquid": "Liquid code",
+    // Menu shown inside the customer account popover, not the header navigation
+    "customer_account_menu": "Customer account menu",
     // Primary color scheme option, not specialized variants
     "default": "Default",
     "default_logo": "Default logo",
@@ -1024,7 +1040,6 @@
     "inventory_threshold": "Low stock threshold",
     "inverse": "Inverse",
     "inverse_logo": "Inverse logo",
-    "installments": "Installments",
     // Checkbox to embed submit button inside email input field
     "integrated_button": "Integrated button",
     "items_to_show": "Items to show",
@@ -1185,6 +1200,8 @@
     "shadow_opacity": "Shadow opacity",
     // Background shape for carousel navigation buttons
     "shape": "Shape",
+    // Checkbox that shows Shop Pay Installments and HSA/FSA badges. "Shop Pay" is a brand name
+    "shop_pay_payment_options": "Show Shop Pay payment options",
     // Checkbox label to toggle visibility of UI elements
     "show": "Show",
     "show_as_accordion": "Show as accordion on mobile",
@@ -1196,6 +1213,7 @@
     "show_grid_layout_selector": "Show grid layout selector",
     "show_inventory_quantity": "Show low stock quantity",
     "show_pickup_availability": "Show pickup availability",
+    "show_physical_stores": "Show physical stores",
     "show_powered_by_shopify": "Show \"Powered by Shopify\"",
     "show_favorite_heart": "Show favorite heart",
     "show_favorite_heart_info": "Let shoppers save colors from this product card image.",
