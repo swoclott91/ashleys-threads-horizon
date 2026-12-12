@@ -56,7 +56,9 @@ export class MediaGallery extends Component {
         if (!newMediaGallery) return clearLoading(this);
 
         this.replaceWith(newMediaGallery);
-        // Two frames so the slideshow has scrolled to the selected slide before we measure.
+        // Mark right away so the spinner doesn't blink off during the swap, then again after two
+        // frames in case the slideshow has since scrolled to a different slide.
+        waitForVisibleImages(newMediaGallery);
         requestAnimationFrame(() => requestAnimationFrame(() => waitForVisibleImages(newMediaGallery)));
       })
       .catch((error) => {
@@ -153,7 +155,7 @@ function clearLoading(gallery) {
 function waitForVisibleImages(gallery) {
   for (const container of visibleMediaContainers(gallery)) {
     const img = container.querySelector('.product-media img, img');
-    if (!(img instanceof HTMLImageElement) || img.complete) continue;
+    if (!(img instanceof HTMLImageElement) || img.complete || container.hasAttribute(LOADING_ATTR)) continue;
 
     container.setAttribute(LOADING_ATTR, '');
     const done = () => container.removeAttribute(LOADING_ATTR);
