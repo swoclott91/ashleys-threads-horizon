@@ -38,6 +38,9 @@ cards show the product title and no eyebrow.
 - `sections/at-curated-sets`: a row of set cards from a product picker. Presets: department
   ("Shop Curated Sets") and feature ("Curated by Ashley’s Threads" / "Better together. Easier
   to shop." / "Explore curated sets").
+  Source "More sets like this one" (set pages): the other sets in the set's gender collection,
+  current set left out, up to the column count, two across on phones, heading "More Men’s Sets"
+  and a "Shop all men’s sets" button. Prints nothing when the gender has no other set.
 - `sections/main-collection` (AT CUSTOM): "Lead set card" puts one set first in the grid with `at-set-card`. Hidden when a filter or non-default sort is active, so a quick filter shows only garments.
 - `blocks/at-product-title`: on a product with `bundle.display_name`, eyebrow above the heading
   (outside the `h1`, so the heading is the set name alone) and the name in the editorial serif.
@@ -53,6 +56,7 @@ cards show the product title and no eyebrow.
 |---|---|
 | `/pages/curated-sets` (`page.curated-sets`) | Intro, then a "Men’s Sets" and a "Women’s Sets" slider (Horizon `product-list`, carousel, product cards with price, square photos, six across on desktop and 44% wide on phones so both sliders start above the fold), each with "Shop all men’s / women’s" at the top right |
 | `/collections/mens-curated-sets`, `/collections/womens-curated-sets` | Manual collections of the active sets, template `collection.curated-sets` (breadcrumb, intro, grid, no filters). The sliders read these, so a new set appears once it is added to its collection |
+| Set pages (`product.bundles`) | After the story, "More Men’s Sets" / "More Women’s Sets" (`at-curated-sets`, source "More sets like this one"). Shopify's complementary "Pairs well with" row is turned off: it loads in the browser after the page and showed empty placeholder cards on set pages, although the companions are set (`shopify--discovery--product_recommendation.complementary_products`) and published. The section is kept, disabled, so it can return once the load is fixed |
 | Department pages | The department's set as the first card in the product grid (`main-collection` setting "Lead set card", `at-set-card`). Shown on the unfiltered, default-sorted first page only |
 
 ## Copy on the set page
@@ -64,7 +68,7 @@ cards show the product title and no eyebrow.
 | Add to cart | Add set to cart — [price] |
 | Gallery badge, purchase bar title | [count]-piece set |
 | Description accordion | About this set |
-| Recommendations heading | More curated sets |
+| More sets heading | More Men’s Sets / More Women’s Sets (from `bundle.gender`) |
 | Story caption | `bundle.display_name` |
 
 Buttons and links are sentence case. "Wardrobe" is not used for the feature.
