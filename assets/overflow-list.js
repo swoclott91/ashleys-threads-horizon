@@ -257,6 +257,10 @@ export class OverflowList extends DeclarativeShadowElement {
    * @param {HTMLElement | null} [lastVisibleElement] Optional element to place in last visible position
    */
   #reflowItems = (listHeight = 0, lastVisibleElement = null) => {
+    // AT CUSTOM: a reflow queued by the mutation/resize observers can land after showAll() disabled
+    // the list (e.g. swatches inserted, then expanded) and would push every item into the overflow slot.
+    if (this.getAttribute('disabled') === 'true') return;
+
     const { defaultSlot, overflowSlot, moreSlot, list, placeholder } = this.#refs;
 
     this.#unobserveChanges();
