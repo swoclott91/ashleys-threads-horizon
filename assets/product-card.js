@@ -6,6 +6,9 @@ import { SlideshowSelectEvent } from '@theme/events';
 import { morph } from '@theme/morph';
 import { StandardEvents, ProductSelectEvent } from '@shopify/events';
 
+/** Widths for placeholder variant slides; matches product-media.liquid's default widths. */
+const DEFERRED_SLIDE_WIDTHS = [240, 352, 832, 1200, 1600, 1920, 2560, 3840];
+
 /**
  * @typedef {object} ProductCardLinkRefs
  * @property {HTMLElement} [cardGallery] - The card gallery element.
@@ -419,6 +422,7 @@ export class ProductCard extends ProductCardLink {
     const selectedImageId = this.variantPicker?.selectedOption.dataset.optionMediaId;
 
     if (slideshow && selectedImageId) {
+      this.#hydrateVariantSlide(selectedImageId);
       const { slides = [] } = slideshow.refs;
 
       for (const slide of slides) {
@@ -469,7 +473,31 @@ export class ProductCard extends ProductCardLink {
     if (!slideshow) return;
 
     this.resetVariant.cancel();
+    this.#hydrateVariantSlide(id);
     slideshow.select({ id }, undefined, { animate: false });
+  }
+
+  /**
+   * AT CUSTOM: hidden variant slides are rendered as placeholders (see card-gallery.liquid).
+   * Build the responsive srcset the first time a slide is about to be shown.
+   * @param {string | null | undefined} id - The slide (media) id.
+   */
+  #hydrateVariantSlide(id) {
+    if (!id) return;
+
+    const image = this.refs.slideshow?.querySelector(`slideshow-slide[slide-id="${CSS.escape(String(id))}"] img[data-deferred-src]`);
+    if (!(image instanceof HTMLImageElement)) return;
+
+    const url = new URL(image.dataset.deferredSrc || '', window.location.href);
+    image.removeAttribute('data-deferred-src');
+
+    image.srcset = DEFERRED_SLIDE_WIDTHS.map((width) => {
+      url.searchParams.set('width', String(width));
+      return `${url.href} ${width}w`;
+    }).join(', ');
+    url.searchParams.set('width', '3840');
+    image.setAttribute('data_max_resolution', url.href);
+    image.src = url.href;
   }
 
   /**
@@ -522,6 +550,7 @@ export class ProductCard extends ProductCardLink {
     if (this.variantPicker?.selectedOption) {
       const id = this.variantPicker.selectedOption.dataset.optionMediaId;
       if (id) {
+        this.#hydrateVariantSlide(id);
         slideshow.select({ id }, undefined, { animate: false });
         return;
       }
@@ -648,14 +677,84 @@ class SwatchesVariantPickerComponent extends VariantPicker {
    * Shows all swatches.
    * @param {Event} [event] - The event that triggered the show all swatches.
    */
-  showAllSwatches(event) {
+  async showAllSwatches(event) {
     event?.preventDefault();
 
     const { overflowList } = this.refs;
 
-    if (overflowList instanceof OverflowList) {
-      overflowList.showAll();
+    if (!(overflowList instanceof OverflowList)) return;
+
+    if (overflowList.hasAttribute('data-unrendered-count')) {
+      await this.#loadUnrenderedSwatches(overflowList);
     }
+
+    overflowList.showAll();
+  }
+
+  /** @type {Promise<void> | null} */
+  #unrenderedSwatchesRequest = null;
+
+  /**
+   * AT CUSTOM: cards render only the first swatches (see variant-swatches.liquid swatch_limit).
+   * Fetch the single-card section, which renders every swatch, and insert the missing ones in order.
+   * @param {OverflowList} overflowList
+   * @returns {Promise<void>}
+   */
+  #loadUnrenderedSwatches(overflowList) {
+    this.#unrenderedSwatchesRequest ??= (async () => {
+      const productUrl = (this.dataset.productUrl || '').split('?')[0];
+      if (!productUrl) return;
+
+      try {
+        const response = await fetch(`${productUrl}?section_id=section-rendering-product-card`);
+        if (!response.ok) return;
+
+        const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const newItems = html.querySelectorAll(
+          'swatches-variant-picker-component overflow-list > li.variant-option__swatch'
+        );
+
+        /** @type {Map<string, Element>} */
+        const existing = new Map();
+        for (const item of overflowList.querySelectorAll(':scope > li.variant-option__swatch')) {
+          const id = item.querySelector('input[data-option-value-id]')?.getAttribute('data-option-value-id');
+          if (id) existing.set(id, item);
+        }
+
+        /** @type {Element | null} */
+        let previous = null;
+        for (const item of newItems) {
+          const input = item.querySelector('input[data-option-value-id]');
+          const id = input?.getAttribute('data-option-value-id');
+          if (!input || !id) continue;
+
+          const current = existing.get(id);
+          if (current) {
+            previous = current;
+            continue;
+          }
+
+          // The single-card section pre-selects a swatch; keep the card's own selection.
+          input.removeAttribute('checked');
+          const node = document.importNode(item, true);
+          if (previous) {
+            previous.after(node);
+          } else {
+            overflowList.prepend(node);
+          }
+          previous = node;
+        }
+
+        overflowList.removeAttribute('data-unrendered-count');
+        overflowList.style.removeProperty('--unrendered-swatch-count');
+      } catch (error) {
+        console.warn('[product-card] Could not load remaining swatches:', error);
+      } finally {
+        this.#unrenderedSwatchesRequest = null;
+      }
+    })();
+
+    return this.#unrenderedSwatchesRequest;
   }
 }
 

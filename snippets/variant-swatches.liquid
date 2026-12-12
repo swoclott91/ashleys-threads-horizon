@@ -5,6 +5,7 @@
 
   @param {object} product_resource - The product object, which contains variants and options.
   @param {boolean} [has_option_selected] - Whether to render the swatches in a pre-selected state.
+  @param {number} [swatch_limit] - Render at most this many swatches (plus a pre-selected one past the limit). The rest load when the "+N" button is clicked.
 
   @example
   {% render 'variant-swatches', product_resource: product %}
@@ -61,7 +62,7 @@
 
     &::before {
       /* This doesn't work in Safari without the counter-reset. https://stackoverflow.com/a/40179718 */
-      counter-reset: overflow-count var(--overflow-count);
+      counter-reset: overflow-count calc(var(--overflow-count) + var(--unrendered-swatch-count, 0));
       content: '+' counter(overflow-count);
       line-height: 1;
       cursor: pointer;
@@ -115,8 +116,19 @@
       -%}
 
       <fieldset class="variant-option variant-option--buttons variant-option--swatches">
+        {%- assign unrendered_swatch_count = 0 -%}
         {% capture children %}
           {%- for product_option_value in product_option.values -%}
+            {% liquid
+              # AT CUSTOM: product cards on many-color products rendered 80+ swatches (~1KB each) that the
+              # overflow list then hid. Skip past swatch_limit; product-card.js fetches the rest on "+N".
+              if swatch_limit and forloop.index > swatch_limit
+                unless allow_preselection and product_option_value.selected
+                  assign unrendered_swatch_count = unrendered_swatch_count | plus: 1
+                  continue
+                endunless
+              endif
+            %}
             {% liquid
               comment
                 Identify the most relevant variant image to show in a card-gallery, and optionally as the swatch content.
@@ -230,7 +242,13 @@
           </li>
         {% endcapture %}
 
-        {% render 'overflow-list', children: children, ref: 'overflowList' %}
+        {%- liquid
+          assign overflow_attributes = ''
+          if unrendered_swatch_count > 0
+            assign overflow_attributes = 'data-unrendered-count="[n]" style="--unrendered-swatch-count: [n];"' | replace: '[n]', unrendered_swatch_count
+          endif
+        -%}
+        {% render 'overflow-list', children: children, ref: 'overflowList', attributes: overflow_attributes %}
       </fieldset>
 
       {% comment %}
