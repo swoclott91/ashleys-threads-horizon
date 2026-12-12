@@ -9,10 +9,10 @@
  */
 {
   "current": {
-    "logo": "shopify://shop_images/Group_6.svg",
-    "logo_inverse": "shopify://shop_images/Logo_Inverse.svg",
-    "logo_height": 48,
-    "logo_height_mobile": 40,
+    "logo": "shopify://shop_images/ashleys-threads-transcript-136x60-forest.svg",
+    "logo_inverse": "shopify://shop_images/ashleys-threads-transcript-136x60-white.svg",
+    "logo_height": 60,
+    "logo_height_mobile": 60,
     "favicon": "shopify://shop_images/Favicon_7.svg",
     "page_text_color": "#2c2c2c",
     "type_body_font": "dm_sans_n4",
