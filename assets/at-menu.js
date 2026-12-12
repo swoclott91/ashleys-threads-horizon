@@ -156,6 +156,16 @@ class AtBrandsPanel extends Component {
   /** Grace window after open where leave events are ignored. */
   static #OPEN_GRACE_MS = 120;
 
+  /**
+   * Hover intent: a mouse must rest on a closed trigger this long before its panel opens,
+   * so passing over the nav (e.g. on the way to the breadcrumbs) doesn't drop a full-width
+   * panel. Moving between triggers while a panel is open still switches instantly.
+   */
+  static #OPEN_DELAY_MS = 180;
+
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  #openTimer = null;
+
   /** @type {ResizeObserver | null} */
   #headerResizeObserver = null;
 
@@ -221,6 +231,7 @@ class AtBrandsPanel extends Component {
     this.removeEventListener('click', this.#onDelegatedSearchClearClick);
     this.removeEventListener('pointerover', this.#onDelegatedSidebarPointerOver);
     this.removeEventListener('focusin', this.#onFirstInteraction);
+    this.#clearOpenTimer();
     this.#clearCloseTimer();
     this.#clearFocusOutTimer();
     this.#unbindHeaderLayoutListeners();
@@ -232,13 +243,34 @@ class AtBrandsPanel extends Component {
     }
   }
 
-  #onPointerEnter = () => {
+  /**
+   * @param {PointerEvent} event
+   */
+  #onPointerEnter = (event) => {
     this.#clearCloseTimer();
     if (this.dataset.mode !== 'directory' && this.dataset.mode !== 'products') {
       this.#onFirstInteraction();
     }
-    this.open();
+
+    // Touch / pen enter comes from a tap: open at once. Already open: just keep it.
+    if (event.pointerType !== 'mouse' || this.dataset.open !== undefined) {
+      this.open();
+      return;
+    }
+
+    this.#clearOpenTimer();
+    this.#openTimer = setTimeout(() => {
+      this.#openTimer = null;
+      if (this.matches(':hover')) this.open();
+    }, AtBrandsPanel.#OPEN_DELAY_MS);
   };
+
+  #clearOpenTimer() {
+    if (this.#openTimer !== null) {
+      clearTimeout(this.#openTimer);
+      this.#openTimer = null;
+    }
+  }
 
   /**
    * First user signal that the desktop nav is engaged. Triggers the
@@ -370,9 +402,10 @@ class AtBrandsPanel extends Component {
   // ─── Open / close ────────────────────────────────────────────────────────
 
   /**
-   * Called declaratively via on:pointerenter="/open" on the host element.
+   * Opens the panel. Called by the trigger's on:click="/open" and, after hover intent, by #onPointerEnter.
    */
   open() {
+    this.#clearOpenTimer();
     this.#clearCloseTimer();
     this.#clearFocusOutTimer();
     this.#closeSiblingPanels();
@@ -425,6 +458,7 @@ class AtBrandsPanel extends Component {
    * Close the panel.
    */
   close() {
+    this.#clearOpenTimer();
     this.#clearCloseTimer();
     this.#clearFocusOutTimer();
     this.#applyClose();
@@ -450,6 +484,9 @@ class AtBrandsPanel extends Component {
    * @param {PointerEvent} event
    */
   #onPointerLeave = (event) => {
+    // Left before hover intent was met: never open.
+    this.#clearOpenTimer();
+
     // Layout thrash right after open can briefly move the host out from under
     // the cursor; ignore leave during the grace window.
     if (this.#openedAt && Date.now() - this.#openedAt < AtBrandsPanel.#OPEN_GRACE_MS) {
@@ -461,7 +498,13 @@ class AtBrandsPanel extends Component {
     if (related instanceof Element) {
       const sibling = related.closest('at-brands-panel');
       if (sibling instanceof AtBrandsPanel && sibling !== this) {
-        this.#applyClose();
+        if (this.dataset.open !== undefined) {
+          // A panel is showing: hand over to the sibling at once (it closes us),
+          // so scanning across the nav doesn't wait on hover intent per item.
+          sibling.open();
+        } else {
+          this.#applyClose();
+        }
         return;
       }
       // Still inside this host (e.g. into the fixed dropdown) — keep open.
