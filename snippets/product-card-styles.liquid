@@ -23,6 +23,15 @@
     flex-wrap: wrap;
   }
 
+  /* AT CUSTOM: overflow-list only collapses a card's swatches to one row (+N) once the card nears
+     the viewport, so on a fast scroll cards arrived 2-3 swatch rows tall and then shrank. Until a
+     list has reflowed (it then gets an inline --overflow-count), clip it to the measured row height
+     that assets/overflow-list.js records. */
+  .product-grid__card swatches-variant-picker-component overflow-list:not([style*='--overflow-count']) {
+    max-height: var(--at-swatch-row-height, none);
+    overflow: clip;
+  }
+
   /*
     Product cards are narrow, so group content stacks on mobile. A group that
     turns "vertical on mobile" off renders without .mobile-column and keeps the

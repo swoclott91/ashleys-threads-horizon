@@ -196,6 +196,11 @@ export default class PaginatedList extends Component {
 
     await yieldToMainThread();
 
+    // AT CUSTOM: hide the loading wheel once the last page is in.
+    if (this.refs.viewMoreNext && !this.#shouldUsePage(this.#getPage('next'))) {
+      this.refs.viewMoreNext.hidden = true;
+    }
+
     history.pushState('', '', nextPage.url.toString());
 
     requestIdleCallback(() => {

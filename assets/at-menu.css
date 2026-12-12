@@ -1692,6 +1692,23 @@
 }
 
 /* Mobile category views carry View all in their header. */
+/* AT CUSTOM: "View all <category> →" row at the top-left of the panel, matching the Brands toolbar. */
+.at-products__toolbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  margin-block-end: var(--padding-md);
+}
+
+.at-products-panel:not(.at-products-panel--flat) .at-products__toolbar {
+  margin: 0;
+  padding: var(--padding-md) var(--padding-lg) 0;
+}
+
+.at-products--mobile .at-products__toolbar {
+  display: none;
+}
+
 .at-products--mobile .at-products__browse {
   display: none;
 }

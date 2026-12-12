@@ -24,6 +24,15 @@
 -%}
 
 <div class="{{ class_prefix }}__body">
+  {%- if cat_link.url != blank -%}
+    {%- comment -%} AT CUSTOM: top-left, same place as the Brands panel's "View all Brands →" (hidden on mobile, whose view header has it). {%- endcomment -%}
+    <div class="{{ class_prefix }}__toolbar">
+      <a href="{{ cat_link.url | escape }}" class="at-menu__view-all">
+        {{- 'actions.view_all' | t }} {{ cat_link.title | escape }}
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+  {%- endif -%}
   {%- if cat_link.links != blank -%}
     <div class="{{ class_prefix }}__columns" role="navigation" aria-label="{{ cat_link.title | escape }}">
       {%- if has_columns -%}

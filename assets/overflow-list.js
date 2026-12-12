@@ -346,6 +346,20 @@ export class OverflowList extends DeclarativeShadowElement {
     list.style.setProperty('counter-reset', `overflow-count ${overflowingElements.length}`);
     this.style.setProperty('--overflow-count', `${overflowingElements.length}`);
 
+    // AT CUSTOM: record a measured one-row swatch list height. Product cards clip lists that have not
+    // reflowed yet (still showing every swatch on 2-3 rows) to this height, so cards don't shrink as
+    // they scroll into view. See snippets/product-card-styles.liquid.
+    if (
+      this.getAttribute('disabled') !== 'true' &&
+      !document.documentElement.style.getPropertyValue('--at-swatch-row-height') &&
+      this.closest('.product-grid__card')
+    ) {
+      requestAnimationFrame(() => {
+        const height = this.getBoundingClientRect().height;
+        if (height > 0) document.documentElement.style.setProperty('--at-swatch-row-height', `${height}px`);
+      });
+    }
+
     // Adjust the "More" button visibility.
     moreSlot.hidden = !showMore;
 

@@ -166,7 +166,16 @@
         {{ children }}
       </ul>
       {% if enable_infinite_scroll != false %}
-        <span ref="viewMoreNext"></span>
+        {%- comment -%}
+          AT CUSTOM: ring spinner while the next page loads. The observer target sits below the
+          grid, so the wheel is only seen when the user reaches the end before the page arrives.
+          paginated-list.js hides it once there is no next page.
+        {%- endcomment -%}
+        <span ref="viewMoreNext" class="product-grid__loader"{% if paginate.next == blank %} hidden{% endif %}>
+          {%- if paginate.next -%}
+            <span class="at-ring-spinner" role="status" aria-label="{{ 'accessibility.loading_more_products' | t }}"></span>
+          {%- endif -%}
+        </span>
       {% else %}
         {% render 'pagination-controls', paginate: paginate %}
       {% endif %}
@@ -175,6 +184,17 @@
 </div>
 
 {% stylesheet %}
+  /* AT CUSTOM: infinite-scroll loading wheel */
+  .product-grid__loader {
+    display: flex;
+    justify-content: center;
+    padding-block: var(--padding-3xl);
+  }
+
+  .product-grid__loader[hidden] {
+    display: none;
+  }
+
   /* Product grid */
   .product-grid-container {
     display: block;
