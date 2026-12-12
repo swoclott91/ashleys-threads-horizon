@@ -491,6 +491,11 @@ export class ProductCard extends ProductCardLink {
     const url = new URL(image.dataset.deferredSrc || '', window.location.href);
     image.removeAttribute('data-deferred-src');
 
+    // Placeholders omit `sizes`; reuse a rendered card image's (lazy slides use "auto, ...").
+    const renderedImages = Array.from(this.refs.slideshow?.querySelectorAll('img[sizes]') ?? []);
+    const reference = renderedImages.find((img) => img.sizes.startsWith('auto')) ?? renderedImages[0];
+    image.sizes = reference instanceof HTMLImageElement ? reference.sizes : '100vw';
+
     image.srcset = DEFERRED_SLIDE_WIDTHS.map((width) => {
       url.searchParams.set('width', String(width));
       return `${url.href} ${width}w`;
