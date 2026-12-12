@@ -131,6 +131,12 @@
   height: var(--at-menu-hover-bridge);
   margin-bottom: calc(-1 * var(--at-menu-hover-bridge));
   flex-shrink: 0;
+  /* Only bridge to an open dropdown. While closed it stretched the hover zone below the nav
+     row, to just above the PDP breadcrumbs, so reaching for them opened a panel. */
+  pointer-events: none;
+}
+
+.at-brands-panel[data-open]::after {
   pointer-events: auto;
 }
 
