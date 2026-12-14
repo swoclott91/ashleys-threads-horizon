@@ -36,16 +36,288 @@
       "block_order": [
         "ninja_transfers_fulfillment_dtf_builder_jXQwfA"
       ],
+      "settings": {}
+    },
+    "transfer_details": {
+      "type": "at-dtf-information",
+      "blocks": {
+        "volume": {
+          "type": "ordering",
+          "settings": {
+            "icon": "price_tag",
+            "heading": "Save up to 50% in bulk",
+            "description": "Transfer discounts increase with quantity and apply automatically."
+          }
+        },
+        "dispatch": {
+          "type": "ordering",
+          "settings": {
+            "icon": "truck",
+            "heading": "Fast production and shipping",
+            "description": "Transfers typically print within 24 to 36 hours. Choose shipping at checkout."
+          }
+        },
+        "minimum": {
+          "type": "ordering",
+          "settings": {
+            "icon": "box",
+            "heading": "No minimum order",
+            "description": "Order one transfer or enough for a full run."
+          }
+        },
+        "support": {
+          "type": "ordering",
+          "settings": {
+            "icon": "check_box",
+            "heading": "Transfer quality guarantee",
+            "description": "If your transfers arrive damaged or there’s a print issue, contact us so we can help."
+          }
+        },
+        "substrates": {
+          "type": "feature",
+          "settings": {
+            "icon": "shirt",
+            "heading": "For light and dark fabrics",
+            "description": "Press onto cotton, polyester, and blends. Test unfamiliar fabrics first."
+          }
+        },
+        "detail": {
+          "type": "feature",
+          "settings": {
+            "icon": "star",
+            "heading": "Rich color and fine detail",
+            "description": "Smooth gradients and crisp printing bring out small lettering and fine lines."
+          }
+        },
+        "durability": {
+          "type": "feature",
+          "settings": {
+            "icon": "washing",
+            "heading": "Tested through 100 washes",
+            "description": "Tests used cotton, a normal machine cycle, and line drying."
+          }
+        },
+        "tools": {
+          "type": "feature",
+          "settings": {
+            "icon": "eye",
+            "heading": "Built-in artwork tools",
+            "description": "Remove backgrounds, swap colors, and add text in the builder before ordering."
+          }
+        }
+      },
+      "block_order": [
+        "volume",
+        "dispatch",
+        "minimum",
+        "support",
+        "substrates",
+        "detail",
+        "durability",
+        "tools"
+      ],
+      "settings": {}
+    },
+    "featured_blanks": {
+      "type": "product-list",
+      "name": "Featured blanks",
+      "custom_css": [
+        ".resource-list__item product-price {display: flex !important;}"
+      ],
+      "blocks": {
+        "static-header": {
+          "type": "_product-list-content",
+          "name": "Featured styles heading",
+          "static": true,
+          "settings": {
+            "content_direction": "row",
+            "vertical_on_mobile": false,
+            "horizontal_alignment": "space-between",
+            "vertical_alignment": "center",
+            "align_baseline": true,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 8,
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "custom_height": 100,
+            "background_media": "none",
+            "background_color": "",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "custom_mobile_media": false,
+            "background_media_mobile": "image",
+            "background_image_position_mobile": "cover",
+            "video_position_mobile": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "title": {
+              "type": "text",
+              "name": "Heading",
+              "settings": {
+                "text": "<h2>Best-selling blanks for your transfers</h2>",
+                "width": "fit-content",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "h3",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "title"
+          ]
+        },
+        "static-product-card": {
+          "type": "_product-card",
+          "name": "t:names.product_card",
+          "static": true,
+          "settings": {
+            "product_card_gap": 4,
+            "background_color": "",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "card-gallery": {
+              "type": "_product-card-gallery",
+              "settings": {
+                "play_first_video": false,
+                "show_variant_image": false,
+                "show_favorite": true,
+                "featured_badge_label": "",
+                "at_sale_badge": false,
+                "image_ratio": "portrait",
+                "border": "none",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_color": "",
+                "border_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "price_EzJzMm": {
+              "type": "price",
+              "settings": {
+                "at_hide_compare_at": false,
+                "at_bundle_value": "",
+                "at_bundle_per_piece": false,
+                "show_sale_price_first": true,
+                "at_show_member_bar": true,
+                "at_discount_pill": true,
+                "show_installments": true,
+                "show_tax_info": false,
+                "type_preset": "h4",
+                "width": "100%",
+                "alignment": "left",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "text_color": "",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "style_info": {
+              "type": "_product-card-style-info",
+              "name": "Style info",
+              "settings": {
+                "show_vendor": true,
+                "show_specs": true,
+                "tile": true
+              },
+              "blocks": {}
+            },
+            "swatches": {
+              "type": "swatches",
+              "name": "t:names.swatches",
+              "settings": {
+                "product_swatches_alignment": "flex-start",
+                "product_swatches_alignment_mobile": "flex-start",
+                "hide_padding": false,
+                "product_swatches_padding_top": 4,
+                "product_swatches_padding_bottom": 0,
+                "product_swatches_padding_left": 0,
+                "product_swatches_padding_right": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "card-gallery",
+            "price_EzJzMm",
+            "style_info",
+            "swatches"
+          ]
+        }
+      },
       "settings": {
-        "blank_collections": [
-          "t-shirts",
-          "sweatshirts-hoodies"
-        ]
+        "layout_type": "carousel",
+        "carousel_on_mobile": true,
+        "max_products": 10,
+        "columns": 5,
+        "mobile_columns": "2",
+        "columns_gap": 20,
+        "rows_gap": 24,
+        "icons_style": "arrow",
+        "icons_shape": "none",
+        "section_width": "page-width",
+        "gap": 18,
+        "background_color": "#fcf0e5",
+        "padding-block-start": 0,
+        "padding-block-end": 40,
+        "at_visibility": "all",
+        "collection": "seller-staples",
+        "mobile_card_size": "44cqw"
       }
     }
   },
   "order": [
     "at_breadcrumbs",
-    "main"
+    "main",
+    "transfer_details",
+    "featured_blanks"
   ]
 }

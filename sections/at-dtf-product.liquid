@@ -33,21 +33,6 @@
       alt="{{ section.settings.image_alt | escape }}"
       loading="lazy"
     >
-
-    {%- if section.settings.blank_collections != blank -%}
-      <nav class="at-dtf-product__blanks" aria-labelledby="TransferBlanks-{{ section.id }}">
-        <h2 class="at-dtf-product__blanks-title" id="TransferBlanks-{{ section.id }}">
-          {{- section.settings.blanks_heading | escape -}}
-        </h2>
-        <ul class="at-dtf-product__collection-links list-unstyled" role="list">
-          {%- for collection in section.settings.blank_collections -%}
-            <li>
-              <a href="{{ collection.url }}" class="at-dtf-product__collection-link">{{ collection.title | escape }}</a>
-            </li>
-          {%- endfor -%}
-        </ul>
-      </nav>
-    {%- endif -%}
   </div>
 </div>
 
@@ -70,8 +55,7 @@
   }
 
   .at-dtf-product__title,
-  .at-dtf-product__builder-title,
-  .at-dtf-product__blanks-title {
+  .at-dtf-product__builder-title {
     margin: 0;
     color: var(--at-dtf-ink);
   }
@@ -122,54 +106,16 @@
     border-radius: var(--at-dtf-radius);
   }
 
-  .at-dtf-product__blanks {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px 20px;
-    padding: 12px clamp(14px, 2vw, 24px);
-    border-radius: var(--at-dtf-radius);
-    background: #f1e7da;
-  }
-
-  .at-dtf-product__blanks-title {
-    font-size: 1.125rem;
-  }
-
-  .at-dtf-product__collection-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 20px;
-    margin: 0;
-    padding: 0;
-  }
-
-  .at-dtf-product__collection-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    gap: 5px;
-    color: var(--at-dtf-ink);
-    font-weight: 700;
-    text-underline-offset: .2em;
-  }
-
-  .at-dtf-product__collection-link::after {
-    content: "→" / "";
-  }
-
   @media screen and (min-width: 1000px) {
     .at-dtf-product__layout {
       grid-template-columns: minmax(0, .76fr) minmax(0, 1.24fr);
-      grid-template-areas: "intro builder" "art builder" "blanks blanks";
-      grid-template-rows: auto 1fr auto;
+      grid-template-areas: "intro builder" "art builder";
+      grid-template-rows: auto 1fr;
     }
 
     .at-dtf-product__intro { grid-area: intro; }
     .at-dtf-product__builder { grid-area: builder; }
     .at-dtf-product__art { grid-area: art; }
-    .at-dtf-product__blanks { grid-area: blanks; }
   }
 {% endstylesheet %}
 
@@ -184,9 +130,7 @@
     { "type": "textarea", "id": "intro", "label": "Introduction", "default": "Turn your artwork into ready-to-press transfers for your next run of tees, sweatshirts, or merch." },
     { "type": "text", "id": "builder_heading", "label": "Builder heading", "default": "Build your transfers" },
     { "type": "textarea", "id": "builder_note", "label": "Builder instructions", "default": "Upload your artwork, then choose the size and quantity for each design." },
-    { "type": "text", "id": "image_alt", "label": "Image alt text", "default": "Printed transfer film beside a blank T-shirt on a heat press platen" },
-    { "type": "text", "id": "blanks_heading", "label": "Blanks heading", "default": "Need blanks for your transfers?" },
-    { "type": "collection_list", "id": "blank_collections", "label": "Blank apparel collections", "limit": 4 }
+    { "type": "text", "id": "image_alt", "label": "Image alt text", "default": "Printed transfer film beside a blank T-shirt on a heat press platen" }
   ]
 }
 {% endschema %}
