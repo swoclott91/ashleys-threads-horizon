@@ -34,3 +34,31 @@ Screenshots (1440 and 390 wide): project files, `curated-sets-mens-womens-2026-1
 - Slider cards shortened: square photos, six across on desktop, 44% of the screen wide on phones, tighter section spacing.
 - 1440×900: the Women’s Sets heading and the top of its first card are above the fold. 390×844: the heading is above the fold and the card starts right at the fold.
 - Screenshots: `landing-compact-desktop.webp`, `landing-compact-mobile.webp` in the same project folder.
+
+## Follow-up 2, 2026-12-09 (dev theme is live; owner: "How do we finish out the rest of the Sets work now?")
+
+Live check after the dev theme was published: the Curated Sets files on the live theme
+(`ashleys-threads-horizon/dev`) match git `dev` (Shopify checksums for `at-curated-sets.css`,
+`_product-card-style-info`, `at-product-title`, `at-breadcrumbs`, `product-list`,
+`at-set-card`, `at-set-eyebrow`, `at-set-breadcrumbs`, `main-collection`, the two department
+templates). GitHub sync had skipped seven of them after PR 61; they were written from `dev`
+before the publish. `templates/product.bundles.json` differs from git only by settings Shopify
+fills in (`extend_media: false`).
+
+Department pages already show the set card in the tile design with its price ("From $200.00"
+on Men’s Weekendwear): `weekendwear-live-lead-set-desktop.webp`.
+
+Set pages: "Pairs well with" (Shopify complementary recommendations, fetched in the browser
+after the page loads) showed empty placeholder cards, although O1's four companions are set
+and published on the Online Store. Why the fetch doesn't fill them is not confirmed (it needs a
+browser with the store password). It is turned off on
+`product.bundles` and replaced with "More Men’s Sets": the other sets in the gender's sets
+collection, four across on desktop, two on phones, "Shop all men’s sets" below. The women's set
+page shows nothing there until a second women's set exists.
+
+Review theme: "Sets review copy of live 2026-12-09 (safe to delete)" (192850231571), a
+duplicate of the live theme plus this branch's three files.
+- https://ashleys-threads-3.myshopify.com/products/mens-off-duty-edit?preview_theme_id=192850231571
+- https://ashleys-threads-3.myshopify.com/products/womens-off-duty-edit?preview_theme_id=192850231571
+
+Screenshots: `set-page-more-sets-desktop.webp`, `set-page-more-sets-mobile.webp`.
