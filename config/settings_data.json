@@ -186,6 +186,11 @@
         "type": "shopify://apps/forms/blocks/forms/8744a304-fcb1-4347-b211-bb6b4759a76a",
         "disabled": false,
         "settings": {}
+      },
+      "16482993794078336838": {
+        "type": "shopify://apps/ninja-transfers-fulfillment/blocks/cart-art/019f627d-d574-75f3-a18f-9ab927727179",
+        "disabled": false,
+        "settings": {}
       }
     },
     "color_palette": {
