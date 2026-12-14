@@ -13,6 +13,7 @@
       "type": "at-breadcrumbs",
       "settings": {
         "enabled": true,
+        "use_attributes": true,
         "section_width": "page-width",
         "alignment": "left",
         "mobile_display": "auto",
@@ -26,7 +27,8 @@
         "at_title_mobile": {
           "type": "at-product-title",
           "settings": {
-            "heading_tag": "h1"
+            "heading_tag": "h1",
+            "eyebrow": ""
           },
           "blocks": {}
         },
@@ -34,7 +36,12 @@
           "type": "price",
           "name": "t:names.product_price",
           "settings": {
+            "at_hide_compare_at": false,
+            "at_bundle_value": "",
+            "at_bundle_per_piece": false,
             "show_sale_price_first": true,
+            "at_show_member_bar": true,
+            "at_discount_pill": false,
             "show_installments": true,
             "show_tax_info": false,
             "type_preset": "",
@@ -77,6 +84,7 @@
       ],
       "name": "Mobile Header",
       "settings": {
+        "at_visibility": "all",
         "content_direction": "column",
         "vertical_on_mobile": true,
         "horizontal_alignment": "flex-start",
@@ -130,6 +138,8 @@
             "zoom": true,
             "video_loop": false,
             "hide_variants": true,
+            "at_bundle_badge": "default",
+            "at_bundle_badge_label": "[count]-piece set",
             "padding-block-start": 0,
             "padding-block-end": 0,
             "padding-inline-start": 0,
@@ -213,14 +223,20 @@
                 "at_title": {
                   "type": "at-product-title",
                   "settings": {
-                    "heading_tag": "role"
+                    "heading_tag": "role",
+                    "eyebrow": ""
                   },
                   "blocks": {}
                 },
                 "price_tVjtKg": {
                   "type": "price",
                   "settings": {
+                    "at_hide_compare_at": false,
+                    "at_bundle_value": "",
+                    "at_bundle_per_piece": false,
                     "show_sale_price_first": true,
+                    "at_show_member_bar": true,
+                    "at_discount_pill": false,
                     "show_installments": false,
                     "show_tax_info": false,
                     "type_preset": "h3",
@@ -276,9 +292,35 @@
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
-                "padding-inline-end": 0
+                "padding-inline-end": 0,
+                "at_bundle_guidance": true,
+                "at_bundle_display": "garments",
+                "at_bundle_heading": "Build your set",
+                "at_bundle_show_swatches": true,
+                "at_bundle_photos": true,
+                "at_bundle_garment_images": true,
+                "at_bundle_option_note": "One size for your [garments].",
+                "at_bundle_option_labels": "",
+                "at_bundle_size_guide_label": "Size guide",
+                "at_bundle_hint_prefix": "For"
               },
-              "blocks": {}
+              "blocks": {
+                "at-fit-guide": {
+                  "type": "at-bundle-fit-guide",
+                  "static": true,
+                  "settings": {
+                    "show_mapping": true,
+                    "heading": "Which size sets what",
+                    "collapse_details": true,
+                    "details_label": "Fit notes & measurements",
+                    "show_notes": true,
+                    "show_general": true,
+                    "show_measurements": true
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": []
             },
             "size_guide_pdp": {
               "type": "size-guide",
@@ -309,6 +351,14 @@
               },
               "blocks": {}
             },
+            "ninja_transfers_fulfillment_dtf_builder_jXQwfA": {
+              "type": "shopify://apps/ninja-transfers-fulfillment/blocks/dtf-builder/019f627d-d574-75f3-a18f-9ab927727179",
+              "settings": {
+                "layout": "auto",
+                "accent": "#E25625",
+                "default_width": 11
+              }
+            },
             "at_buy_buttons_NKcy8K": {
               "type": "at-buy-buttons",
               "name": "AT Buy buttons",
@@ -325,12 +375,12 @@
                   "type": "_at-buy-buttons-form",
                   "settings": {
                     "stacking": false,
+                    "show_save_color": true,
                     "gift_card_form": false,
                     "padding-block-start": 0,
                     "padding-block-end": 24,
                     "padding-inline-start": 0,
-                    "padding-inline-end": 0,
-                    "show_save_color": true
+                    "padding-inline-end": 0
                   },
                   "blocks": {
                     "quantity": {
@@ -350,6 +400,7 @@
                       "type": "add-to-cart",
                       "static": true,
                       "settings": {
+                        "label": "",
                         "style_class": "button-secondary",
                         "custom_button_background": "{{ settings.color_palette.foreground }}",
                         "custom_button_text": "{{ settings.color_palette.background }}",
@@ -412,10 +463,10 @@
                   "type": "_accordion-row",
                   "settings": {
                     "heading": "Description",
+                    "at_heading_tag": "h2",
                     "open_by_default": true,
                     "icon": "none",
-                    "width": 20,
-                    "at_heading_tag": "h2"
+                    "width": 20
                   },
                   "blocks": {
                     "feature_badges": {
@@ -463,6 +514,52 @@
                       },
                       "blocks": {}
                     },
+                    "construction_badges": {
+                      "type": "feature-badges",
+                      "name": "Construction Badges",
+                      "settings": {
+                        "metaobject_field": "label",
+                        "behavior": "default",
+                        "type_preset": "paragraph",
+                        "icon_width": 36,
+                        "gap": 8,
+                        "padding-block-start": 8,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0,
+                        "badge_1_source": "custom.garment_construction",
+                        "badge_1_metafield": "",
+                        "badge_1_match": "Side-Seamed",
+                        "badge_1_label": "Side-Seamed Construction",
+                        "badge_1_icon": "side-seam_construction",
+                        "badge_1_content": "<p><strong>Shape built into the construction.</strong></p><p>Side-seamed garments use separate front and back panels joined along the sides. This allows shaping through the body. The finished fit can be relaxed, classic or fitted, depending on the style.</p>",
+                        "badge_2_source": "custom.garment_construction",
+                        "badge_2_metafield": "",
+                        "badge_2_match": "Tubular",
+                        "badge_2_label": "Tubular Construction",
+                        "badge_2_icon": "tubular_construction",
+                        "badge_2_content": "<p><strong>A body without side seams.</strong></p><p>Tubular garments use a continuous fabric body with no side seams, generally creating a straighter silhouette with less shaping through the sides. Check the style’s fit and measurements to choose the shape you want.</p>",
+                        "badge_3_source": "none",
+                        "badge_3_metafield": "",
+                        "badge_3_match": "",
+                        "badge_3_label": "",
+                        "badge_3_icon": "none",
+                        "badge_3_content": "",
+                        "badge_4_source": "none",
+                        "badge_4_metafield": "",
+                        "badge_4_match": "",
+                        "badge_4_label": "",
+                        "badge_4_icon": "none",
+                        "badge_4_content": "",
+                        "badge_5_source": "none",
+                        "badge_5_metafield": "",
+                        "badge_5_match": "",
+                        "badge_5_label": "",
+                        "badge_5_icon": "none",
+                        "badge_5_content": ""
+                      },
+                      "blocks": {}
+                    },
                     "text_QjLNJK": {
                       "type": "text",
                       "settings": {
@@ -487,35 +584,6 @@
                         "padding-inline-end": 0
                       },
                       "blocks": {}
-                    },
-                    "construction_badges": {
-                      "type": "feature-badges",
-                      "name": "Construction Badges",
-                      "settings": {
-                        "badge_1_source": "custom.garment_construction",
-                        "badge_1_match": "Side-Seamed",
-                        "badge_1_label": "Side-Seamed Construction",
-                        "badge_1_icon": "side-seam_construction",
-                        "badge_2_source": "custom.garment_construction",
-                        "badge_2_match": "Tubular",
-                        "badge_2_label": "Tubular Construction",
-                        "badge_2_icon": "tubular_construction",
-                        "badge_3_source": "none",
-                        "badge_4_source": "none",
-                        "badge_5_source": "none",
-                        "metaobject_field": "label",
-                        "behavior": "default",
-                        "type_preset": "paragraph",
-                        "icon_width": 36,
-                        "gap": 8,
-                        "padding-block-start": 8,
-                        "padding-block-end": 0,
-                        "padding-inline-start": 0,
-                        "padding-inline-end": 0,
-                        "badge_1_content": "<p><strong>Shape built into the construction.</strong></p><p>Side-seamed garments use separate front and back panels joined along the sides. This allows shaping through the body. The finished fit can be relaxed, classic or fitted, depending on the style.</p>",
-                        "badge_2_content": "<p><strong>A body without side seams.</strong></p><p>Tubular garments use a continuous fabric body with no side seams, generally creating a straighter silhouette with less shaping through the sides. Check the style’s fit and measurements to choose the shape you want.</p>"
-                      },
-                      "blocks": {}
                     }
                   },
                   "block_order": [
@@ -528,10 +596,10 @@
                   "type": "_accordion-row",
                   "settings": {
                     "heading": "Features",
+                    "at_heading_tag": "h2",
                     "open_by_default": false,
                     "icon": "none",
-                    "width": 20,
-                    "at_heading_tag": "h2"
+                    "width": 20
                   },
                   "blocks": {
                     "text_xdXBXy": {
@@ -577,9 +645,21 @@
             "variant_picker_R3rGDr",
             "size_guide_pdp",
             "at_discount_progress_ywFfHG",
+            "ninja_transfers_fulfillment_dtf_builder_jXQwfA",
             "at_buy_buttons_NKcy8K",
             "accordion_G8h4j4"
           ]
+        },
+        "media-details": {
+          "type": "_at-media-details",
+          "static": true,
+          "settings": {
+            "show": true,
+            "heading": "",
+            "mobile_position": "after_details",
+            "columns": 3
+          },
+          "blocks": {}
         }
       },
       "custom_css": [
@@ -592,6 +672,9 @@
         "limit_details_width": false,
         "gap": 32,
         "enable_sticky_add_to_cart": true,
+        "at_bundle_sticky": "mobile",
+        "at_bundle_sticky_title": "[count]-piece set",
+        "at_bundle_sticky_choose": "Build your set",
         "background_color": "#fcf0e5",
         "padding-block-start": 4,
         "padding-block-end": 0
@@ -668,6 +751,9 @@
             "price_EzJzMm": {
               "type": "price",
               "settings": {
+                "at_hide_compare_at": false,
+                "at_bundle_value": "",
+                "at_bundle_per_piece": false,
                 "show_sale_price_first": true,
                 "at_show_member_bar": true,
                 "at_discount_pill": true,
@@ -816,6 +902,9 @@
             "price_EzJzMm": {
               "type": "price",
               "settings": {
+                "at_hide_compare_at": false,
+                "at_bundle_value": "",
+                "at_bundle_per_piece": false,
                 "show_sale_price_first": true,
                 "at_show_member_bar": true,
                 "at_discount_pill": true,
