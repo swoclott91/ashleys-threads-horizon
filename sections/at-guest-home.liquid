@@ -93,15 +93,6 @@
         </at-home-recently-viewed>
         <script src="{{ 'at-home-recently-viewed.js' | asset_url }}" type="module" fetchpriority="low"></script>
       </div>
-    {%- else -%}
-      <div class="at-guest-home__categories">
-        <div class="at-guest-home__category">
-          {% content_for 'block', type: 'group', id: 'tees' %}
-        </div>
-        <div class="at-guest-home__category at-guest-home__fleece">
-          {% content_for 'block', type: 'group', id: 'fleece' %}
-        </div>
-      </div>
     {%- endif -%}
     <div class="at-guest-home__promo at-guest-home__transfers">
       <div class="at-guest-home__promo-copy">
@@ -143,6 +134,16 @@
           {% content_for 'block', type: 'group', id: 'membership' %}
       {%- endcase -%}
     </div>
+    {%- unless show_recently_viewed -%}
+      <div class="at-guest-home__categories">
+        <div class="at-guest-home__category">
+          {% content_for 'block', type: 'group', id: 'tees' %}
+        </div>
+        <div class="at-guest-home__category at-guest-home__fleece">
+          {% content_for 'block', type: 'group', id: 'fleece' %}
+        </div>
+      </div>
+    {%- endunless -%}
     {%- if home_tier == 'guest' and section.settings.sets_link != blank -%}
       {%- assign sets_product = section.settings.sets_product -%}
       <div class="at-guest-home__promo at-guest-home__sets">
@@ -200,13 +201,11 @@
   .at-guest-home__grid {
     display: grid;
     gap: var(--at-guest-gap);
-    grid-template-areas: "bulk" "discovery" "transfers" "membership" "seasonal";
     grid-template-columns: minmax(0, 1fr);
   }
 
   .at-guest-home__seasonal {
     --font-h2--size: clamp(1.25rem, 1.9vw, 1.875rem);
-    grid-area: seasonal;
     min-height: 185px;
     min-width: 0;
   }
@@ -216,7 +215,6 @@
     --monogram-inset: clamp(18px, 1.9vw, 28px);
     position: relative;
     isolation: isolate;
-    grid-area: membership;
     min-width: 0;
   }
   .at-guest-home__membership::after {
@@ -253,10 +251,6 @@
        pushing the fields down. Block-level align-content keeps the form's own display. */
     align-content: end;
     min-height: var(--at-guest-form-height, 320px);
-  }
-
-  .at-guest-home__grid:has(> .at-guest-home__sets) {
-    grid-template-areas: "bulk" "discovery" "transfers" "membership" "sets" "seasonal";
   }
 
   .at-guest-home__promo {
@@ -303,7 +297,6 @@
   }
 
   .at-guest-home__transfers {
-    grid-area: transfers;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
     background: var(--at-member-cream);
   }
@@ -329,7 +322,6 @@
   }
 
   .at-guest-home__sets {
-    grid-area: sets;
     grid-template-columns: minmax(0, 1fr);
     background: #e5e4d2;
   }
@@ -352,7 +344,7 @@
   }
 
   .at-guest-home__recent,
-  .at-guest-home__categories { grid-area: discovery; min-width: 0; }
+  .at-guest-home__categories { min-width: 0; }
   .at-guest-home__categories {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -422,6 +414,14 @@
   }
 
   @media screen and (min-width: 750px) {
+    .at-member-home__bulk { grid-area: bulk; }
+    .at-guest-home__transfers { grid-area: transfers; }
+    .at-guest-home__membership { grid-area: membership; }
+    .at-guest-home__recent,
+    .at-guest-home__categories { grid-area: discovery; }
+    .at-guest-home__sets { grid-area: sets; }
+    .at-guest-home__seasonal { grid-area: seasonal; }
+
     .at-guest-home__grid {
       grid-template-areas:
         "bulk membership discovery"
@@ -533,7 +533,6 @@
     --bulk-text: var(--at-guest-ink);
     position: relative;
     isolation: isolate;
-    grid-area: bulk;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
