@@ -25,10 +25,25 @@
 {%- comment -%}
   AT CUSTOM: an image block whose image and video are both bound to one file metafield
   (product.bundles editorial media) shows the video when the file is a video.
-  image_picker resolves to nil for a video file, and video resolves to nil for an image.
+  For a video file, image_picker resolves to the video's preview frame (not nil), so the
+  video wins when the image is blank or is that same preview frame. A separately chosen
+  image still shows.
 {%- endcomment -%}
 {% liquid
-  if show_image and block_settings.image == blank and block_settings.video != blank
+  assign at_bound_video = false
+  if show_image and block_settings.video != blank and block_settings.video.media_type == 'video'
+    if block_settings.image == blank
+      assign at_bound_video = true
+    else
+      assign at_image_key = block_settings.image | image_url: width: 16
+      assign at_preview_key = block_settings.video.preview_image | image_url: width: 16
+      if at_image_key == at_preview_key
+        assign at_bound_video = true
+      endif
+    endif
+  endif
+
+  if at_bound_video
     assign show_image = false
     assign show_video = true
   endif
