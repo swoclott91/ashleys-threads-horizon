@@ -1,6 +1,6 @@
 # Homepage DTF transfers build
 
-Local branch `codex/homepage-dtf-transfers` is based on dev. Automatic approval review declined the push to GitHub, so this run has no draft pull request.
+Feature branch `codex/homepage-dtf-transfers` is based on dev. The owner approved the feature for merge after reviewing the mobile revision.
 
 - Shopify Theme Check reported zero new diagnostics against the dev baseline, which contains existing theme-check failures.
 - The Shopify toolkit validated the changed homepage section and template. Homepage profile tests passed 19 of 19.
