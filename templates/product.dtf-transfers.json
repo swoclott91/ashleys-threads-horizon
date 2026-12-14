@@ -339,7 +339,7 @@
               "type": "shopify://apps/ninja-transfers-fulfillment/blocks/dtf-builder/019f627d-d574-75f3-a18f-9ab927727179",
               "settings": {
                 "layout": "auto",
-                "accent": "#E25625",
+                "accent": "{{ settings.color_palette.color6 }}",
                 "default_width": 11
               }
             },
