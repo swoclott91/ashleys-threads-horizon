@@ -1,0 +1,204 @@
+<div class="section-background at-dtf-information__background"></div>
+<div class="section section--page-width at-dtf-information" style="--at-dtf-ink: {{ settings.color_palette.color5 }};">
+  <div class="at-dtf-information__inner">
+    {%- assign ordering = section.blocks | where: 'type', 'ordering' -%}
+    {%- if ordering.size > 0 -%}
+      <ul class="at-dtf-information__ordering list-unstyled" role="list">
+        {%- for block in ordering -%}
+          <li class="at-dtf-information__promise" {{ block.shopify_attributes }}>
+            <span class="at-dtf-information__icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="currentColor" focusable="false">
+                {% render 'icon', icon: block.settings.icon %}
+              </svg>
+            </span>
+            <div>
+              <strong>{{ block.settings.heading | escape }}</strong>
+              {%- if block.settings.description != blank -%}
+                <p>{{ block.settings.description | escape }}</p>
+              {%- endif -%}
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- assign features = section.blocks | where: 'type', 'feature' -%}
+    {%- if features.size > 0 -%}
+      <div class="at-dtf-information__features">
+        <h2 class="at-dtf-information__heading">{{ section.settings.heading | escape }}</h2>
+        <ul class="at-dtf-information__grid list-unstyled" role="list">
+          {%- for block in features -%}
+            <li class="at-dtf-information__feature" {{ block.shopify_attributes }}>
+              <span class="at-dtf-information__icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="currentColor" focusable="false">
+                {% render 'icon', icon: block.settings.icon %}
+              </svg>
+              </span>
+              <h3>{{ block.settings.heading | escape }}</h3>
+              <p>{{ block.settings.description | escape }}</p>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .at-dtf-information__background {
+    background: #fcf0e5;
+  }
+
+  .at-dtf-information {
+    padding-block: 0 clamp(24px, 4vw, 48px);
+    color: var(--at-dtf-ink, #243e34);
+  }
+
+  .at-dtf-information__inner {
+    width: min(100%, 74rem);
+    margin-inline: auto;
+    display: grid;
+    gap: clamp(28px, 4vw, 48px);
+  }
+
+  .at-dtf-information__ordering,
+  .at-dtf-information__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(10px, 1.5vw, 18px);
+    margin: 0;
+    padding: 0;
+  }
+
+  .at-dtf-information__ordering {
+    padding: clamp(14px, 2vw, 24px);
+    border-radius: var(--style-border-radius-popover, 12px);
+    background: #f1e7da;
+  }
+
+  .at-dtf-information__promise {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .at-dtf-information__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+  }
+
+  .at-dtf-information__icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .at-dtf-information__heading,
+  .at-dtf-information__feature h3 {
+    color: inherit;
+    margin: 0;
+    line-height: 1.24;
+  }
+
+  .at-dtf-information__heading {
+    margin-block-end: 14px;
+    font-size: clamp(1.5rem, 2.4vw, 2.125rem);
+  }
+
+  .at-dtf-information__feature {
+    min-width: 0;
+    padding: clamp(14px, 2vw, 22px);
+    border: 1px solid #e7dbce;
+    border-radius: var(--style-border-radius-popover, 12px);
+    background: #fffdf8;
+  }
+
+  .at-dtf-information__feature .at-dtf-information__icon {
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+    margin-block-end: 12px;
+    border-radius: 8px;
+    background: #f1e7da;
+  }
+
+  .at-dtf-information__feature h3 {
+    font-size: 1.0625rem;
+  }
+
+  .at-dtf-information__feature p,
+  .at-dtf-information__promise p {
+    margin-block: 5px 0;
+    font-size: .875rem;
+    line-height: 1.45;
+  }
+
+  @media screen and (min-width: 1000px) {
+    .at-dtf-information__ordering,
+    .at-dtf-information__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (max-width: 359px) {
+    .at-dtf-information__ordering,
+    .at-dtf-information__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "DTF transfer details",
+  "tag": "section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Features heading", "default": "Why DTF transfers" }
+  ],
+  "blocks": [
+    {
+      "type": "ordering",
+      "name": "Ordering detail",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "price_tag",
+          "options": [
+            { "value": "price_tag", "label": "Price tag" },
+            { "value": "truck", "label": "Truck" },
+            { "value": "box", "label": "Box" },
+            { "value": "check_box", "label": "Check mark" }
+          ]
+        },
+        { "type": "text", "id": "heading", "label": "Heading" },
+        { "type": "textarea", "id": "description", "label": "Description" }
+      ]
+    },
+    {
+      "type": "feature",
+      "name": "Transfer feature",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "shirt",
+          "options": [
+            { "value": "shirt", "label": "Shirt" },
+            { "value": "star", "label": "Star" },
+            { "value": "washing", "label": "Washing" },
+            { "value": "eye", "label": "Eye" }
+          ]
+        },
+        { "type": "text", "id": "heading", "label": "Heading" },
+        { "type": "textarea", "id": "description", "label": "Description" }
+      ]
+    }
+  ]
+}
+{% endschema %}

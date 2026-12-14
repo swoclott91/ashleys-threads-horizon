@@ -41,5 +41,6 @@ Verified 2026-12-07 by searching `dev` for `AT CUSTOM:` outside `at-*` files. Re
 | Footer utilities | [footer-utilities](objects/footer-utilities.md) |
 | AT menu | [at-menu](objects/at-menu.md) |
 | Homepage feature row | [homepage-tiles](objects/homepage-tiles.md) |
+| DTF product page | [dtf-product-page](objects/dtf-product-page.md) |
 
 Specs that stay in `docs/` (code comments link to them): [bundle PDP](../docs/bundle-pdp.md), [curated sets](../docs/curated-sets.md), [Pro membership PDP](../docs/pro-membership-pdp.md), [feature badges](../docs/feature-badges.md), [header and menu hierarchy](../docs/header-menu-hierarchy.md), [cart drawer preview](../docs/cart-drawer-preview.md), [breadcrumbs](../docs/breadcrumbs/README.md).
