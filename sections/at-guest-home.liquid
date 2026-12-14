@@ -24,7 +24,7 @@
       {% content_for 'block', type: 'text', id: 'intro' %}
     </div>
   {%- endif -%}
-  <div class="at-guest-home__grid{% if home_tier != 'guest' %} at-guest-home__grid--member{% endif %}">
+  <div class="at-guest-home__grid{% if home_tier == 'guest' %} at-guest-home__grid--guest{% else %} at-guest-home__grid--member{% endif %}">
     {%- capture personal_styles -%}
       {%- if home_tier != 'guest' -%}
         {%- render 'at-home-bulk-thumbnails' -%}
@@ -56,42 +56,6 @@
           {%- endif -%}
         </a>
       {%- endif -%}
-    </div>
-    {%- if home_tier == 'guest' and section.settings.sets_link != blank -%}
-      {%- assign sets_product = section.settings.sets_product -%}
-      <div class="at-guest-home__sets">
-        <div class="at-guest-home__sets-copy">
-          {%- if section.settings.sets_eyebrow != blank -%}
-            <p class="at-guest-home__sets-eyebrow">{{ section.settings.sets_eyebrow | escape }}</p>
-          {%- endif -%}
-          <h2 class="at-guest-home__sets-heading">{{ section.settings.sets_heading | escape }}</h2>
-          <a class="at-guest-home__sets-link" href="{{ section.settings.sets_link }}">
-            {{- section.settings.sets_link_label | escape -}}
-          </a>
-        </div>
-        {%- if sets_product.featured_image -%}
-          <div class="at-guest-home__sets-media">
-            {{
-              sets_product.featured_image
-              | image_url: width: 480
-              | image_tag: widths: '160, 240, 320, 480', sizes: '(min-width: 750px) 14vw, 36vw', loading: 'lazy', alt: ''
-            }}
-          </div>
-        {%- endif -%}
-      </div>
-    {%- endif -%}
-    <div class="at-guest-home__membership{% if home_tier == 'member' %} at-member-home__upgrade{% endif %}">
-      <span class="at-guest-home__membership-monogram" aria-hidden="true">
-        {{- 'at-monogram.svg' | inline_asset_content -}}
-      </span>
-      {%- case home_tier -%}
-        {%- when 'member' -%}
-          {% content_for 'block', type: 'group', id: 'pro' %}
-        {%- when 'pro', 'wholesale' -%}
-          {% render 'at-home-tier-benefits', tier: home_tier %}
-        {%- else -%}
-          {% content_for 'block', type: 'group', id: 'membership' %}
-      {%- endcase -%}
     </div>
     {%- if show_recently_viewed -%}
       <div class="at-guest-home__recent at-member-home__tile">
@@ -139,6 +103,69 @@
         </div>
       </div>
     {%- endif -%}
+    <div class="at-guest-home__promo at-guest-home__transfers">
+      <div class="at-guest-home__promo-copy">
+        <h2 class="at-guest-home__promo-heading">{{ section.settings.transfers_heading | escape }}</h2>
+        <p class="at-guest-home__transfers-description">{{ section.settings.transfers_description | escape }}</p>
+        {%- if section.settings.transfers_link != blank and section.settings.transfers_link_label != blank -%}
+          <a class="at-guest-home__promo-link" href="{{ section.settings.transfers_link | escape }}">
+            {{- section.settings.transfers_link_label | escape -}}
+          </a>
+        {%- endif -%}
+      </div>
+      <div class="at-guest-home__transfers-media">
+        {%- assign transfers_image = 'at-home-dtf-transfers.webp' -%}
+        <img
+          src="{{ transfers_image | asset_url }}"
+          srcset="
+            {{ 'at-home-dtf-transfers-240.webp' | asset_url }} 240w,
+            {{ 'at-home-dtf-transfers-360.webp' | asset_url }} 360w,
+            {{ transfers_image | asset_url }} 640w
+          "
+          sizes="(min-width: 750px) 18vw, 36vw"
+          width="640"
+          height="640"
+          loading="lazy"
+          alt="{{ section.settings.transfers_image_alt | escape }}"
+        >
+      </div>
+    </div>
+    <div class="at-guest-home__membership{% if home_tier == 'member' %} at-member-home__upgrade{% endif %}">
+      <span class="at-guest-home__membership-monogram" aria-hidden="true">
+        {{- 'at-monogram.svg' | inline_asset_content -}}
+      </span>
+      {%- case home_tier -%}
+        {%- when 'member' -%}
+          {% content_for 'block', type: 'group', id: 'pro' %}
+        {%- when 'pro', 'wholesale' -%}
+          {% render 'at-home-tier-benefits', tier: home_tier %}
+        {%- else -%}
+          {% content_for 'block', type: 'group', id: 'membership' %}
+      {%- endcase -%}
+    </div>
+    {%- if home_tier == 'guest' and section.settings.sets_link != blank -%}
+      {%- assign sets_product = section.settings.sets_product -%}
+      <div class="at-guest-home__promo at-guest-home__sets">
+        <div class="at-guest-home__promo-copy">
+          {%- if section.settings.sets_eyebrow != blank -%}
+            <p class="at-guest-home__sets-eyebrow">{{ section.settings.sets_eyebrow | escape }}</p>
+          {%- endif -%}
+          <h2 class="at-guest-home__promo-heading">{{ section.settings.sets_heading | escape }}</h2>
+          <a class="at-guest-home__promo-link" href="{{ section.settings.sets_link | escape }}">
+            {{- section.settings.sets_link_label | escape -}}
+          </a>
+        </div>
+        {%- if sets_product.featured_image -%}
+          <div class="at-guest-home__sets-media">
+            {{
+              sets_product.featured_image
+              | image_url: width: 400
+              | image_tag: widths: '120, 180, 240, 320, 400', sizes: '(min-width: 750px) 12vw, 35vw', loading: 'lazy', alt: ''
+            }}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
     <div class="at-guest-home__seasonal">
       {% content_for 'block', type: 'group', id: 'seasonal' %}
     </div>
@@ -173,7 +200,7 @@
   .at-guest-home__grid {
     display: grid;
     gap: var(--at-guest-gap);
-    grid-template-areas: "bulk" "membership" "discovery" "seasonal";
+    grid-template-areas: "bulk" "discovery" "transfers" "membership" "seasonal";
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -228,24 +255,87 @@
     min-height: var(--at-guest-form-height, 320px);
   }
 
-  /* Curated Sets box: guests only, under "Build your next order". */
-  .at-guest-home__grid:has(.at-guest-home__sets) {
-    grid-template-areas: "bulk" "sets" "membership" "discovery" "seasonal";
+  .at-guest-home__grid:has(> .at-guest-home__sets) {
+    grid-template-areas: "bulk" "discovery" "transfers" "membership" "sets" "seasonal";
   }
-  .at-guest-home__sets {
+
+  .at-guest-home__promo {
     position: relative;
-    grid-area: sets;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
     align-items: center;
     gap: clamp(10px, 1.4vw, 20px);
     min-width: 0;
-    padding: clamp(14px, 1.8vw, 26px);
+    padding: clamp(14px, 1.4vw, 20px);
     border-radius: var(--at-guest-radius);
-    background: #e5e4d2;
     color: var(--at-guest-ink);
   }
-  .at-guest-home__sets-copy { display: grid; gap: 6px; min-width: 0; }
+  .at-guest-home__promo-copy { display: grid; gap: 6px; min-width: 0; }
+  .at-guest-home__promo-heading {
+    margin: 0;
+    color: var(--at-guest-ink);
+    font-size: clamp(1.0625rem, 1.7vw, 1.625rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -.025em;
+    text-wrap: balance;
+  }
+  .at-guest-home__promo-link {
+    justify-self: start;
+    margin-block-start: 2px;
+    color: var(--at-guest-ink);
+    font-size: .875rem;
+    line-height: 1.3;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .at-guest-home__promo-link::after { content: " →" / ""; }
+  /* Keep one keyboard stop and use the whole tile as its touch target. */
+  .at-guest-home__promo-link::before {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--at-guest-radius);
+    content: '';
+  }
+  .at-guest-home__promo-link:hover { text-decoration: underline; }
+  .at-guest-home__promo-link:focus-visible::before {
+    outline: 2px solid var(--at-guest-ink);
+    outline-offset: 2px;
+  }
+
+  .at-guest-home__transfers {
+    grid-area: transfers;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    background: var(--at-member-cream);
+  }
+  .at-guest-home__transfers-description {
+    margin: 0;
+    color: inherit;
+    font-size: .875rem;
+    line-height: 1.35;
+  }
+  .at-guest-home__transfers-media {
+    position: relative;
+    align-self: stretch;
+    min-height: 122px;
+  }
+  .at-guest-home__transfers-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 40% 64%;
+    border-radius: min(var(--at-guest-radius), 8px);
+  }
+
+  .at-guest-home__sets {
+    grid-area: sets;
+    grid-template-columns: minmax(0, 1fr);
+    background: #e5e4d2;
+  }
+  .at-guest-home__sets:has(> .at-guest-home__sets-media) {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  }
   .at-guest-home__sets-eyebrow {
     margin: 0;
     font-size: .75rem;
@@ -253,42 +343,11 @@
     letter-spacing: .08em;
     text-transform: uppercase;
   }
-  .at-guest-home__sets-heading {
-    margin: 0;
-    color: var(--at-guest-ink);
-    font-size: clamp(1.375rem, 2.2vw, 2.25rem);
-    font-weight: 700;
-    line-height: 1.08;
-    letter-spacing: -.025em;
-    text-wrap: balance;
-  }
-  .at-guest-home__sets-link {
-    margin-block-start: 4px;
-    color: var(--at-guest-ink);
-    font-weight: 700;
-    text-decoration: none;
-  }
-  .at-guest-home__sets-link::after { content: " →" / ""; }
-  /* The whole box is the link's target. */
-  .at-guest-home__sets-link::before {
-    position: absolute;
-    inset: 0;
-    border-radius: var(--at-guest-radius);
-    content: '';
-  }
-  .at-guest-home__sets-link:hover { text-decoration: underline; }
-  .at-guest-home__sets-link:focus-visible { outline: none; }
-  .at-guest-home__sets:has(.at-guest-home__sets-link:focus-visible) {
-    outline: 2px solid var(--at-guest-ink);
-    outline-offset: 2px;
-  }
   .at-guest-home__sets-media img {
     display: block;
     width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: 8px;
+    height: clamp(84px, 8vw, 120px);
+    object-fit: contain;
     mix-blend-mode: multiply;
   }
 
@@ -358,27 +417,36 @@
     color: var(--at-guest-ink);
   }
 
-  @media screen and (min-width: 750px) {
-    .at-guest-home__grid {
-      grid-template-areas: "bulk membership discovery" "bulk membership seasonal";
-      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, .87fr);
-      grid-template-rows: max-content 1fr;
-    }
+  @media screen and (max-width: 749px) {
+    .at-guest-home__category .text-block h2 { font-size: clamp(1rem, 5vw, 1.25rem); }
   }
 
   @media screen and (min-width: 750px) {
-    .at-guest-home__grid:has(.at-guest-home__sets) {
+    .at-guest-home__grid {
       grid-template-areas:
         "bulk membership discovery"
         "bulk membership seasonal"
-        "sets membership seasonal";
+        "transfers membership seasonal";
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, .87fr);
       grid-template-rows: max-content 1fr max-content;
     }
-    .at-guest-home__grid:has(.at-guest-home__sets) .at-member-home__bulk { min-height: 0; }
-    /* Guest bento: 40 / 30 / 30, so the left cards fill their width and the sign-up card and
-       the right column get room. */
-    .at-guest-home__grid:has(.at-guest-home__sets) {
+    .at-guest-home__grid--guest {
       grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 3fr);
+    }
+    .at-guest-home__grid:has(> .at-guest-home__sets) {
+      grid-template-areas:
+        "bulk membership discovery"
+        "bulk membership sets"
+        "bulk membership seasonal"
+        "transfers membership seasonal";
+      grid-template-rows: max-content max-content 1fr max-content;
+    }
+    .at-guest-home__grid--guest .at-member-home__bulk { min-height: 0; }
+    .at-guest-home__transfers-media { min-height: clamp(122px, 11vw, 160px); }
+
+    .at-guest-home__grid:has(> .at-guest-home__sets) .at-guest-home__seasonal { min-height: 156px; }
+    .at-guest-home__grid:has(> .at-guest-home__sets) .at-guest-home__seasonal .background-image-container img {
+      object-position: 70% 42%;
     }
   }
 
@@ -392,14 +460,13 @@
       padding-inline-end: calc(var(--monogram-size) + 12px);
     }
     .at-guest-home .at-guest-home__membership h2 { font-size: clamp(1.5rem, 2.2vw, 2.375rem); line-height: 1.05; }
-    .at-guest-home__grid:has(.at-guest-home__sets) .at-member-home__bulk {
+    .at-guest-home__grid--guest .at-member-home__bulk {
       gap: clamp(6px, .7vw, 12px);
       padding: clamp(16px, 1.7vw, 26px);
     }
-    .at-guest-home__grid:has(.at-guest-home__sets) .at-member-home__bulk :is(h1, h2) { font-size: clamp(1.75rem, 2.6vw, 2.75rem); }
-    .at-guest-home__grid:has(.at-guest-home__sets) .at-member-home__bulk-thumbnails { max-width: 27rem; }
+    .at-guest-home__grid--guest .at-member-home__bulk :is(h1, h2) { font-size: clamp(1.75rem, 2.6vw, 2.75rem); }
+    .at-guest-home__grid--guest .at-member-home__bulk-thumbnails { max-width: 27rem; }
     .at-guest-home__sets { padding-block: clamp(12px, 1.2vw, 18px); }
-    .at-guest-home__sets-media img { max-height: 160px; object-fit: contain; }
   }
 
   @media screen and (min-width: 750px) and (max-width: 1099px) {
@@ -669,6 +736,12 @@
     { "type": "product_list", "id": "bulk_starter_products", "label": "t:settings.at_home_bulk_starter_products", "limit": 3 },
     { "type": "product_list", "id": "preview_recent_products", "label": "t:settings.at_member_home_preview_products", "limit": 3 },
     { "type": "text", "id": "guest_bulk_heading", "label": "Guest bulk heading", "info": "Guests only. Becomes the page heading and replaces the intro above the cards. Leave blank to keep the intro.", "default": "The easiest place to build your next bulk order" },
+    { "type": "header", "content": "Custom DTF transfers" },
+    { "type": "text", "id": "transfers_heading", "label": "Heading", "default": "Custom DTF transfers" },
+    { "type": "textarea", "id": "transfers_description", "label": "Description", "default": "Upload your artwork and get ready-to-press transfers for your blanks." },
+    { "type": "url", "id": "transfers_link", "label": "Transfer ordering page", "info": "Leave blank to hide the link." },
+    { "type": "text", "id": "transfers_link_label", "label": "Link label", "default": "Create your transfers" },
+    { "type": "text", "id": "transfers_image_alt", "label": "Image alt text", "default": "Printed transfer film beside a blank T-shirt on a heat press platen" },
     { "type": "header", "content": "Curated Sets box (guests)" },
     { "type": "text", "id": "sets_eyebrow", "label": "Eyebrow", "default": "Curated sets" },
     { "type": "text", "id": "sets_heading", "label": "Heading", "default": "Better together. Easier to shop." },
