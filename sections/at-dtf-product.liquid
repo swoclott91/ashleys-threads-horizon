@@ -1,0 +1,192 @@
+<script type="application/ld+json">
+  {{ product | structured_data }}
+</script>
+
+<div class="section-background at-dtf-product__background"></div>
+<div class="section section--page-width at-dtf-product" style="--at-dtf-ink: {{ settings.color_palette.color5 }};">
+  <div class="at-dtf-product__layout">
+    <header class="at-dtf-product__intro">
+      <h1 class="at-dtf-product__title">{{ product.title | escape }}</h1>
+      {%- if section.settings.intro != blank -%}
+        <p class="at-dtf-product__intro-text">{{ section.settings.intro | escape }}</p>
+      {%- endif -%}
+    </header>
+
+    <div class="at-dtf-product__builder">
+      <h2 class="at-dtf-product__builder-title">{{ section.settings.builder_heading | escape }}</h2>
+      {%- if section.settings.builder_note != blank -%}
+        <p class="at-dtf-product__builder-note">{{ section.settings.builder_note | escape }}</p>
+      {%- endif -%}
+      {% content_for 'blocks' %}
+    </div>
+
+    <img
+      class="at-dtf-product__art"
+      src="{{ 'at-home-dtf-transfers.webp' | asset_url }}"
+      srcset="
+        {{ 'at-home-dtf-transfers-360.webp' | asset_url }} 360w,
+        {{ 'at-home-dtf-transfers.webp' | asset_url }} 640w
+      "
+      sizes="(min-width: 1200px) 440px, (min-width: 1000px) 38vw, (min-width: 720px) 640px, calc(100vw - 32px)"
+      width="640"
+      height="640"
+      alt="{{ section.settings.image_alt | escape }}"
+      loading="lazy"
+    >
+
+    {%- if section.settings.blank_collections != blank -%}
+      <nav class="at-dtf-product__blanks" aria-labelledby="TransferBlanks-{{ section.id }}">
+        <h2 class="at-dtf-product__blanks-title" id="TransferBlanks-{{ section.id }}">
+          {{- section.settings.blanks_heading | escape -}}
+        </h2>
+        <ul class="at-dtf-product__collection-links list-unstyled" role="list">
+          {%- for collection in section.settings.blank_collections -%}
+            <li>
+              <a href="{{ collection.url }}" class="at-dtf-product__collection-link">{{ collection.title | escape }}</a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .at-dtf-product__background {
+    background: #fcf0e5;
+  }
+
+  .at-dtf-product {
+    --at-dtf-radius: var(--style-border-radius-popover, 12px);
+    padding-block: clamp(20px, 3vw, 48px);
+  }
+
+  .at-dtf-product__layout {
+    display: grid;
+    align-items: start;
+    gap: clamp(16px, 2.5vw, 30px);
+    width: min(100%, 74rem);
+    margin-inline: auto;
+  }
+
+  .at-dtf-product__title,
+  .at-dtf-product__builder-title,
+  .at-dtf-product__blanks-title {
+    margin: 0;
+    color: var(--at-dtf-ink);
+  }
+
+  .at-dtf-product__title {
+    font-size: clamp(2.125rem, 4.4vw, 3.75rem);
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+
+  .at-dtf-product__intro-text,
+  .at-dtf-product__builder-note {
+    margin-block: 8px 0;
+    color: var(--at-dtf-ink);
+    line-height: 1.45;
+  }
+
+  .at-dtf-product__intro-text {
+    max-width: 36ch;
+    font-size: clamp(1rem, 1.5vw, 1.1875rem);
+  }
+
+  .at-dtf-product__builder {
+    min-width: 0;
+    padding: clamp(16px, 2.3vw, 32px);
+    border: 1px solid #e7dbce;
+    border-radius: var(--at-dtf-radius);
+    background: #fffdf8;
+  }
+
+  .at-dtf-product__builder-title {
+    font-size: clamp(1.375rem, 2.2vw, 2rem);
+  }
+
+  .at-dtf-product__builder-note {
+    margin-block-end: 16px;
+    font-size: .9375rem;
+  }
+
+  .at-dtf-product__art {
+    display: block;
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: 45% 65%;
+    border-radius: var(--at-dtf-radius);
+  }
+
+  .at-dtf-product__blanks {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 20px;
+    padding: 12px clamp(14px, 2vw, 24px);
+    border-radius: var(--at-dtf-radius);
+    background: #f1e7da;
+  }
+
+  .at-dtf-product__blanks-title {
+    font-size: 1.125rem;
+  }
+
+  .at-dtf-product__collection-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .at-dtf-product__collection-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 5px;
+    color: var(--at-dtf-ink);
+    font-weight: 700;
+    text-underline-offset: .2em;
+  }
+
+  .at-dtf-product__collection-link::after {
+    content: "→" / "";
+  }
+
+  @media screen and (min-width: 1000px) {
+    .at-dtf-product__layout {
+      grid-template-columns: minmax(0, .76fr) minmax(0, 1.24fr);
+      grid-template-areas: "intro builder" "art builder" "blanks blanks";
+      grid-template-rows: auto 1fr auto;
+    }
+
+    .at-dtf-product__intro { grid-area: intro; }
+    .at-dtf-product__builder { grid-area: builder; }
+    .at-dtf-product__art { grid-area: art; }
+    .at-dtf-product__blanks { grid-area: blanks; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "DTF transfers",
+  "tag": "section",
+  "class": "at-dtf-product-section",
+  "enabled_on": { "templates": ["product"] },
+  "blocks": [{ "type": "@app" }],
+  "settings": [
+    { "type": "textarea", "id": "intro", "label": "Introduction", "default": "Turn your artwork into ready-to-press transfers for your next run of tees, sweatshirts, or merch." },
+    { "type": "text", "id": "builder_heading", "label": "Builder heading", "default": "Build your transfers" },
+    { "type": "textarea", "id": "builder_note", "label": "Builder instructions", "default": "Upload your artwork, then choose the size and quantity for each design." },
+    { "type": "text", "id": "image_alt", "label": "Image alt text", "default": "Printed transfer film beside a blank T-shirt on a heat press platen" },
+    { "type": "text", "id": "blanks_heading", "label": "Blanks heading", "default": "Need blanks for your transfers?" },
+    { "type": "collection_list", "id": "blank_collections", "label": "Blank apparel collections", "limit": 4 }
+  ]
+}
+{% endschema %}
