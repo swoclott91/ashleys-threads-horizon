@@ -226,6 +226,32 @@
               },
               "blocks": {}
             },
+            "lede": {
+              "type": "text",
+              "name": "Membership lede",
+              "settings": {
+                "text": "<p>Making, selling or outfitting a group?</p>",
+                "width": "100%",
+                "max_width": "none",
+                "alignment": "left",
+                "type_preset": "rte",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "text_color": "",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
             "divider": {
               "type": "_divider",
               "settings": {
@@ -513,6 +539,10 @@
               "name": "Become a member",
               "settings": {
                 "label": "Become a free Member",
+                "display": "inline",
+                "kicker": "Ashley’s Membership",
+                "heading": "Unlock the maker’s advantage.",
+                "body": "<p>Join for free to unlock exclusive Member pricing and make sourcing apparel for your next project easier.</p>",
                 "style_class": "button-secondary"
               },
               "blocks": {
@@ -546,32 +576,6 @@
                 "width": "100%",
                 "max_width": "none",
                 "alignment": "center",
-                "type_preset": "rte",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "text_color": "",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "lede": {
-              "type": "text",
-              "name": "Membership lede",
-              "settings": {
-                "text": "<p>Making, selling or outfitting a group?</p>",
-                "width": "100%",
-                "max_width": "none",
-                "alignment": "left",
                 "type_preset": "rte",
                 "font": "var(--font-body--family)",
                 "font_size": "1rem",
@@ -907,7 +911,7 @@
                 "label": "Shop holiday fleece",
                 "link": "shopify://collections/sweatshirts-hoodies",
                 "open_in_new_tab": false,
-                "style_class": "button",
+                "style_class": "button-unstyled",
                 "custom_button_background": "#103823",
                 "custom_button_text": "#fff0d7",
                 "custom_button_border": "#fff0d7",
@@ -938,13 +942,17 @@
           "gildan-64000-softstyle-t-shirt",
           "comfort-colors-1717-heavyweight-ring-spun-tee"
         ],
+        "guest_bulk_heading": "The easiest place to build your next bulk order",
+        "transfers_heading": "Custom DTF transfers",
+        "transfers_description": "Upload your artwork and get ready-to-press transfers for your blanks.",
         "transfers_link": "shopify://products/custom-dtf-transfers",
+        "transfers_link_label": "Create your transfers",
+        "transfers_image_alt": "Printed transfer film beside a blank T-shirt on a heat press platen",
         "sets_eyebrow": "Curated sets",
         "sets_heading": "Better together. Easier to shop.",
         "sets_link_label": "Explore curated sets",
         "sets_link": "shopify://pages/curated-sets",
-        "sets_product": "mens-off-duty-edit",
-        "guest_bulk_heading": "The easiest place to build your next bulk order"
+        "sets_product": "mens-off-duty-edit"
       }
     },
     "at_home_top": {
@@ -1327,7 +1335,12 @@
             "price": {
               "type": "price",
               "settings": {
+                "at_hide_compare_at": false,
+                "at_bundle_value": "",
+                "at_bundle_per_piece": false,
                 "show_sale_price_first": true,
+                "at_show_member_bar": true,
+                "at_discount_pill": true,
                 "show_installments": false,
                 "show_tax_info": false,
                 "type_preset": "h4",
@@ -1338,11 +1351,11 @@
                 "line_height": "normal",
                 "letter_spacing": "normal",
                 "case": "none",
+                "text_color": "",
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
-                "padding-inline-end": 0,
-                "at_discount_pill": true
+                "padding-inline-end": 0
               },
               "blocks": {}
             },
@@ -4962,6 +4975,7 @@
                 "show_variant_image": false,
                 "show_favorite": false,
                 "featured_badge_label": "",
+                "at_sale_badge": true,
                 "image_ratio": "adapt",
                 "border": "none",
                 "border_width": 1,
@@ -5031,8 +5045,12 @@
               "type": "price",
               "name": "t:names.product_price",
               "settings": {
+                "at_hide_compare_at": false,
+                "at_bundle_value": "",
+                "at_bundle_per_piece": false,
                 "show_sale_price_first": true,
                 "at_show_member_bar": true,
+                "at_discount_pill": false,
                 "show_installments": false,
                 "show_tax_info": false,
                 "type_preset": "h6",
