@@ -2738,6 +2738,44 @@
         "id": "at_pro_restock_url",
         "label": "Pro restock link",
         "info": "Where “Start a restock” goes when a Pro member’s monthly shipping credit is ready. Defaults to all products."
+      },
+      {
+        "type": "header",
+        "content": "Pro in the cart"
+      },
+      {
+        "type": "checkbox",
+        "id": "at_pro_cart_enabled",
+        "label": "Show Members what Pro would save on their cart",
+        "default": true,
+        "info": "Signed-in Members only. The saving comes from Wagner (pro-cart route); nothing shows until it answers."
+      },
+      {
+        "type": "select",
+        "id": "at_pro_cart_action",
+        "label": "Button",
+        "options": [
+          {
+            "value": "link",
+            "label": "See what Pro includes (link to the Pro page)"
+          },
+          {
+            "value": "add",
+            "label": "Add Pro to this order"
+          }
+        ],
+        "default": "link",
+        "info": "Choose “Add Pro to this order” only once Wagner’s Member-to-Pro refund after payment is on and tested."
+      },
+      {
+        "type": "range",
+        "id": "at_pro_cart_min_save",
+        "label": "Smallest saving to show",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "unit": "$",
+        "default": 5
       }
     ]
   }

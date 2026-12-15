@@ -420,3 +420,72 @@
     margin-inline-start: 0.375rem;
   }
 }
+
+/* Pro in the cart (snippets/at-pro-cart.liquid). Empty until Wagner answers. */
+at-pro-cart { display: block; }
+at-pro-cart:empty { display: none; }
+.at-procart { margin-block-end: 12px; }
+.at-procart__card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--at-tier-pro) 7%, #fff9ee);
+  border: 1px solid color-mix(in srgb, var(--at-tier-pro) 28%, transparent);
+  color: #2a1a1e;
+}
+.at-procart__seal {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--at-tier-pro);
+  color: #fff9ee;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.at-procart__seal::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 1px dashed rgb(255 249 238 / 0.75);
+}
+.at-procart__body { min-width: 0; }
+.at-procart__body > * { margin: 0; }
+.at-procart__title { font-size: 0.9375rem; line-height: 1.35; }
+.at-procart__title strong { color: var(--at-tier-pro); font-weight: 700; }
+.at-procart__pays { margin-top: 2px; font-size: 0.8125rem; font-weight: 600; color: var(--at-tier-pro); }
+.at-procart__note { margin-top: 4px; font-size: 0.75rem; line-height: 1.4; opacity: 0.75; }
+.at-procart .at-procart__link {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--at-tier-pro) !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.at-procart .at-procart__link::after { content: ' →'; }
+.at-procart__form { margin-top: 8px; }
+.at-procart .at-procart__add {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--at-tier-pro);
+  color: #fff9ee;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: 1px dashed rgb(239 227 200 / 0.8);
+  outline-offset: -4px;
+}
+.at-procart .at-procart__add:hover { background: color-mix(in srgb, var(--at-tier-pro) 88%, #000); }
+.at-procart .at-procart__add:focus-visible { outline: 2px solid var(--at-tier-pro); outline-offset: 2px; }

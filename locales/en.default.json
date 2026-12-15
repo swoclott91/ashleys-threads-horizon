@@ -367,6 +367,15 @@
       "footer_note": "Member checkout takes card, Apple Pay or PayPal. The best eligible price applies; discounts don't stack.",
       "pro_learn": "See what Pro includes"
     },
+    "pro_cart": {
+      "title": "Save about [amount] on this order with Pro",
+      "pays_for_itself": "That covers your Pro membership on this order alone.",
+      "note": "Estimated at Pro prices for what's in your cart. Final savings depend on discounts at checkout.",
+      "note_add": "You'll check out at Member prices; we refund the Pro difference to your card once your order is paid.",
+      "in_cart_title": "Pro is in your cart: about [amount] back on this order",
+      "in_cart_note": "You'll check out at Member prices. Once your order is paid, your account moves to Pro and we refund the difference to your card.",
+      "add": "Add Pro to this order — {{ fee }}/year"
+    },
     "menu": {
       "open": "Account menu, {{ tier }}",
       "tier_member": "Member",

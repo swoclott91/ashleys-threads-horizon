@@ -1,0 +1,92 @@
+{%- doc -%}
+  "Save about $X on this order with Pro" card for signed-in Members (cart drawer and cart page).
+
+  Shopify can't reprice a Member's cart at Pro prices, so the saving comes from Wagner:
+  `GET /apps/wagner/pro-cart` prices the actual cart lines (docs/pro-membership-pdp.md, "Cart upsell";
+  Wagner docs/MEMBER_CONTRACT.md §7). The theme sends lines and shows what comes back; it never
+  computes a tier price. Nothing shows until Wagner answers with a saving of at least
+  Theme settings › Membership › Pro in the cart › Smallest saving to show.
+
+  The button depends on Theme settings › Pro in the cart › Button:
+  - link (default): "See what Pro includes" → the Pro membership page.
+  - add: "Add Pro to this order" adds the Pro product. Wagner refunds the Member-minus-Pro difference
+    after payment, so only choose this once that refund (Wagner `PRO_MEMBERSHIP_ENABLED`) is on and tested.
+    With Pro already in the cart, the card says the difference comes back after payment.
+
+  Re-rendered with the cart: `data-skip-subtree-update` keeps the card while the cart morphs, and the
+  element asks Wagner again when `data-lines` or `data-pro-in-cart` changes. The element is empty (and
+  hidden by CSS) until Wagner answers, so morphing never flashes it.
+{%- enddoc -%}
+{%- liquid
+  capture at_tier
+    render 'at-member-tier'
+  endcapture
+  assign at_tier = at_tier | strip
+
+  assign pro_product = settings.at_pro_product
+  assign show = false
+  if settings.at_pro_cart_enabled and at_tier == 'member' and pro_product != blank and cart.item_count > 0
+    assign show = true
+  endif
+
+  if show
+    assign action = settings.at_pro_cart_action | default: 'link'
+    assign pro_in_cart = false
+    assign lines = ''
+    for item in cart.items
+      if item.product_id == pro_product.id
+        assign pro_in_cart = true
+        continue
+      endif
+      if item.gift_card
+        continue
+      endif
+      assign line = item.variant_id | append: ':' | append: item.quantity | append: ':' | append: item.final_price
+      if lines == blank
+        assign lines = line
+      else
+        assign lines = lines | append: ',' | append: line
+      endif
+    endfor
+
+    if lines == blank
+      assign show = false
+    endif
+    if pro_in_cart and action != 'add'
+      assign show = false
+    endif
+  endif
+
+  if show
+    capture at_pc
+      render 'at-pro-config'
+    endcapture
+    assign fee = at_pc | split: ';fee=' | last | split: ';' | first | plus: 0
+    assign min_save = settings.at_pro_cart_min_save | default: 5 | times: 100 | round
+    assign fee_money = fee | money_without_trailing_zeros
+    assign pro_variant = pro_product.selected_or_first_available_variant
+  endif
+-%}
+{%- if show -%}
+  {%- capture strings -%}
+    {"title":{{ 'at_member.pro_cart.title' | t | json }},"paysForItself":{{ 'at_member.pro_cart.pays_for_itself' | t | json }},"note":{{ 'at_member.pro_cart.note' | t | json }},"noteAdd":{{ 'at_member.pro_cart.note_add' | t | json }},"inCartTitle":{{ 'at_member.pro_cart.in_cart_title' | t | json }},"inCartNote":{{ 'at_member.pro_cart.in_cart_note' | t | json }},"learn":{{ 'at_member.modal.pro_learn' | t | json }},"add":{{ 'at_member.pro_cart.add' | t: fee: fee_money | json }}}
+  {%- endcapture -%}
+  {{ 'at-member.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'at-pro-cart.js' | asset_url }}" type="module"></script>
+  <at-pro-cart
+    class="at-procart"
+    data-skip-subtree-update
+    data-testid="at-pro-cart"
+    data-endpoint="/apps/wagner/pro-cart"
+    data-lines="{{ lines }}"
+    data-pro-in-cart="{{ pro_in_cart }}"
+    data-action="{{ action }}"
+    data-min-save="{{ min_save }}"
+    data-fee="{{ fee }}"
+    data-currency="{{ shop.currency }}"
+    data-locale="{{ request.locale.iso_code }}"
+    data-pro-url="{{ pro_product.url }}"
+    data-pro-variant="{{ pro_variant.id }}"
+    data-strings="{{ strings | strip_newlines | escape }}"
+  ></at-pro-cart>
+{%- endif -%}

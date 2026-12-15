@@ -421,6 +421,15 @@ Requirements before building it:
 
 Reuse the Pro identity: the emblem, burgundy and cream, and "Become a Pro — $79/year".
 
+### Built (December 15, 2026)
+
+- **Theme:** `snippets/at-pro-cart.liquid` and `assets/at-pro-cart.js`, rendered at the top of the cart summary (`snippets/cart-summary.liquid`), so it shows in the cart drawer and on the cart page. Signed-in Members only, when the cart has something other than the Pro product. It sends each line as `<variant id>:<quantity>:<final_price cents>` (gift cards and the Pro product left out) and shows nothing until Wagner answers with a saving of at least *Smallest saving to show*. The cart morphs the element in place (`data-skip-subtree-update`); it asks again when the lines change. Styles are in `assets/at-member.css` (stitched Pro seal, Pro red); copy in `at_member.pro_cart.*`.
+- **Wagner:** `GET /apps/wagner/pro-cart` (behind `PRO_COMPARE_ENABLED`; contract in Wagner `docs/MEMBER_CONTRACT.md` §7). Per line it uses the cart upsell refund's rule with live prices, and counts the cart's unit price only up to Wagner's live Member price, so the card never promises more than the refund pays.
+- **Theme settings › Pro in the cart:** on/off (default on), *Button* and *Smallest saving to show* ($5).
+  - *See what Pro includes* (default) links to the Pro page.
+  - *Add Pro to this order* posts the Pro variant to `/cart/add` and returns to the cart. Once Pro is in the cart, the card says the difference comes back after payment. Choose it only after the Member-to-Pro refund (`PRO_MEMBERSHIP_ENABLED`) has been tested on a real order.
+- **Not checked yet:** a real answer from the route (it needs the Wagner PR deployed); the card was checked on the live cart page with a stubbed answer in all three states.
+
 ## Purchase flow
 
 - **Signed in, A–D:** the button adds the Pro variant to the cart with `return_to=/checkout`. If Pro is already in the cart, it shows "Check out".
