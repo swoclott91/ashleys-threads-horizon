@@ -15,6 +15,7 @@
         "heading": {
           "type": "text",
           "name": "Homepage heading",
+          "disabled": true,
           "static": true,
           "settings": {
             "text": "<h1>The easiest place to order blank apparel.</h1>",
@@ -42,6 +43,7 @@
         "intro": {
           "type": "text",
           "name": "Homepage introduction",
+          "disabled": true,
           "static": true,
           "settings": {
             "text": "<p>Find the right blanks. Bring your favorites together. Build your order in one place.</p>",
