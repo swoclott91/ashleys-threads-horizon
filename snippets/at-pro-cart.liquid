@@ -13,6 +13,11 @@
     after payment, so only choose this once that refund (Wagner `PRO_MEMBERSHIP_ENABLED`) is on and tested.
     With Pro already in the cart, the card says the difference comes back after payment.
 
+  Pro hold (Theme settings › Pro in the cart › "Switch the cart to Pro prices when Pro is added", Wagner
+  `PRO_HOLD_ENABLED`): adding Pro moves the Member to Pro prices at once (snippets/at-pro-hold.liquid), so the
+  add button's note says so, and while the hold is on (`wagner.pro_hold` set) the card becomes a plain
+  "Pro prices are on for this order" note with no Wagner call.
+
   Re-rendered with the cart: `data-skip-subtree-update` keeps the card while the cart morphs, and the
   element asks Wagner again when `data-lines` or `data-pro-in-cart` changes. The element is empty (and
   hidden by CSS) until Wagner answers, so morphing never flashes it.
@@ -24,6 +29,10 @@
   assign at_tier = at_tier | strip
 
   assign pro_product = settings.at_pro_product
+  assign held = false
+  if customer and customer.metafields.wagner.pro_hold.value != blank and cart.item_count > 0
+    assign held = true
+  endif
   assign show = false
   if settings.at_pro_cart_enabled and at_tier == 'member' and pro_product != blank and cart.item_count > 0
     assign show = true
@@ -67,9 +76,25 @@
     assign pro_variant = pro_product.selected_or_first_available_variant
   endif
 -%}
-{%- if show -%}
+{%- if held -%}
+  {{ 'at-member.css' | asset_url | stylesheet_tag }}
+  <div class="at-procart at-procart--held" data-testid="at-pro-cart-held" role="status">
+    <div class="at-procart__card">
+      <span class="at-procart__seal" aria-hidden="true">PRO</span>
+      <div class="at-procart__body">
+        <p class="at-procart__title"><strong>{{ 'at_member.pro_cart.held_title' | t }}</strong></p>
+        <p class="at-procart__note">{{ 'at_member.pro_cart.held_note' | t }}</p>
+      </div>
+    </div>
+  </div>
+{%- elsif show -%}
+  {%- if settings.at_pro_hold_enabled -%}
+    {%- assign note_add_key = 'at_member.pro_cart.note_hold' -%}
+  {%- else -%}
+    {%- assign note_add_key = 'at_member.pro_cart.note_add' -%}
+  {%- endif -%}
   {%- capture strings -%}
-    {"title":{{ 'at_member.pro_cart.title' | t | json }},"paysForItself":{{ 'at_member.pro_cart.pays_for_itself' | t | json }},"note":{{ 'at_member.pro_cart.note' | t | json }},"noteAdd":{{ 'at_member.pro_cart.note_add' | t | json }},"inCartTitle":{{ 'at_member.pro_cart.in_cart_title' | t | json }},"inCartNote":{{ 'at_member.pro_cart.in_cart_note' | t | json }},"learn":{{ 'at_member.modal.pro_learn' | t | json }},"add":{{ 'at_member.pro_cart.add' | t: fee: fee_money | json }}}
+    {"title":{{ 'at_member.pro_cart.title' | t | json }},"paysForItself":{{ 'at_member.pro_cart.pays_for_itself' | t | json }},"note":{{ 'at_member.pro_cart.note' | t | json }},"noteAdd":{{ note_add_key | t | json }},"inCartTitle":{{ 'at_member.pro_cart.in_cart_title' | t | json }},"inCartNote":{{ 'at_member.pro_cart.in_cart_note' | t | json }},"learn":{{ 'at_member.modal.pro_learn' | t | json }},"add":{{ 'at_member.pro_cart.add' | t: fee: fee_money | json }}}
   {%- endcapture -%}
   {{ 'at-member.css' | asset_url | stylesheet_tag }}
   <script src="{{ 'at-pro-cart.js' | asset_url }}" type="module"></script>

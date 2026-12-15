@@ -430,6 +430,15 @@ Reuse the Pro identity: the emblem, burgundy and cream, and "Become a Pro — $7
   - *Add Pro to this order* posts the Pro variant to `/cart/add` and returns to the cart. Once Pro is in the cart, the card says the difference comes back after payment. Choose it only after the Member-to-Pro refund (`PRO_MEMBERSHIP_ENABLED`) has been tested on a real order.
 - **Not checked yet:** a real answer from the route (it needs the Wagner PR deployed); the card was checked on the live cart page with a stubbed answer in all three states.
 
+### Pro hold: Pro prices in the cart (December 15, 2026)
+
+Grow can't reprice a cart, but a B2B cart takes its prices from the company location's market, and Shopify reprices an open cart on its next write (tested December 15, 2026 on the Wagner Test Co Member location: the product page switched within a minute, and the cart switched on the next cart write, including an attribute-only update). So a Member who adds Pro can get Pro prices at once and pay Pro prices plus the fee at checkout, with no refund afterwards.
+
+- **Theme:** `snippets/at-pro-hold.liquid` (from `layout/theme.liquid`) loads `assets/at-pro-hold.js` for signed-in Members and for Members on a hold. On page load and after every cart lines update it asks Wagner to start a hold when Pro is in the cart and release it when Pro is gone, then writes the hidden cart attribute `_pro_hold` (the hold's end, or blank) and re-renders the cart sections so they show the new prices. A declined start (hold limit, no Wagner account) isn't retried for 10 minutes. While the customer's `wagner.pro_hold` metafield is set, the cart card (`at-pro-cart.liquid`) becomes "Pro prices are on for this order"; with the setting on, its add button says the cart switches to Pro prices.
+- **Wagner:** `POST /apps/wagner/pro-hold` (behind `PRO_HOLD_ENABLED` and `PRO_MEMBERSHIP_ENABLED`; Wagner `docs/MEMBER_CONTRACT.md` §7, `membership/pro/hold.py`). The hold ends when the order with Pro is paid (it becomes the Pro term), when Pro leaves the cart, when an order without Pro is paid (released, reported to the owner), or after 48 hours. At most 3 holds per account in 30 days.
+- **Theme settings › Pro in the cart › Switch the cart to Pro prices when Pro is added:** off by default. Turn it on only after Wagner's flags are on.
+- **Not checked yet:** a real hold through the route (needs the Wagner PR deployed and both flags on), the held card in the cart (it renders only while `wagner.pro_hold` is set), and checkout: whether a checkout started at Pro prices keeps them, and what a checkout already open does after a release. Test with a Wagner test account and a test order before turning it on.
+
 ## Purchase flow
 
 - **Signed in, A–D:** the button adds the Pro variant to the cart with `return_to=/checkout`. If Pro is already in the cart, it shows "Check out".
