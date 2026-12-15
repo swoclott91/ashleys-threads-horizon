@@ -1,6 +1,8 @@
+approved
+
 # Homepage DTF tile editor preview
 
-Awaiting owner review.
+The owner approved the editable block for merge into dev on December 14, 2026.
 
 [Shopify theme editor](https://admin.shopify.com/store/ashleys-threads-3/themes/193038582035/editor) · [Homepage preview](https://ashleysthreads.com/?preview_theme_id=193038582035)
 
