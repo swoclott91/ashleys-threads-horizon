@@ -5,7 +5,8 @@
   - a–d, signed in: adds the membership variant to the cart and goes straight to checkout
     (`return_to=/checkout`), alongside anything already in the cart. No enrollment page.
   - a–d, signed out: Pro is attached to a customer account, so the button opens sign-in and
-    returns here (docs/pro-membership-pdp.md, open question on guest purchase).
+    returns here (`/customer_authentication/login?return_to=`, relative URLs only;
+    `routes.account_login_url` already has a query string, so it can't take a return path) (docs/pro-membership-pdp.md, open question on guest purchase).
   - Pro already in the cart: "Check out".
   - e (Pro): manage membership. f (Wholesale): wholesale account.
 
@@ -63,7 +64,7 @@
         <button type="submit" class="button at-pro-cta"{% if id %} id="{{ id }}"{% endif %}>{{ at_cta_label }}</button>
       </form>
     {%- else -%}
-      <a class="button at-pro-cta" href="{{ routes.account_login_url }}?return_url={{ product.url | url_encode }}"{% if id %} id="{{ id }}"{% endif %}>
+      <a class="button at-pro-cta" href="/customer_authentication/login?return_to={{ product.url | url_encode }}"{% if id %} id="{{ id }}"{% endif %}>
         {{- at_cta_label -}}
       </a>
     {%- endif -%}

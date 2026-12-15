@@ -159,7 +159,7 @@
       "shipping_saved": "Shipping savings this year",
       "paid_for_itself": "Your Pro benefits have covered the annual fee this year.",
       "empty": "Your Pro pricing is active. Your Threads Cash and shipping savings will appear here as you use your benefits.",
-      "shipment_ready": "Free shipment ready. Use code",
+      "shipment_ready": "Monthly shipping credit ready. Use code",
       "account": "View your Pro account"
     },
     "wholesale": {
@@ -339,8 +339,8 @@
       "member_next": "Lower prices, Threads Cash and up to $15 off shipping every month",
       "pro_earning_rate": "Earning {{ rate }} Threads Cash",
       "pro_earning": "Earning Threads Cash",
-      "pro_free_shipment": "free shipment available this month",
-      "pro_free_shipment_line": "Free shipment available this month",
+      "pro_free_shipment": "shipping credit ready this month",
+      "pro_free_shipment_line": "Your monthly shipping credit is ready",
       "wholesale_terms": "{{ terms }} terms"
     },
     "terms": {
@@ -365,7 +365,7 @@
       "threads_cash_rate": "{{ rate }} Threads Cash",
       "free_shipping_over": "free shipping over {{ amount }}",
       "footer_note": "Member checkout takes card, Apple Pay or PayPal. The best eligible price applies; discounts don't stack.",
-      "wholesale_link": "Buying for a business at volume? Apply for wholesale"
+      "pro_learn": "See what Pro includes"
     },
     "menu": {
       "open": "Account menu, {{ tier }}",
@@ -374,7 +374,7 @@
       "tier_wholesale": "Wholesale",
       "renews": "renews {{ date }}",
       "threads_cash": "Threads Cash",
-      "free_shipment": "Free shipment",
+      "free_shipment": "Shipping credit",
       "saved_this_year": "Saved this year",
       "my_membership": "My membership",
       "usuals_title": "Your usuals",
@@ -393,7 +393,7 @@
       "away_from_free_shipping": "{{ amount }} away from free shipping",
       "free_shipping_unlocked": "Free shipping unlocked",
       "earns_threads_cash": "Earns {{ amount }} Threads Cash",
-      "free_shipment_title": "Free shipment available",
+      "free_shipment_title": "Monthly shipping credit ready",
       "ship_code_add": "Add {{ amount }} to use code {{ code }}.",
       "ship_code_on_cart": "Code {{ code }} is on your cart.",
       "ship_code_use": "Code {{ code }} applies at checkout.",

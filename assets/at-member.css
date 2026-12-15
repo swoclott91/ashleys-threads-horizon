@@ -205,27 +205,90 @@
   color: var(--at-muted);
 }
 .at-pmodal__foot p { margin: 0; }
-.at-pmodal__foot a { font-weight: 600; color: #2b4a3f; }
 
+/* Tier circles: the stitched seal from the header account badge and the Pro emblem. A disc in
+   the tier colour with a cream running stitch just inside the edge (wholesale: a solid gold
+   ring, as on its badge). Standard is uncoloured, with a grey stitch. The current level gets a
+   check and a halo ring in its own colour. */
 .at-ring {
+  --at-ring-ink: #fff;
+  --at-ring-fill: #fff;
+  --at-ring-stitch: 1.5px dashed rgb(255 249 238 / 0.9);
+  position: relative;
   width: 2.5rem;
   height: 2.5rem;
   box-sizing: border-box;
   flex: none;
   border-radius: 50%;
-  border: 1px solid #a3a39e;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--at-muted);
-  background: #fff;
+  letter-spacing: 0.04em;
+  color: var(--at-ring-ink);
+  background: var(--at-ring-fill);
 }
-.at-ring--member { border: 3px solid var(--at-tier-member); color: var(--at-tier-member); }
-.at-ring--pro { border: 1px solid var(--at-tier-pro); color: var(--at-tier-pro); font-size: 0.6875rem; }
-.at-pmodal__row--current .at-ring--pro { border-width: 3px; }
-.at-ring--wholesale { border: 3px solid var(--at-tier-wholesale); color: var(--at-tier-wholesale); }
+.at-ring::after {
+  position: absolute;
+  inset: 3px;
+  border: var(--at-ring-stitch);
+  border-radius: 50%;
+  content: '';
+  pointer-events: none;
+}
+.at-ring--guest {
+  --at-ring-ink: var(--at-muted);
+  --at-ring-stitch: 1.5px dashed #a3a39e;
+}
+.at-ring--member { --at-ring-fill: var(--at-tier-member); --at-ring-ink: #fff9ee; }
+.at-ring--pro { --at-ring-fill: var(--at-tier-pro); --at-ring-ink: #fff9ee; font-size: 0.625rem; }
+.at-ring--wholesale {
+  --at-ring-fill: var(--at-tier-wholesale);
+  --at-ring-ink: #fff9ee;
+  --at-ring-stitch: 2px solid #c89e59;
+}
+.at-ring svg { position: relative; z-index: 1; }
+.at-pmodal__row--current .at-ring { box-shadow: 0 0 0 2px #ededeb, 0 0 0 3.5px var(--at-ring-fill); }
+.at-pmodal__row--current .at-ring--guest { box-shadow: 0 0 0 2px #ededeb, 0 0 0 3.5px #a3a39e; }
+
+/* "Your level" and the Pro row in the tier colour. */
+.at-pmodal__row:has(.at-ring--pro) { --at-row-ink: var(--at-tier-pro); }
+.at-pmodal__row:has(.at-ring--member) { --at-row-ink: var(--at-tier-member); }
+.at-pmodal__row:has(.at-ring--wholesale) { --at-row-ink: var(--at-tier-wholesale); }
+.at-pmodal__yours { color: var(--at-row-ink, var(--at-tier-member)); }
+.at-pmodal .at-pmodal__row:has(.at-ring--pro) :is(.at-pmodal__name, .at-pmodal__fee) { color: var(--at-tier-pro); }
+
+/* Pro actions: the Pro identity colour with the woven-label stitch, not the forest-green buy button. */
+.at-pmodal .at-pmodal__cta--pro {
+  --button-background-color: var(--at-tier-pro);
+  --button-color: #fff9ee;
+  --button-border-color: var(--at-tier-pro);
+  --button-gradient: none;
+  --color-primary-button-text: #fff9ee;
+  --color-primary-button-background: var(--at-tier-pro);
+  --color-primary-button-border: var(--at-tier-pro);
+  background: var(--at-tier-pro);
+  color: #fff9ee !important;
+  border-color: var(--at-tier-pro);
+  outline: 1px dashed rgb(239 227 200 / 0.8);
+  outline-offset: -4px;
+}
+.at-pmodal .at-pmodal__cta--pro:hover { background: color-mix(in srgb, var(--at-tier-pro) 88%, #000); }
+.at-pmodal .at-pmodal__cta--pro:focus-visible { outline: 2px solid var(--at-tier-pro); outline-offset: 2px; }
+/* Scoped under .at-pmodal so the product-price text colour doesn't win. */
+.at-pmodal .at-pmodal__pro-link {
+  align-self: flex-start;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--at-tier-pro) !important;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.at-pmodal .at-pmodal__pro-link::after { content: " →" / ""; }
+
+/* The "PRO" chip in the Member bar: the same woven label. */
+.at-chip--pro { outline: 1px dashed rgb(239 227 200 / 0.8); outline-offset: -2px; padding-inline: 0.5625rem; }
 
 /* ---------- Cart strip (member / pro / wholesale) ---------- */
 .at-mstrip {

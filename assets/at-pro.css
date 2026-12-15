@@ -518,8 +518,6 @@
   background: var(--at-membership-card);
   box-shadow: 0 0 0 1px var(--at-pro-line);
 }
-.at-pro-final__monogram { inline-size: 40px; color: var(--at-pro-identity); }
-.at-pro-final__monogram svg { display: block; inline-size: 100%; block-size: auto; }
 .at-pro-final__heading { font-size: clamp(2.25rem, 4.6vw, 3.75rem); }
 .at-pro-final__body { color: var(--at-pro-muted); max-inline-size: 48ch; font-size: 1.0625rem; }
 .at-pro-final__card .at-pro-cta { margin-block-start: 6px; min-block-size: 52px; padding-inline: 32px; }

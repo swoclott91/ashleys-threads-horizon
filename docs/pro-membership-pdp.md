@@ -451,6 +451,15 @@ Not checked: a real signed-in Member or Pro (the dev theme has no test login), a
 
 Iteration 3 checks (still valid, see PR #33): states A–F, the personal line, no duplicate Pro purchase, Wholesale, Promise hidden, pending FAQs hidden, homepage Pro tile and tokens.
 
+## Loose ends closed (December 14, 2026)
+
+- **Sign-in return (bug):** signed-out Pro buttons and "Sign in to compare" built `routes.account_login_url` + `?return_url=…`. That route already has a query string (`?locale=en&region_country=US`), so the link had two `?` and shoppers never returned to the Pro page. They now use Shopify's documented `/customer_authentication/login?return_to=<relative url>`.
+- **Product-page pricing popup** (`snippets/at-member-price-bar.liquid`): the Pro row links to the Pro membership product (Theme settings › Membership › *Pro membership product*), not `/pages/membership` (the free Member form). Members get a Pro-red **Get Pro** button with the woven-label stitch; guests get "See what Pro includes →". The "Apply for wholesale" line is gone (its default `/pages/wholesale` was a 404).
+- **Tier circles** in the popup use the stitched seal from the header badge and Pro emblem: Standard uncoloured with a grey stitch, Member green, Pro burgundy, Wholesale navy with a gold ring. The current level has a check and a halo. The Member bar's PRO chip has the same stitch.
+- **Closing CTA** shows the stitched Pro emblem instead of the bare monogram.
+- **Shipping copy:** "free shipment" wording for Pro (price bar, cart strip, account menu, homepage, For You) now says monthly shipping credit / up to $15 off shipping, matching the program.
+- **For You and personal home** (both not live today): Pro links point at the Pro product page.
+
 ## Known policy conflicts (not resolved in the theme)
 
 - **Member Threads Cash:** Wagner design docs say 1%; the current strategy is 0%.

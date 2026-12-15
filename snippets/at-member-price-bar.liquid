@@ -98,8 +98,11 @@
     endif
   endif
 
-  assign at_join_url = settings.at_membership_page_url | default: '/pages/membership'
-  assign at_wholesale_url = settings.at_wholesale_page_url | default: '/pages/wholesale'
+  comment
+    The Pro row links to the Pro membership product (Theme settings › Membership › Pro membership
+    product), the Pro landing page. /pages/membership is the free Member join form, not Pro.
+  endcomment
+  assign at_pro_url = settings.at_pro_product.url
   assign at_dialog_id = 'AtPricingModal-' | append: uid
   assign at_title_id = 'AtPricingModalTitle-' | append: uid
 -%}
@@ -110,7 +113,7 @@
 ></script>
 
 {%- comment -%}
-  Pros see a line only when there is a free shipment to use: Threads Cash per item is too small
+  Pros see a line only when their monthly shipping credit is ready to use: Threads Cash per item is too small
   to matter on the product page (the cart strip shows what the whole order earns), and the
   "Saving 44% with Pro" badge on the price already confirms the membership.
 {%- endcomment -%}
@@ -255,7 +258,11 @@
       </li>
 
       <li class="at-pmodal__row{% if at_tier == 'pro' %} at-pmodal__row--current{% endif %}">
-        <span class="at-ring at-ring--pro" aria-hidden="true">PRO</span>
+        <span class="at-ring at-ring--pro" aria-hidden="true">
+          {%- if at_tier == 'pro' -%}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+          {%- else -%}PRO{%- endif -%}
+        </span>
         <div class="at-pmodal__body">
           <div class="at-pmodal__row-head">
             <span class="at-pmodal__name">{{ 'at_member.tiers.pro' | t }}</span>
@@ -269,15 +276,19 @@
             {{- 'at_member.modal.pro_desc' | t -}}
             {%- if at_pro_rate_pct != blank %} · {{ 'at_member.modal.threads_cash_rate' | t: rate: at_pro_rate_pct }}{% endif %} · {{ 'at_member.modal.pro_shipment' | t -}}
           </p>
-          {%- if at_tier == 'member' -%}
-            <a class="button at-pmodal__cta" href="{{ at_join_url }}">{{ 'at_member.get_pro' | t }}</a>
+          {%- if at_pro_url != blank -%}
+            {%- if at_tier == 'member' -%}
+              <a class="button at-pmodal__cta at-pmodal__cta--pro" href="{{ at_pro_url }}">{{ 'at_member.get_pro' | t }}</a>
+            {%- elsif at_tier == 'guest' -%}
+              <a class="at-pmodal__pro-link" href="{{ at_pro_url }}">{{ 'at_member.modal.pro_learn' | t }}</a>
+            {%- endif -%}
           {%- endif -%}
         </div>
       </li>
 
       {%- if at_tier == 'wholesale' -%}
         <li class="at-pmodal__row at-pmodal__row--current">
-          <span class="at-ring at-ring--wholesale" aria-hidden="true">W</span>
+          <span class="at-ring at-ring--wholesale" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
           <div class="at-pmodal__body">
             <div class="at-pmodal__row-head">
               <span class="at-pmodal__name">{{ 'at_member.tiers.wholesale' | t }}</span>
@@ -303,9 +314,6 @@
 
     <div class="at-pmodal__foot">
       <p>{{ 'at_member.modal.footer_note' | t }}</p>
-      {%- unless at_tier == 'wholesale' -%}
-        <a href="{{ at_wholesale_url }}">{{ 'at_member.modal.wholesale_link' | t }}</a>
-      {%- endunless -%}
     </div>
   </div>
 </dialog>

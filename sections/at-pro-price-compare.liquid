@@ -30,7 +30,9 @@
     assign priced = true
   endif
   assign return_to = request.path | url_encode
-  assign login_url = routes.account_login_url | append: '?return_url=' | append: return_to
+  # routes.account_login_url already carries ?locale=…; Shopify's documented return path is
+  # /customer_authentication/login?return_to=<relative url>.
+  assign login_url = '/customer_authentication/login?return_to=' | append: return_to
 -%}
 {%- unless tier == 'wholesale' -%}
 {{ 'at-pro.css' | asset_url | stylesheet_tag }}

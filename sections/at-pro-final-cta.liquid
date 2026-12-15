@@ -11,7 +11,7 @@
 {{ 'at-pro.css' | asset_url | stylesheet_tag }}
 <div class="section section--page-width at-pro-page at-pro-section at-pro-final">
   <div class="at-pro-final__card">
-    <span class="at-pro-final__monogram" aria-hidden="true">{{ 'at-monogram.svg' | inline_asset_content }}</span>
+    {% render 'at-pro-emblem', size: 'md' %}
     {%- if state == 'e' -%}
       <h2 class="at-pro-serif at-pro-final__heading">{{ section.settings.pro_heading | escape }}</h2>
     {%- else -%}

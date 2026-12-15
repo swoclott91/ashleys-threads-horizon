@@ -93,7 +93,8 @@
   if q2 != blank and q3 != blank
     assign answered = true
   endif
-  assign membership_url = settings.at_membership_page_url | default: '/pages/membership'
+  # Pro links go to the Pro membership product (the Pro landing page), not the free Member join page.
+  assign membership_url = settings.at_pro_product.url | default: settings.at_membership_page_url | default: '/pages/membership'
   # Pro fee and Threads Cash rate from shop `wagner.tier_thresholds` (contract §5).
   assign at_tt = shop.metafields.wagner.tier_thresholds.value
   assign pro_fee = at_tt.pro.fee
@@ -171,17 +172,17 @@
           {%- if at_visitor == 'pro' -%}
             <h2 class="at-foryou__pro-title" id="at-pro-title">This year with Pro: {{ total | times: 100 | round | money }} saved.</h2>
             {%- if ytd != blank -%}
-              <p>{{ ytd.threads_cash | default: '0' | times: 100 | round | money }} in Threads Cash and {{ ytd.free_shipments | default: 0 }} free shipments so far.</p>
+              <p>{{ ytd.threads_cash | default: '0' | times: 100 | round | money }} in Threads Cash and {{ ytd.shipping_saved | default: '0' | times: 100 | round | money }} in shipping savings so far.</p>
             {%- else -%}
-              <p>Pro prices, {{ pro_cash }} and a free shipment every month.</p>
+              <p>Pro prices, {{ pro_cash }} and up to $15 off shipping every month.</p>
             {%- endif -%}
           {%- elsif would > 0 -%}
             <h2 class="at-foryou__pro-title" id="at-pro-title">Pro would have saved you {{ would | times: 100 | round | money }} on the same orders.</h2>
-            <p>You've saved {{ total | times: 100 | round | money }} as a Member this year. Pro also adds {{ pro_cash }} and a free shipment every month.</p>
+            <p>You've saved {{ total | times: 100 | round | money }} as a Member this year. Pro also adds {{ pro_cash }} and up to $15 off shipping every month.</p>
             <a class="at-foryou__pro-cta" href="{{ membership_url }}">Get Pro{% if pro_fee_money != blank %} · {{ pro_fee_money }}/yr{% endif %}</a>
           {%- else -%}
             <h2 class="at-foryou__pro-title" id="at-pro-title">Order often? Pro pays for itself.</h2>
-            <p>Lower prices than Member, {{ pro_cash }} and a free shipment every month. We'll show your own numbers here after your first orders.</p>
+            <p>Lower prices than Member, {{ pro_cash }} and up to $15 off shipping every month. We'll show your own numbers here after your first orders.</p>
             <a class="at-foryou__pro-cta" href="{{ membership_url }}">See Pro{% if pro_fee_money != blank %} · {{ pro_fee_money }}/yr{% endif %}</a>
           {%- endif -%}
         </section>
