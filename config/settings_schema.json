@@ -2776,6 +2776,13 @@
         "step": 1,
         "unit": "$",
         "default": 5
+      },
+      {
+        "type": "checkbox",
+        "id": "at_pro_hold_enabled",
+        "label": "Switch the cart to Pro prices when Pro is added",
+        "default": false,
+        "info": "Members who add Pro see Pro prices in the cart and at checkout right away, and go back to Member prices if they remove it. Needs Wagner’s Pro hold (PRO_HOLD_ENABLED) on; leave this off until then."
       }
     ]
   }

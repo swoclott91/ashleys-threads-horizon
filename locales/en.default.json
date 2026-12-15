@@ -374,7 +374,10 @@
       "note_add": "You'll check out at Member prices; we refund the Pro difference to your card once your order is paid.",
       "in_cart_title": "Pro is in your cart: about [amount] back on this order",
       "in_cart_note": "You'll check out at Member prices. Once your order is paid, your account moves to Pro and we refund the difference to your card.",
-      "add": "Add Pro to this order — {{ fee }}/year"
+      "add": "Add Pro to this order — {{ fee }}/year",
+      "note_hold": "Your cart switches to Pro prices as soon as Pro is added. Remove it any time to go back to Member prices.",
+      "held_title": "Pro prices are on for this order",
+      "held_note": "Your Pro membership starts once this order is paid. Remove Pro from your cart and prices go back to Member."
     },
     "menu": {
       "open": "Account menu, {{ tier }}",
