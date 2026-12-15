@@ -1,0 +1,106 @@
+{% doc %}
+  Renders the editable Custom DTF transfers tile in the homepage feature row.
+  Uses the theme artwork until a merchant selects a replacement image.
+{% enddoc %}
+
+{%- liquid
+  assign tile = block.settings
+  assign image_sizes = '(min-width: 750px) 18vw, 36vw'
+  assign image_alt = tile.image_alt | default: tile.image.alt
+-%}
+<div
+  class="at-guest-home__promo at-guest-home__transfers"
+  data-padding="{{ tile.padding }}"
+  {% if tile.background_color != blank or tile.text_color != blank %}
+    style="
+      {%- if tile.background_color != blank -%}--at-transfers-background: {{ tile.background_color }};{%- endif -%}
+      {%- if tile.text_color != blank -%}--at-transfers-color: {{ tile.text_color }};{%- endif -%}
+    "
+  {% endif %}
+  {{ block.shopify_attributes }}
+>
+  <div class="at-guest-home__promo-copy">
+    {%- if tile.heading != blank -%}
+      <h2 class="at-guest-home__promo-heading">{{ tile.heading | escape }}</h2>
+    {%- endif -%}
+    {%- if tile.description != blank -%}
+      <p class="at-guest-home__transfers-description">{{ tile.description | escape }}</p>
+    {%- endif -%}
+    {%- if tile.link != blank and tile.link_label != blank -%}
+      <a
+        class="at-guest-home__promo-link{% if tile.link_style == 'outlined' %} at-guest-home__promo-link--outlined{% endif %}"
+        href="{{ tile.link | escape }}"
+      >
+        {{- tile.link_label | escape -}}
+      </a>
+    {%- endif -%}
+  </div>
+  {%- if tile.show_image -%}
+    <div class="at-guest-home__transfers-media">
+      {%- if tile.image != blank -%}
+        {{
+          tile.image
+          | image_url: width: 960
+          | image_tag: widths: '240, 360, 480, 640, 960', sizes: image_sizes, loading: 'lazy', alt: image_alt
+        }}
+      {%- else -%}
+        {%- assign default_image = 'at-home-dtf-transfers.webp' -%}
+        <img
+          class="at-guest-home__transfers-default-image"
+          src="{{ default_image | asset_url }}"
+          srcset="
+            {{ 'at-home-dtf-transfers-240.webp' | asset_url }} 240w,
+            {{ 'at-home-dtf-transfers-360.webp' | asset_url }} 360w,
+            {{ default_image | asset_url }} 640w
+          "
+          sizes="{{ image_sizes }}"
+          width="640"
+          height="640"
+          loading="lazy"
+          alt="{{ tile.image_alt | escape }}"
+        >
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Custom DTF transfers",
+  "tag": null,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Custom DTF transfers" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Upload your artwork and get ready-to-press transfers for your blanks." },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "Create your transfers" },
+    { "type": "url", "id": "link", "label": "Transfer ordering page", "info": "Leave blank to hide the link." },
+    {
+      "type": "select",
+      "id": "link_style",
+      "label": "Link style",
+      "options": [
+        { "value": "text", "label": "Text link" },
+        { "value": "outlined", "label": "Outlined button" }
+      ],
+      "default": "text"
+    },
+    { "type": "header", "content": "Image" },
+    { "type": "checkbox", "id": "show_image", "label": "Show image", "default": true },
+    { "type": "image_picker", "id": "image", "label": "Image", "info": "Uses the original DTF photo when empty." },
+    { "type": "text", "id": "image_alt", "label": "Image alt text", "info": "Update the description when you change the image." },
+    { "type": "header", "content": "Appearance" },
+    { "type": "color", "id": "background_color", "label": "Background", "info": "Uses the homepage cream color when empty." },
+    { "type": "color", "id": "text_color", "label": "Text and link color", "info": "Uses the homepage text color when empty." },
+    {
+      "type": "select",
+      "id": "padding",
+      "label": "Tile padding",
+      "options": [
+        { "value": "compact", "label": "Compact" },
+        { "value": "standard", "label": "Standard" },
+        { "value": "roomy", "label": "Roomy" }
+      ],
+      "default": "standard"
+    }
+  ]
+}
+{% endschema %}

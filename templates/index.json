@@ -155,6 +155,19 @@
             "estimate"
           ]
         },
+        "custom_dtf_transfers": {
+          "type": "_at-home-transfers",
+          "name": "Custom DTF transfers",
+          "static": true,
+          "settings": {
+            "heading": "Custom DTF transfers",
+            "description": "Upload your artwork and get ready-to-press transfers for your blanks.",
+            "link": "shopify://products/custom-dtf-transfers",
+            "link_label": "Create your transfers",
+            "image_alt": "Printed transfer film beside a blank T-shirt on a heat press platen"
+          },
+          "blocks": {}
+        },
         "membership": {
           "type": "group",
           "name": "Membership",
@@ -945,11 +958,6 @@
           "comfort-colors-1717-heavyweight-ring-spun-tee"
         ],
         "guest_bulk_heading": "The easiest place to build your next bulk order",
-        "transfers_heading": "Custom DTF transfers",
-        "transfers_description": "Upload your artwork and get ready-to-press transfers for your blanks.",
-        "transfers_link": "shopify://products/custom-dtf-transfers",
-        "transfers_link_label": "Create your transfers",
-        "transfers_image_alt": "Printed transfer film beside a blank T-shirt on a heat press platen",
         "sets_eyebrow": "Curated sets",
         "sets_heading": "Better together. Easier to shop.",
         "sets_link_label": "Explore curated sets",
