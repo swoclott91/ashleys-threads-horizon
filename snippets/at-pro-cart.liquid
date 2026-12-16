@@ -16,7 +16,10 @@
   Pro hold (Theme settings › Pro in the cart › "Switch the cart to Pro prices when Pro is added", Wagner
   `PRO_HOLD_ENABLED`): adding Pro moves the Member to Pro prices at once (snippets/at-pro-hold.liquid), so the
   add button's note says so, and while the hold is on (`wagner.pro_hold` set) the card becomes a plain
-  "Pro prices are on for this order" note with no Wagner call.
+  "Pro prices are on for this order" note with no Wagner call. When Wagner declined the hold because the
+  account has used its holds for the month (cart attribute `_pro_hold_status` = `limit`, written by
+  assets/at-pro-hold.js), the card says Pro prices didn't switch on and the difference is refunded after
+  payment instead.
 
   Re-rendered with the cart: `data-skip-subtree-update` keeps the card while the cart morphs, and the
   element asks Wagner again when `data-lines` or `data-pro-in-cart` changes. The element is empty (and
@@ -36,6 +39,16 @@
   assign show = false
   if settings.at_pro_cart_enabled and at_tier == 'member' and pro_product != blank and cart.item_count > 0
     assign show = true
+  endif
+
+  assign limited = false
+  if held == false and settings.at_pro_hold_enabled and at_tier == 'member' and cart.attributes._pro_hold_status == 'limit'
+    for item in cart.items
+      if item.product_id == pro_product.id
+        assign limited = true
+        break
+      endif
+    endfor
   endif
 
   if show
@@ -84,6 +97,17 @@
       <div class="at-procart__body">
         <p class="at-procart__title"><strong>{{ 'at_member.pro_cart.held_title' | t }}</strong></p>
         <p class="at-procart__note">{{ 'at_member.pro_cart.held_note' | t }}</p>
+      </div>
+    </div>
+  </div>
+{%- elsif limited -%}
+  {{ 'at-member.css' | asset_url | stylesheet_tag }}
+  <div class="at-procart at-procart--held at-procart--limit" data-testid="at-pro-cart-limit" role="status">
+    <div class="at-procart__card">
+      <span class="at-procart__seal" aria-hidden="true">PRO</span>
+      <div class="at-procart__body">
+        <p class="at-procart__title"><strong>{{ 'at_member.pro_cart.limit_title' | t }}</strong></p>
+        <p class="at-procart__note">{{ 'at_member.pro_cart.limit_note' | t }}</p>
       </div>
     </div>
   </div>

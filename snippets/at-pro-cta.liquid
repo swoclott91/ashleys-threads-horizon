@@ -5,9 +5,12 @@
   - a–d, signed in: adds the membership variant to the cart and opens the cart
     (`return_to` the cart), alongside anything already in the cart. No enrollment page. The cart,
     not checkout, so a Member's Pro hold (snippets/at-pro-hold) can switch it to Pro prices first.
-  - a–d, signed out: Pro is attached to a customer account, so the button opens sign-in and
-    returns here (`/customer_authentication/login?return_to=`, relative URLs only;
-    `routes.account_login_url` already has a query string, so it can't take a return path) (docs/pro-membership-pdp.md, open question on guest purchase).
+  - a–d, signed out: Pro needs a signed-in account (owner decision, December 2026), so the price
+    still shows and the button reads "Sign in to purchase". It opens the Shopify account sheet in
+    place (`data-at-sign-in`, assets/at-sign-in-sheet.js) and marks the page `?at_pro_add=1`; back on
+    this page signed in, assets/at-pro-cta.js adds Pro and opens the cart. Without the sheet it's a
+    plain link to `/customer_authentication/login?return_to=` this page with the same mark (relative
+    URLs only; `routes.account_login_url` already has a query string, so it can't take a return path).
   - Pro already in the cart: "View cart".
   - e (Pro): manage membership. f (Wholesale): wholesale account.
 
@@ -65,8 +68,24 @@
         <button type="submit" class="button at-pro-cta"{% if id %} id="{{ id }}"{% endif %}>{{ at_cta_label }}</button>
       </form>
     {%- else -%}
-      <a class="button at-pro-cta" href="/customer_authentication/login?return_to={{ product.url | url_encode }}"{% if id %} id="{{ id }}"{% endif %}>
-        {{- at_cta_label -}}
+      {%- liquid
+        assign at_cta_signin_label = 'at_pro.cta.sign_in_to_buy' | t
+        if with_price and at_cta_price
+          assign at_cta_signin_label = at_cta_signin_label | append: ' — ' | append: at_cta_price | append: at_cta_suffix
+        endif
+        assign at_cta_return = product.url | append: '?at_pro_add=1'
+      -%}
+      <a
+        class="button at-pro-cta"
+        href="/customer_authentication/login?return_to={{ at_cta_return | url_encode }}"
+        data-at-sign-in
+        data-at-pro-sign-in
+        {% if id %}
+          id="{{ id }}"
+        {% endif %}
+      >
+        {{- at_cta_signin_label -}}
       </a>
     {%- endif -%}
+    <script src="{{ 'at-pro-cta.js' | asset_url }}" type="module"></script>
 {%- endcase -%}

@@ -13,12 +13,15 @@
  *
  * Wagner trusts this script only for timing: holds are limited per account, expire on their own,
  * and a paid order without Pro releases the hold. A declined start (limit, no Wagner account)
- * isn't retried for 10 minutes; the cart card then keeps its refund wording.
+ * isn't retried for 10 minutes. When Wagner declines because the account has used its holds
+ * (`status: "limit"`), the hidden cart attribute `_pro_hold_status` is set to `limit` while Pro stays
+ * in the cart, so the cart card (snippets/at-pro-cart.liquid) can say why prices didn't change.
  */
 import { StandardEvents } from '@shopify/events';
 import { sectionRenderer } from '@theme/section-renderer';
 
 const ATTRIBUTE = '_pro_hold';
+const STATUS_ATTRIBUTE = '_pro_hold_status';
 const DECLINED_KEY = 'at-pro-hold-declined';
 const DECLINED_MS = 10 * 60 * 1000;
 const TIMEOUT_MS = 15000;
@@ -75,6 +78,8 @@ class AtProHold extends HTMLElement {
 
     const proInCart = (cart.items || []).some((item) => item.product_id === this.proProductId);
     const attribute = (cart.attributes && cart.attributes[ATTRIBUTE]) || '';
+    const statusAttribute = (cart.attributes && cart.attributes[STATUS_ATTRIBUTE]) || '';
+    let status = statusAttribute;
     let changed = false;
 
     if (!this.held && proInCart && !this.#recentlyDeclined()) {
@@ -85,6 +90,7 @@ class AtProHold extends HTMLElement {
         changed = true;
       } else if (answer) {
         this.#decline();
+        status = answer.status === 'limit' ? 'limit' : '';
       }
     } else if (this.held && !proInCart) {
       const answer = await this.#call('release');
@@ -95,9 +101,10 @@ class AtProHold extends HTMLElement {
       }
     }
 
+    if (this.held || !proInCart) status = '';
     const wanted = this.held ? this.expiresAt || 'on' : '';
-    if (wanted !== attribute) {
-      await this.#writeAttribute(wanted);
+    if (wanted !== attribute || status !== statusAttribute) {
+      await this.#writeAttributes({ [ATTRIBUTE]: wanted, [STATUS_ATTRIBUTE]: status });
       changed = true;
     }
     if (changed) await this.#renderCart();
@@ -128,12 +135,12 @@ class AtProHold extends HTMLElement {
     }
   }
 
-  /** @param {string} value */
-  async #writeAttribute(value) {
+  /** @param {Record<string, string>} attributes */
+  async #writeAttributes(attributes) {
     await fetch(`${window.Shopify?.routes?.root ?? '/'}cart/update.js`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ attributes: { [ATTRIBUTE]: value } }),
+      body: JSON.stringify({ attributes }),
     });
   }
 
