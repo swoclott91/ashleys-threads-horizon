@@ -25,7 +25,7 @@
     },
     "cta": {
       "become": "Become a Pro",
-      "checkout": "Pro is in your cart · Check out",
+      "in_cart": "Pro is in your cart · View cart",
       "manage": "Manage my membership",
       "wholesale": "Go to my wholesale account",
       "unavailable": "Pro membership is unavailable",
