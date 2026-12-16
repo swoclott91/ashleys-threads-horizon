@@ -150,6 +150,7 @@
     "variant_button_radius": 14,
     "variant_button_width": "equal-width-buttons",
     "at_pro_product": "ashleys-threads-pro-membership",
+    "at_pro_hold_enabled": true,
     "at_pro_promise_mode": "live",
     "drawer_drop_shadow": true,
     "popover_border": "none",
