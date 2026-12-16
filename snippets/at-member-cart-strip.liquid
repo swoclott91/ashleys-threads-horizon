@@ -1,7 +1,8 @@
 {%- doc -%}
   Member pricing cart strip for signed-in tiers (rendered by `at-discount-progress`, never for guests).
-  Member and Pro: free-shipping progress + Threads Cash earned on this cart. Member and Pro with a usable
-  `wagner.ship_code` (welcome or monthly) also see the code: "add $X to use it" below its
+  Member and Pro: free-shipping progress + Threads Cash earned on this cart. Pro with a usable
+  `wagner.ship_code` (the monthly shipping credit; Pro-only since December 16, 2026, so a Member
+  welcome code is never usable, see at-ship-code-valid) also sees the code: "add $X to use it" below its
   `min_subtotal`, then whether it's on the cart (assets/at-ship-code.js adds it). Wholesale: Net terms. Reads contract metafields only.
 
   @param {string} tier - member | pro | wholesale
@@ -56,11 +57,6 @@
       when 'pro'
         assign ship_valid = true
         assign ship_code = 'PRO-NOV-SAMPLE'
-      when 'member'
-        assign ship_valid = true
-        assign ship_code = 'WELCOME-SHIP-SAMPLE'
-        assign ship_min = '40.00'
-        assign ship_cap = '15.00'
     endcase
   endif
   assign ship_min_cents = 0

@@ -3,11 +3,14 @@
   `issued`, a code, and today inside `valid_from`..`valid_until`. A blank bound is open
   (same rule as 1C's cart strip and price bar, which can switch to this snippet in phase 3).
 
+  The shipping credit is Pro-only (owner decision, December 16, 2026): a Member welcome code
+  (`kind: "welcome"`) is never usable here, so no page shows it or adds it to the cart.
+
   @param {object} ship - customer.metafields.wagner.ship_code.value
 {%- enddoc -%}
 {%- liquid
   assign at_ok = false
-  if ship != blank and ship.status == 'issued' and ship.code != blank
+  if ship != blank and ship.status == 'issued' and ship.code != blank and ship.kind != 'welcome'
     assign at_ok = true
     assign at_today = 'now' | date: '%Y-%m-%d'
     if ship.valid_from != blank and ship.valid_from > at_today

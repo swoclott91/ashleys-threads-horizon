@@ -1,5 +1,5 @@
 /**
- * AT free-shipping code auto-apply (welcome code and Pro monthly codes).
+ * AT Pro shipping credit auto-apply (Pro monthly codes; Member welcome codes ended December 16, 2026, see snippets/at-ship-code-valid.liquid).
  *
  * `snippets/at-ship-code-autoapply.liquid` renders #AtShipCodeConfig only for a signed-in customer
  * whose `wagner.ship_code` is usable today. Rules:
