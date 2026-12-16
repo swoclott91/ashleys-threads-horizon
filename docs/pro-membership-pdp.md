@@ -441,7 +441,7 @@ Grow can't reprice a cart, but a B2B cart takes its prices from the company loca
 
 ## Purchase flow
 
-- **Signed in, A–D:** the button adds the Pro variant to the cart with `return_to=/checkout`. If Pro is already in the cart, it shows "Check out".
+- **Signed in, A–D:** the button adds the Pro variant to the cart and opens the cart (`return_to` the cart URL). If Pro is already in the cart, it shows "View cart". It went straight to checkout until December 2026; that skipped the cart, so a Member's Pro hold never started and they checked out at Member prices.
 - **Signed out:** the button opens sign-in and returns to the PDP.
 - **Pro:** "Manage my membership"; there is no purchase button, so no duplicate membership.
 - **Wholesale:** the wholesale account action.

@@ -2,12 +2,13 @@
   The Ashley's Pro purchase or account action, by customer state (snippets/at-pro-value).
   Used by the PDP purchase panel, the mobile sticky bar and the closing CTA so they never disagree.
 
-  - a–d, signed in: adds the membership variant to the cart and goes straight to checkout
-    (`return_to=/checkout`), alongside anything already in the cart. No enrollment page.
+  - a–d, signed in: adds the membership variant to the cart and opens the cart
+    (`return_to` the cart), alongside anything already in the cart. No enrollment page. The cart,
+    not checkout, so a Member's Pro hold (snippets/at-pro-hold) can switch it to Pro prices first.
   - a–d, signed out: Pro is attached to a customer account, so the button opens sign-in and
     returns here (`/customer_authentication/login?return_to=`, relative URLs only;
     `routes.account_login_url` already has a query string, so it can't take a return path) (docs/pro-membership-pdp.md, open question on guest purchase).
-  - Pro already in the cart: "Check out".
+  - Pro already in the cart: "View cart".
   - e (Pro): manage membership. f (Wholesale): wholesale account.
 
   @param {object} product - The Pro membership product.
@@ -53,14 +54,14 @@
     {%- if at_cta_variant == blank or at_cta_variant.available == false -%}
       <button type="button" class="button at-pro-cta" disabled{% if id %} id="{{ id }}"{% endif %}>{{ 'at_pro.cta.unavailable' | t }}</button>
     {%- elsif at_cta_in_cart -%}
-      <a class="button at-pro-cta" href="/checkout"{% if id %} id="{{ id }}"{% endif %}>
-        {{- 'at_pro.cta.checkout' | t -}}
+      <a class="button at-pro-cta" href="{{ routes.cart_url }}"{% if id %} id="{{ id }}"{% endif %}>
+        {{- 'at_pro.cta.in_cart' | t -}}
       </a>
     {%- elsif customer or request.design_mode -%}
       <form method="post" action="{{ routes.cart_add_url }}" class="at-pro-cta-form"{% if form_id %} id="{{ form_id }}"{% endif %}>
         <input type="hidden" name="id" value="{{ at_cta_variant.id }}">
         <input type="hidden" name="quantity" value="1">
-        <input type="hidden" name="return_to" value="/checkout">
+        <input type="hidden" name="return_to" value="{{ routes.cart_url }}">
         <button type="submit" class="button at-pro-cta"{% if id %} id="{{ id }}"{% endif %}>{{ at_cta_label }}</button>
       </form>
     {%- else -%}
