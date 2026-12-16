@@ -25,11 +25,12 @@
     },
     "cta": {
       "become": "Become a Pro",
+      "sign_in_to_buy": "Sign in to purchase",
       "in_cart": "Pro is in your cart · View cart",
       "manage": "Manage my membership",
       "wholesale": "Go to my wholesale account",
       "unavailable": "Pro membership is unavailable",
-      "sign_in_note": "You’ll sign in or create a free account first, because Pro is added to your account."
+      "sign_in_note": "Pro is added to your account, so you’ll sign in or create a free account first. We’ll add Pro to your cart once you’re signed in."
     },
     "period": {
       "trailing_12m": "in the last 12 months",
@@ -377,7 +378,9 @@
       "add": "Add Pro to this order — {{ fee }}/year",
       "note_hold": "Your cart switches to Pro prices as soon as Pro is added. Remove it any time to go back to Member prices.",
       "held_title": "Pro prices are on for this order",
-      "held_note": "Your Pro membership starts once this order is paid. Remove Pro from your cart and prices go back to Member."
+      "held_note": "Your Pro membership starts once this order is paid. Remove Pro from your cart and prices go back to Member.",
+      "limit_title": "Pro prices couldn’t switch on in your cart",
+      "limit_note": "You’ve tried Pro in your cart a few times this month, so this order shows Member prices. Once it’s paid, Pro starts and we refund the difference to your card automatically."
     },
     "menu": {
       "open": "Account menu, {{ tier }}",
