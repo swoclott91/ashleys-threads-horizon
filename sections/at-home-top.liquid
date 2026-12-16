@@ -104,11 +104,7 @@
     {%- capture at_strip -%}
       {%- if ship_ok contains 'true' -%}
         <span>
-          {%- if ship.kind == 'welcome' -%}
-            Free shipping on your first order · code <code>{{ ship.code }}</code>
-          {%- else -%}
-            Free shipment ready: <code>{{ ship.code }}</code>
-          {%- endif -%}
+          Shipping credit ready: <code>{{ ship.code }}</code>
         </span>
       {%- endif -%}
       {%- if cash.balance != blank -%}
