@@ -1,5 +1,5 @@
 /**
- * Pro hold: Pro prices while Pro is in a signed-in Member's or guest's cart.
+ * Pro hold: Pro prices while Pro is in a signed-in Member's cart.
  *
  * Wagner (`POST /apps/wagner/pro-hold`, docs/MEMBER_CONTRACT.md §7) moves the Member's company
  * location to the Pro market while Pro is in the cart. Shopify reprices an open cart on its next
@@ -7,8 +7,7 @@
  * or blank) and re-renders the cart sections. Checkout then charges Pro prices plus the Pro fee.
  *
  * Runs on page load and after every cart lines update:
- * - Member or guest, no hold, Pro in the cart → start a hold (Wagner makes a guest a Pro account
- *   for the hold, and a guest again when it ends).
+ * - Member, no hold, Pro in the cart   → start a hold.
  * - Hold on, Pro no longer in the cart → release it.
  * - Cart attribute out of step with the hold (set on another device, expired, converted) → fix it.
  *
