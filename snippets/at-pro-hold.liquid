@@ -1,9 +1,10 @@
 {%- doc -%}
-  Pro hold: loads `assets/at-pro-hold.js` for signed-in Members, and for Members on a hold.
+  Pro hold: loads `assets/at-pro-hold.js` for signed-in Members and guests, and for anyone on a hold.
 
   With Theme settings › Pro in the cart › "Switch the cart to Pro prices when Pro is added" on, adding the
   Pro product asks Wagner (`POST /apps/wagner/pro-hold`, Wagner `PRO_HOLD_ENABLED`) to move the Member
-  to Pro while Pro stays in the cart; removing it moves them back. The hold's end is the customer's
+  to Pro while Pro stays in the cart; removing it moves them back. A signed-in guest gets the same: Wagner
+  makes them a Pro account for the hold, and they stay a Member when it ends (Wagner, December 17, 2026). The hold's end is the customer's
   `wagner.pro_hold` metafield, set only while a hold is on. Rendered once, from layout/theme.liquid.
 {%- enddoc -%}
 {%- liquid
@@ -14,7 +15,7 @@
     endcapture
     assign at_tier = at_tier | strip
     assign hold_until = customer.metafields.wagner.pro_hold.value
-    if at_tier == 'member' or hold_until != blank
+    if at_tier == 'member' or at_tier == 'guest' or hold_until != blank
       assign show = true
     endif
   endif
@@ -24,6 +25,7 @@
   <at-pro-hold
     hidden
     data-endpoint="/apps/wagner/pro-hold"
+    data-tier="{{ at_tier }}"
     data-pro-product="{{ settings.at_pro_product.id }}"
     data-held="{% if hold_until != blank %}true{% else %}false{% endif %}"
     data-expires-at="{{ hold_until }}"
