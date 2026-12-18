@@ -13,6 +13,8 @@ Verified 2026-12-07 by searching `dev` for `AT CUSTOM:` outside `at-*` files. Re
 | `sections/footer-utilities.liquid` | 97 | four-column grid when `at-footer-utility-text` is present (schema also sets `max_blocks` 4) | [footer utilities](objects/footer-utilities.md) |
 | `sections/product-list.liquid` | 39 | no `paginate` around the product loop (paginate rejects the assigned `products` array: "Array 'products' is not paginateable"; also fixed the 404 page) | [curated sets](../docs/curated-sets.md) |
 | `sections/main-collection.liquid` | 62 | lead set card: `at_lead_set` setting renders `at-set-card` as the first grid item on the unfiltered first page; stylesheet block sizes it for the phone grid | [curated sets](../docs/curated-sets.md) |
+| `blocks/_announcement.liquid` | 13 | "Show to guests only" (next to the unmarked "Hide on bundle product pages"); every slide renders hidden and the section shows the first | [bundle PDP](../docs/bundle-pdp.md) |
+| `sections/header-announcements.liquid` | 1 | arrows, autoplay and first slide follow the announcements that rendered | [bundle PDP](../docs/bundle-pdp.md) |
 | `sections/header.liquid` | 103 | uses an `_at-menu` block in place of `_header-menu` when present | [AT menu](objects/at-menu.md) |
 | `sections/header.liquid` | 625 | hover rules for the fixed mega panel over a transparent header | [AT menu](objects/at-menu.md) |
 | `sections/header.liquid` | 814 | keeps the top row elevated while the brands panel is open | [AT menu](objects/at-menu.md) |

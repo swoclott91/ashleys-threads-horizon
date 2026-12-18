@@ -1,4 +1,14 @@
-{% if section.blocks.size > 1 %}
+{%- comment -%}
+  AT CUSTOM: announcements can hide themselves (bundle pages, guests only), so arrows, autoplay and
+  the first visible slide follow the slides that rendered, not the block list.
+{%- endcomment -%}
+{%- capture at_slides -%}{%- content_for 'blocks' -%}{%- endcapture -%}
+{%- liquid
+  assign at_slide_count = at_slides | split: '<slideshow-slide' | size | minus: 1
+  assign at_slides = at_slides | replace_first: 'aria-hidden="true"', 'aria-hidden="false"'
+-%}
+{%- comment -%} /AT CUSTOM {%- endcomment -%}
+{% if at_slide_count > 1 %}
   <script
     src="{{ 'announcement-bar.js' | asset_url }}"
     type="module"
@@ -16,7 +26,7 @@
   {% liquid
     assign autoplay = false
     assign show_arrows = false
-    if section.blocks.size > 1
+    if at_slide_count > 1
       assign autoplay = true
       assign show_arrows = true
     endif
@@ -33,7 +43,7 @@
     {% endif %}
 
     <div class="announcement-bar__slides">
-      {% content_for 'blocks' %}
+      {{ at_slides }}
     </div>
   </announcement-bar-component>
 </aside>

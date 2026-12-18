@@ -2,7 +2,6 @@
 
 {%- assign block_settings = block.settings -%}
 {%- assign plain_text = block_settings.text | strip_newlines | strip_html | strip -%}
-{%- assign block_index = section.blocks | find_index: 'id', block.id -%}
 {%- comment -%}
   "Hide on bundle product pages": wholesale or membership messages that don't fit a consumer
   bundle (products with bundle.contents) can sit out there.
@@ -10,6 +9,18 @@
 {%- if block_settings.at_hide_on_bundles and request.page_type == 'product' and product.metafields.bundle.contents != blank -%}
   {%- assign plain_text = '' -%}
 {%- endif -%}
+{%- comment -%}
+  AT CUSTOM: "Show to guests only" hides the announcement from Members, Pros and Wholesale
+  (at-member-tier; a signed-in customer with no tier is still a guest).
+{%- endcomment -%}
+{%- if block_settings.at_guests_only -%}
+  {%- capture at_tier -%}{%- render 'at-member-tier' -%}{%- endcapture -%}
+  {%- assign at_tier = at_tier | strip -%}
+  {%- if at_tier != 'guest' -%}
+    {%- assign plain_text = '' -%}
+  {%- endif -%}
+{%- endif -%}
+{%- comment -%} /AT CUSTOM {%- endcomment -%}
 
 {%- unless plain_text == '' -%}
   <slideshow-slide
@@ -32,7 +43,8 @@
       --line-height: 1;
     "
     {{ block.shopify_attributes }}
-    aria-hidden="{% if block_index == 0 %}false{% else %}true{% endif %}"
+    {%- comment -%} AT CUSTOM: sections/header-announcements shows the first slide that rendered {%- endcomment -%}
+    aria-hidden="true"
   >
     <p class="announcement-bar__text">
       {{ block.settings.text }}
@@ -66,6 +78,13 @@
       "type": "checkbox",
       "id": "at_hide_on_bundles",
       "label": "Hide on bundle product pages",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "at_guests_only",
+      "label": "Show to guests only",
+      "info": "Hidden from signed-in Members, Pros and Wholesale",
       "default": false
     },
     {
