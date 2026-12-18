@@ -2300,7 +2300,7 @@
         "type": "text",
         "id": "at_my_membership_page_url",
         "label": "t:settings.at_my_membership_page_url",
-        "default": "/pages/my-membership"
+        "default": "https://account.ashleysthreads.com/pages/01a1ce13-4852-7ea8-aed0-225b3f66ebc1"
       },
       {
         "type": "text",
