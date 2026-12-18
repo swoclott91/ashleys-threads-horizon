@@ -553,7 +553,7 @@
               "type": "at-join-card",
               "name": "Become a member",
               "settings": {
-                "label": "Become a free Member",
+                "label": "Become a Member for free",
                 "display": "inline",
                 "kicker": "Ashley’s Membership",
                 "heading": "Unlock the maker’s advantage.",
