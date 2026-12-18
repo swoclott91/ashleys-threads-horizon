@@ -396,6 +396,16 @@
   border-radius: 999px;
 }
 
+/* Pro hold: the line and its cart link share one row; the text wraps inside its own column. */
+.at-mbar--hold { flex-wrap: nowrap; }
+.at-mbar--hold .at-mbar__text { color: #2b2b2b; }
+/* !important: the desktop price block uses a heading preset, whose link rule drops colour and underline. */
+.at-mbar--hold .at-mbar__link {
+  flex: none;
+  color: #2b4a3f !important;
+  text-decoration: underline !important;
+}
+
 /* Phones: the tier line wraps to two lines, so it flows as a short paragraph ("PRO" chip, then
    the text, then "See Pro") instead of a flex row with the chip floating beside a text column.
    The negative-margin touch trick above only suits one line; on two lines it pulled the text
