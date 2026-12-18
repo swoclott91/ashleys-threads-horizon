@@ -46,7 +46,7 @@
         "announcement_dxbimV": {
           "type": "_announcement",
           "settings": {
-            "text": "The maker’s advantage: become a free Member",
+            "text": "The maker’s advantage: become a Member for free",
             "at_hide_on_bundles": true,
             "at_guests_only": true,
             "link": "shopify://pages/membership",

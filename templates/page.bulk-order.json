@@ -8,7 +8,7 @@
           "name": "Become a member",
           "static": true,
           "settings": {
-            "label": "Become a free Member",
+            "label": "Become a Member for free",
             "display": "inline",
             "style_class": "button-secondary"
           },

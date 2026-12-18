@@ -93,7 +93,7 @@
   if q2 != blank and q3 != blank
     assign answered = true
   endif
-  # Pro links go to the Pro membership product (the Pro landing page), not the free Member join page.
+  # Pro links go to the Pro membership product (the Pro landing page), not the Member join page.
   assign membership_url = settings.at_pro_product.url | default: settings.at_membership_page_url | default: '/pages/membership'
   # Pro fee and Threads Cash rate from shop `wagner.tier_thresholds` (contract §5).
   assign at_tt = shop.metafields.wagner.tier_thresholds.value
