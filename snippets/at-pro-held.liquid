@@ -1,0 +1,10 @@
+{%- doc -%}
+  Outputs "true" while the customer sees Pro prices only because Pro is in their cart (a Pro hold),
+  otherwise nothing. Paying Pros never match: Wagner sets `wagner.pro_hold` only during a hold.
+  Capture it: {% capture at_held %}{% render 'at-pro-held', tier: at_tier %}{% endcapture %}{% assign at_held = at_held | strip %}
+
+  The tier must be Pro too, so leftover hold data never labels a Member price as a Pro price.
+
+  @param {string} tier - The visitor's tier from `at-member-tier`.
+{%- enddoc -%}
+{%- if tier == 'pro' and customer and customer.metafields.wagner.pro_hold.value != blank -%}true{%- endif -%}

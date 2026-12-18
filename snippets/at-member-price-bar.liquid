@@ -13,12 +13,26 @@
   Brands without MAP: when product `wagner.map_protected` is false and the selected variant has
   `wagner.member_price`, guests see "Member price $X · Join free" instead (assets/at-member.js keeps
   it in step with the selected variant).
+
+  Pro hold (Pro in the cart, not bought yet; snippets/at-pro-held.liquid): the line says the Pro prices
+  depend on Pro staying in the cart and links to the cart, and the modal keeps "Your level" on Member.
 {%- enddoc -%}
 {%- liquid
   capture at_tier
     render 'at-member-tier'
   endcapture
   assign at_tier = at_tier | strip
+  capture at_held
+    render 'at-pro-held', tier: at_tier
+  endcapture
+  assign at_held = at_held | strip
+  comment
+    The level the modal marks as theirs: a customer on a hold is still a Member.
+  endcomment
+  assign at_level = at_tier
+  if at_held == 'true'
+    assign at_level = 'member'
+  endif
   assign at_sample = false
   if request.design_mode and settings.at_member_preview_tier != 'off' and settings.at_member_preview_tier != blank
     assign at_sample = true
@@ -117,9 +131,9 @@
   to matter on the product page (the cart strip shows what the whole order earns), and the
   "Saving 44% with Pro" badge on the price already confirms the membership.
 {%- endcomment -%}
-{%- unless at_tier == 'pro' and at_ship_valid == false -%}
+{%- unless at_tier == 'pro' and at_held != 'true' and at_ship_valid == false -%}
 <div
-  class="at-mbar at-mbar--{{ at_tier }}"
+  class="at-mbar at-mbar--{{ at_tier }}{% if at_held == 'true' %} at-mbar--hold{% endif %}"
   data-testid="at-member-price-bar"
   data-at-tier="{{ at_tier }}"
 >
@@ -174,8 +188,16 @@
         aria-haspopup="dialog"
         aria-controls="{{ at_dialog_id }}"
       >
-        <span class="at-mbar__text">{{ 'at_member.bar.pro_free_shipment_line' | t }}</span>
+        {%- if at_held == 'true' -%}
+          <span class="at-chip at-chip--pro">{{ 'at_member.tiers.pro_chip' | t }}</span>
+          <span class="at-mbar__text">{{ 'at_member.bar.pro_hold' | t }}</span>
+        {%- else -%}
+          <span class="at-mbar__text">{{ 'at_member.bar.pro_free_shipment_line' | t }}</span>
+        {%- endif -%}
       </button>
+      {%- if at_held == 'true' -%}
+        <a class="at-mbar__link" href="{{ routes.cart_url }}">{{ 'at_member.bar.pro_hold_cart' | t }}</a>
+      {%- endif -%}
     {%- when 'wholesale' -%}
       <button
         type="button"
@@ -210,6 +232,7 @@
           {%- if at_tier == 'guest' -%}{{ 'at_member.modal.title_guest' | t }}{%- else -%}{{ 'at_member.modal.title' | t }}{%- endif -%}
         </h2>
         {%- assign at_lede_key = 'at_member.modal.lede_' | append: at_tier -%}
+        {%- if at_held == 'true' -%}{%- assign at_lede_key = 'at_member.modal.lede_pro_hold' -%}{%- endif -%}
         <p class="at-pmodal__lede">{{ at_lede_key | t }}</p>
       </div>
       <button
@@ -234,16 +257,16 @@
         </div>
       </li>
 
-      <li class="at-pmodal__row{% if at_tier == 'member' %} at-pmodal__row--current{% endif %}">
+      <li class="at-pmodal__row{% if at_level == 'member' %} at-pmodal__row--current{% endif %}">
         <span class="at-ring at-ring--member" aria-hidden="true">
-          {%- if at_tier == 'member' -%}
+          {%- if at_level == 'member' -%}
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
           {%- else -%}M{%- endif -%}
         </span>
         <div class="at-pmodal__body">
           <div class="at-pmodal__row-head">
             <span class="at-pmodal__name">{{ 'at_member.tiers.member' | t }}</span>
-            {%- if at_tier == 'member' -%}
+            {%- if at_level == 'member' -%}
               <span class="at-pmodal__yours">{{ 'at_member.modal.your_level' | t }}</span>
             {%- else -%}
               <span class="at-pmodal__fee">{{ 'at_member.modal.free' | t }}</span>
@@ -257,16 +280,18 @@
         </div>
       </li>
 
-      <li class="at-pmodal__row{% if at_tier == 'pro' %} at-pmodal__row--current{% endif %}">
+      <li class="at-pmodal__row{% if at_level == 'pro' %} at-pmodal__row--current{% endif %}">
         <span class="at-ring at-ring--pro" aria-hidden="true">
-          {%- if at_tier == 'pro' -%}
+          {%- if at_level == 'pro' -%}
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
           {%- else -%}PRO{%- endif -%}
         </span>
         <div class="at-pmodal__body">
           <div class="at-pmodal__row-head">
             <span class="at-pmodal__name">{{ 'at_member.tiers.pro' | t }}</span>
-            {%- if at_tier == 'pro' -%}
+            {%- if at_held == 'true' -%}
+              <span class="at-pmodal__yours">{{ 'at_member.modal.in_your_cart' | t }}</span>
+            {%- elsif at_level == 'pro' -%}
               <span class="at-pmodal__yours">{{ 'at_member.modal.your_level' | t }}</span>
             {%- elsif at_pro_fee_money != blank -%}
               <span class="at-pmodal__fee">{{ 'at_member.modal.per_year' | t: amount: at_pro_fee_money }}</span>

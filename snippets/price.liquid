@@ -68,9 +68,17 @@
     if at_tier != 'guest' and show_compare_price and customer.b2b? and customer.current_location != blank
       # "Saving 45% with Pro": the tier price against the guest price (the catalog compare-at),
       # both already on the page. Rounded down; falls back to "Pro price" under 1%.
+      # On a Pro hold (Pro in the cart, not bought yet): "Pro price · Saving 45%".
+      capture at_held
+        render 'at-pro-held', tier: at_tier
+      endcapture
+      assign at_held = at_held | strip
       assign at_save_percent = compare_at_price | minus: price | times: 100 | divided_by: compare_at_price
       if at_save_percent >= 1
         assign at_tier_label_key = 'at_member.price_saving.' | append: at_tier
+        if at_held == 'true'
+          assign at_tier_label_key = 'at_member.price_saving.pro_hold'
+        endif
         assign at_tier_label = at_tier_label_key | t: percent: at_save_percent
       else
         assign at_tier_label_key = 'at_member.price_label.' | append: at_tier

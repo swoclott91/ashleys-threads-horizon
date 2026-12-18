@@ -331,6 +331,7 @@
     "price_saving": {
       "member": "Saving {{ percent }}% as a Member",
       "pro": "Saving {{ percent }}% with Pro",
+      "pro_hold": "Pro price · Saving {{ percent }}%",
       "wholesale": "Saving {{ percent }}% at wholesale"
     },
     "bar": {
@@ -342,6 +343,8 @@
       "pro_earning": "Earning Threads Cash",
       "pro_free_shipment": "shipping credit ready this month",
       "pro_free_shipment_line": "Your monthly shipping credit is ready",
+      "pro_hold": "You’re seeing Pro prices while Pro is in your cart.",
+      "pro_hold_cart": "View cart",
       "wholesale_terms": "{{ terms }} terms"
     },
     "terms": {
@@ -355,7 +358,9 @@
       "lede_member": "You're a Member. Here's what each level gets you.",
       "lede_pro": "You're a Pro member. Here's what each level gets you.",
       "lede_wholesale": "You buy at wholesale prices.",
+      "lede_pro_hold": "You’re seeing Pro prices while Pro is in your cart. Your Pro membership starts once the order is paid.",
       "your_level": "Your level",
+      "in_your_cart": "In your cart",
       "free": "Free",
       "per_year": "{{ amount }}/yr",
       "guest_desc": "Public prices, free shipping over {{ amount }}",
