@@ -152,6 +152,7 @@
     "at_pro_product": "ashleys-threads-pro-membership",
     "at_pro_hold_enabled": true,
     "at_pro_promise_mode": "live",
+    "at_pro_promise_terms_url": "shopify://pages/pro-membership-terms",
     "drawer_drop_shadow": true,
     "popover_border": "none",
     "button_font_weight_secondary": "default",

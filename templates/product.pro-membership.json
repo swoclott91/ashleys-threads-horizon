@@ -170,8 +170,8 @@
           "type": "question",
           "settings": {
             "question": "What if my rewards don’t cover the membership?",
-            "answer": "<p>Pending policy: the Pro Promise refunds the difference when your Threads Cash and shipping savings don’t cover the [fee] fee, at each membership anniversary. Pro pricing savings don’t reduce the refund. Rewards still pending at the anniversary, settlement timing and the refund method are being finalized.</p>",
-            "pending": true
+            "answer": "<p>We’ll refund the difference. If your Threads Cash and the shipping credits you used add up to less than the [fee] fee for your membership year, email us during the year or within 60 days after it ends. If you ask before the year ends, your account moves to a free Membership. Savings from Pro pricing never reduce your refund.</p>",
+            "pending": false
           }
         },
         "q07": {
