@@ -107,13 +107,15 @@ async function main() {
       await scrollTo(page, 5700);
       await page.waitForURL((url) => url.searchParams.get('page') === '3');
       await scrollTo(page, 6500);
-      assert((await page.locator('header-component').boundingBox()).y < 0);
+      const header = page.locator('header-component');
+      assert.equal(await header.getAttribute('data-sticky-state'), 'idle');
+      assert(await header.evaluate((element) => element.getBoundingClientRect().bottom <= 0));
       await scrollTo(page, 6480);
       await assertMenuAtTop(page);
 
       await scrollTo(page, 6530);
       await scrollTo(page, 0);
-      assert.equal(await page.locator('header-component').getAttribute('data-sticky-state'), 'inactive');
+      assert.equal(await header.getAttribute('data-sticky-state'), 'inactive');
 
       await page.goto(`${collectionUrl}?sticky=always`);
       await scrollTo(page, 1000);
