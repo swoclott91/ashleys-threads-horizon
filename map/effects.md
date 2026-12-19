@@ -8,6 +8,7 @@ Verified 2026-12-07 by searching `dev` for `AT CUSTOM:` outside `at-*` files. Re
 
 | File | Line | AT change | Feature card |
 |---|---:|---|---|
+| `assets/header.js` | 164 | scroll-up header reads scroll direction and visibility in the same frame on mobile and desktop | none (sticky header) |
 | `blocks/_product-details.liquid` | 75 | schema `blocks` adds at-popup-link, at-variant-picker, at-buy-buttons, size-guide | [buy buttons](objects/buy-buttons-and-bulk-grid.md), [size guide](objects/size-guide.md) |
 | `blocks/icon.liquid` | 2 | collection picker for metaobject collection refs, URL fallback | [AT menu](objects/at-menu.md) |
 | `sections/footer-utilities.liquid` | 97 | four-column grid when `at-footer-utility-text` is present (schema also sets `max_blocks` 4) | [footer utilities](objects/footer-utilities.md) |
