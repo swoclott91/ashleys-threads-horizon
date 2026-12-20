@@ -49,16 +49,39 @@
           {%- endif -%}
           {%- assign item = block.settings.product -%}
           <article class="at-essentials__compare-card" {{ block.shopify_attributes }}>
+            <div class="at-essentials__compare-top">
+              <h3 class="at-essentials__item-title">{{ block.settings.payoff | default: block.settings.title | escape }}</h3>
+              {%- if block.settings.payoff != blank -%}
+                <p class="at-essentials__compare-name">{{ block.settings.title | escape }}</p>
+              {%- endif -%}
+            </div>
             {%- render 'at-essentials-image',
               item: item, color: block.settings.color, photo: block.settings.photo,
               label: block.settings.title, comparison: true
             -%}
             <div class="at-essentials__compare-body">
-              <h3 class="at-essentials__item-title">{{ block.settings.title | escape }}</h3>
               <dl class="at-essentials__details">
-                <div><dt>{{ section.settings.collar_label | escape }}</dt><dd>{{ block.settings.collar | escape }}</dd></div>
-                <div><dt>{{ section.settings.sleeve_label | escape }}</dt><dd>{{ block.settings.sleeve | escape }}</dd></div>
-                <div><dt>{{ section.settings.fabric_label | escape }}</dt><dd>{{ block.settings.fabric | escape }}</dd></div>
+                <div>
+                  <dt>
+                    <span class="at-essentials__feature">{{ section.settings.collar_label | escape }}</span>
+                    {{ block.settings.collar_benefit | escape }}
+                  </dt>
+                  <dd>{{ block.settings.collar | escape }}</dd>
+                </div>
+                <div>
+                  <dt>
+                    <span class="at-essentials__feature">{{ section.settings.sleeve_label | escape }}</span>
+                    {{ block.settings.sleeve_benefit | escape }}
+                  </dt>
+                  <dd>{{ block.settings.sleeve | escape }}</dd>
+                </div>
+                <div>
+                  <dt>
+                    <span class="at-essentials__feature">{{ section.settings.fabric_label | escape }}</span>
+                    {{ block.settings.fabric_benefit | escape }}
+                  </dt>
+                  <dd>{{ block.settings.fabric | escape }}</dd>
+                </div>
               </dl>
               <a class="at-essentials__product-link" href="{{ item.url }}">{{ block.settings.link | escape }} <span aria-hidden="true">→</span></a>
             </div>
@@ -296,19 +319,58 @@
     line-height: 1.2;
   }
 
+  .at-essentials__compare-top {
+    padding: clamp(.9rem, 2vw, 1.35rem);
+    background: var(--ess-paper);
+    border-block-end: 1px solid var(--ess-line);
+  }
+
+  .at-essentials__compare-name {
+    margin: .35rem 0 0;
+    color: var(--ess-muted);
+    font-size: .92rem;
+  }
+
   .at-essentials__details {
-    margin-block: .85rem .55rem;
+    margin-block: 0 .55rem;
     width: 100%;
     line-height: 1.48;
   }
 
   .at-essentials__details div {
-    padding-block: .55rem;
+    padding-block: .75rem;
+  }
+
+  .at-essentials__details div + div {
     border-block-start: 1px solid var(--ess-line);
   }
 
-  .at-essentials__details dt { font-weight: 700; }
-  .at-essentials__details dd { margin: .15rem 0 0; color: var(--ess-muted); }
+  .at-essentials__details dt { color: var(--ess-green); font-weight: 700; }
+  .at-essentials__details dd { margin: .22rem 0 0; color: var(--ess-muted); }
+
+  .at-essentials__feature {
+    display: block;
+    margin-block-end: .15rem;
+    color: var(--ess-muted);
+    font-size: .76rem;
+    font-weight: 600;
+    letter-spacing: .045em;
+  }
+
+  @media (min-width: 950px) {
+    .at-essentials__hero-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1.43fr) minmax(0, 1fr);
+      column-gap: clamp(1.5rem, 4vw, 4rem);
+      row-gap: 1.25rem;
+      align-items: end;
+    }
+
+    .at-essentials__title { font-size: clamp(2.9rem, 4.7vw, 4.9rem); }
+    .at-essentials__lead { margin: 0; }
+    .at-essentials__jumps { grid-column: 1 / -1; }
+    .at-essentials__comparison { padding-block-start: clamp(2.3rem, 4vw, 3.4rem); }
+  }
   .at-essentials__product-name { margin: .55rem 0 .1rem; font-weight: 650; }
   .at-essentials__product-copy { color: var(--ess-muted); margin: .25rem 0 .7rem; line-height: 1.5; }
 
@@ -463,6 +525,11 @@
         },
         {
           "type": "text",
+          "id": "payoff",
+          "label": "Main benefit"
+        },
+        {
+          "type": "text",
           "id": "color",
           "label": "Photo color"
         },
@@ -472,14 +539,29 @@
           "label": "Approved photo"
         },
         {
+          "type": "text",
+          "id": "collar_benefit",
+          "label": "Collar benefit"
+        },
+        {
           "type": "textarea",
           "id": "collar",
           "label": "Collar"
         },
         {
+          "type": "text",
+          "id": "sleeve_benefit",
+          "label": "Sleeve benefit"
+        },
+        {
           "type": "textarea",
           "id": "sleeve",
           "label": "Shoulder and sleeve"
+        },
+        {
+          "type": "text",
+          "id": "fabric_benefit",
+          "label": "Fabric benefit"
         },
         {
           "type": "textarea",

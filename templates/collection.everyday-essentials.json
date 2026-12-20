@@ -4,15 +4,15 @@
       "type": "at-everyday-essentials",
       "settings": {
         "preview_title": "Everyday Essentials",
-        "preview_intro": "<p>Ever pulled a favorite tee from the wash and found the collar had gone wavy? Start with a closer look at the neckband and sleeves. Compare where the shoulder seam lands, how the sleeve is finished and how much weight you want in the fabric.</p>",
+        "preview_intro": "<p>A smooth tee for layering. A boxier tee with a firmer feel. An oversized tee with real weight. Start with the collar and sleeves, then see what the fabric and stitching do for each fit.</p>",
         "jump_label": "Jump to a section",
         "compare_jump": "Compare the tees",
-        "compare_heading": "Three tees up close",
-        "compare_intro": "A ribbed collar stretches as you pull the tee on. See how each collar sits on the body and how the shoulder and sleeve change the fit. Pick the shape that feels right for the way you wear a tee.",
+        "compare_heading": "What gives each tee its feel",
+        "compare_intro": "See how the neckband, sleeve and fabric work together. Use the on-body photos to compare where each collar and shoulder seam sits.",
         "collar_label": "Collar",
         "sleeve_label": "Shoulder and sleeve",
         "fabric_label": "Fabric",
-        "fit_note": "When you compare sizes, lay a tee you already like flat and check its chest width and length against the garment measurements. If you like a little more sleeve coverage, check where the shoulder seam lands as well as the sleeve length.",
+        "fit_note": "Lay a tee you already like flat and compare its chest width and length with the garment measurements. For sleeve coverage, check both sleeve length and where the shoulder seam lands.",
         "tees_heading": "Shop tees",
         "sweatshirts_heading": "Shop sweatshirts",
         "caps_heading": "Shop caps",
@@ -27,11 +27,15 @@
           "settings": {
             "product": "next-level-apparel-nl3600-adult-cotton-tee",
             "title": "Next Level Cotton Tee",
-            "collar": "A narrow ribbed crew neck with binding across the shoulders.",
-            "sleeve": "A regular cut for wearing under a layer or on its own.",
-            "fabric": "4.3 oz per square yard. Combed ring spun cotton in Black.",
+            "collar": "A ¾ inch 1×1 rib keeps the neckband narrow. Cotton binding supports the seam across the back neck and shoulders.",
+            "sleeve": "The regular cut keeps the sleeve closer to your shoulder. Side seams give the body a defined shape under another layer.",
+            "fabric": "The 4.3 oz jersey uses fine combed ring spun cotton. The smoother yarn and light knit make this the easiest one to tuck or layer.",
             "link": "Shop the Next Level Cotton Tee",
-            "color": "Black"
+            "color": "Black",
+            "payoff": "Soft and light enough to layer",
+            "collar_benefit": "A slim collar that sits close",
+            "sleeve_benefit": "A regular shoulder and sleeve",
+            "fabric_benefit": "Smooth, lightweight cotton"
           }
         },
         "compare_shaka": {
@@ -39,11 +43,15 @@
           "settings": {
             "product": "shaka-wear-shmhss-unisex-max-heavyweight-t-shirt",
             "title": "Shaka Wear Max Heavyweight Tee",
-            "collar": "A wide stretch rib with a visible line of stitching around the neckline.",
-            "sleeve": "A slightly dropped shoulder and two rows of stitching at the sleeve hem.",
-            "fabric": "7.5 oz per square yard. Cotton in Black.",
+            "collar": "The wide stretch rib gives as you pull it on. Tape supports the back neck and shoulder seams, and two rows of stitching secure the neckband.",
+            "sleeve": "A slight drop puts the shoulder seam farther down the arm. Two rows of stitching secure the folded sleeve hems.",
+            "fabric": "The 7.5 oz cotton in Black gives this tee the firm, substantial feel that suits its boxy cut.",
             "link": "Shop the Shaka Wear Max Heavyweight Tee",
-            "color": "Black"
+            "color": "Black",
+            "payoff": "A firmer, boxier tee",
+            "collar_benefit": "A wider band with some spring",
+            "sleeve_benefit": "Roomier sleeves with a defined edge",
+            "fabric_benefit": "Cotton with a substantial feel"
           }
         },
         "compare_apparel": {
@@ -51,11 +59,15 @@
           "settings": {
             "product": "american-apparel-9001-unisex-super-heavyweight-tee",
             "title": "American Apparel Super Heavyweight Tee",
-            "collar": "A wide 2×2 rib gives the neckline a chunkier look.",
-            "sleeve": "A dropped shoulder and an oversized cut give you more room through the upper body.",
-            "fabric": "9 oz per square yard. Cotton and polyester blend in Black.",
+            "collar": "The wide 2×2 rib makes a thicker looking edge at the neckline. Tape supports the back neck and shoulders.",
+            "sleeve": "A dropped shoulder carries the seam down the arm. The roomy cut and side seams give the heavier fabric a defined silhouette.",
+            "fabric": "The 9 oz Black fabric is 80% ring spun cotton and 20% polyester. Its weight gives the oversized shape a substantial drape.",
             "link": "View the American Apparel comparison tee",
-            "color": "Black"
+            "color": "Black",
+              "payoff": "An oversized fit with real weight",
+            "collar_benefit": "A broader, more pronounced rib",
+            "sleeve_benefit": "More room across the upper body",
+            "fabric_benefit": "The heaviest cloth of the three"
           }
         },
         "style_light": {
@@ -63,9 +75,9 @@
           "settings": {
             "group": "tees",
             "product": "next-level-apparel-nl3600-adult-cotton-tee",
-            "title": "Light everyday cotton",
+            "title": "Light enough to wear under a layer",
             "label": "Next Level Cotton Tee",
-            "body": "A lighter feel and a regular shape that works under a sweatshirt.",
+            "body": "Fine combed ring spun cotton gives the 4.3 oz jersey a smooth feel. The narrow ribbed neck fits easily under a crewneck.",
             "color": "Black",
             "link": "Shop Next Level Cotton Tee"
           }
@@ -75,9 +87,9 @@
           "settings": {
             "group": "tees",
             "product": "comfort-colors-1717-heavyweight-ring-spun-tee",
-            "title": "Soft washed cotton",
+            "title": "Soft with a substantial feel",
             "label": "Comfort Colors Heavyweight Tee",
-            "body": "A relaxed fit, a soft washed finish and a stitched ribbed neckline. Try Pepper if you like a worn charcoal look.",
+            "body": "The 6.1 oz ring spun cotton is garment dyed and soft washed for a broken in feel. A topstitched rib collar and shoulder tape finish the relaxed cut.",
             "color": "Black",
             "link": "Shop Comfort Colors Heavyweight Tee"
           }
@@ -87,9 +99,9 @@
           "settings": {
             "group": "tees",
             "product": "shaka-wear-shmhss-unisex-max-heavyweight-t-shirt",
-            "title": "A heavier tee with more shape",
+            "title": "A boxier tee with a firm feel",
             "label": "Shaka Wear Max Heavyweight Tee",
-            "body": "A substantial feel, a wide ribbed collar and a slight drop at the shoulder.",
+            "body": "The 7.5 oz cotton and slight drop at the shoulder give the tee its shape. A wide stretch rib frames the neckline and two rows of stitching secure the sleeve hems.",
             "color": "Black",
             "link": "Shop Shaka Wear Max Heavyweight Tee"
           }
@@ -99,9 +111,9 @@
           "settings": {
             "group": "tees",
             "product": "next-level-apparel-nl7610-women-s-heavyweight-boxy-tee",
-            "title": "A boxy cut",
+            "title": "A relaxed boxy cut with more body",
             "label": "Next Level Women’s Heavyweight Boxy Tee",
-            "body": "A relaxed shape and a wide ribbed neckline. Use the finished length to see where it’ll sit on you.",
+            "body": "The 6.8 oz combed ring spun cotton gives the boxy shape substance. A wide 1×1 rib and shoulder binding finish the neckline.",
             "color": "Black",
             "link": "Shop Next Level Women’s Heavyweight Boxy Tee"
           }
