@@ -1,0 +1,189 @@
+{
+  "sections": {
+    "main": {
+      "type": "at-everyday-essentials",
+      "settings": {
+        "preview_title": "Everyday Essentials",
+        "preview_intro": "<p>Ever pulled a favorite tee from the wash and found the collar had gone wavy? Start with a closer look at the neckband and sleeves. Compare where the shoulder seam lands, how the sleeve is finished and how much weight you want in the fabric.</p>",
+        "jump_label": "Jump to a section",
+        "compare_jump": "Compare the tees",
+        "compare_heading": "Three tees up close",
+        "compare_intro": "A ribbed collar stretches as you pull the tee on. See how each collar sits on the body and how the shoulder and sleeve change the fit. Pick the shape that feels right for the way you wear a tee.",
+        "collar_label": "Collar",
+        "sleeve_label": "Shoulder and sleeve",
+        "fabric_label": "Fabric",
+        "fit_note": "When you compare sizes, lay a tee you already like flat and check its chest width and length against the garment measurements. If you like a little more sleeve coverage, check where the shoulder seam lands as well as the sleeve length.",
+        "tees_heading": "Shop tees",
+        "sweatshirts_heading": "Shop sweatshirts",
+        "caps_heading": "Shop caps",
+        "sweatshirts_intro": "Look inside before you choose. French terry has a looped surface. Brushed fleece feels soft and fuzzy against the skin. Cuffs and hems matter too, especially if you push your sleeves up throughout the day.",
+        "caps_intro": "Choose where you want the cap to sit and how you want it to fit around your head.",
+        "care_heading": "Care for your favorites",
+        "care_body": "Start with the care label on your garment. Check the label on your cap as well, especially before soaking or washing it. When you find a fit you like, save the style and size so you can find it again."
+      },
+      "blocks": {
+        "compare_next": {
+          "type": "compare",
+          "settings": {
+            "product": "next-level-apparel-nl3600-adult-cotton-tee",
+            "title": "Next Level Cotton Tee",
+            "collar": "A narrow ribbed crew neck with binding across the shoulders.",
+            "sleeve": "A regular cut for wearing under a layer or on its own.",
+            "fabric": "4.3 oz per square yard. Combed ring spun cotton in Black.",
+            "link": "Shop the Next Level Cotton Tee",
+            "color": "Black"
+          }
+        },
+        "compare_shaka": {
+          "type": "compare",
+          "settings": {
+            "product": "shaka-wear-shmhss-unisex-max-heavyweight-t-shirt",
+            "title": "Shaka Wear Max Heavyweight Tee",
+            "collar": "A wide stretch rib with a visible line of stitching around the neckline.",
+            "sleeve": "A slightly dropped shoulder and two rows of stitching at the sleeve hem.",
+            "fabric": "7.5 oz per square yard. Cotton in Black.",
+            "link": "Shop the Shaka Wear Max Heavyweight Tee",
+            "color": "Black"
+          }
+        },
+        "compare_apparel": {
+          "type": "compare",
+          "settings": {
+            "product": "american-apparel-9001-unisex-super-heavyweight-tee",
+            "title": "American Apparel Super Heavyweight Tee",
+            "collar": "A wide 2×2 rib gives the neckline a chunkier look.",
+            "sleeve": "A dropped shoulder and an oversized cut give you more room through the upper body.",
+            "fabric": "9 oz per square yard. Cotton and polyester blend in Black.",
+            "link": "View the American Apparel comparison tee",
+            "color": "Black"
+          }
+        },
+        "style_light": {
+          "type": "style",
+          "settings": {
+            "group": "tees",
+            "product": "next-level-apparel-nl3600-adult-cotton-tee",
+            "title": "Light everyday cotton",
+            "label": "Next Level Cotton Tee",
+            "body": "A lighter feel and a regular shape that works under a sweatshirt.",
+            "color": "Black",
+            "link": "Shop Next Level Cotton Tee"
+          }
+        },
+        "style_washed": {
+          "type": "style",
+          "settings": {
+            "group": "tees",
+            "product": "comfort-colors-1717-heavyweight-ring-spun-tee",
+            "title": "Soft washed cotton",
+            "label": "Comfort Colors Heavyweight Tee",
+            "body": "A relaxed fit, a soft washed finish and a stitched ribbed neckline. Try Pepper if you like a worn charcoal look.",
+            "color": "Black",
+            "link": "Shop Comfort Colors Heavyweight Tee"
+          }
+        },
+        "style_shaped": {
+          "type": "style",
+          "settings": {
+            "group": "tees",
+            "product": "shaka-wear-shmhss-unisex-max-heavyweight-t-shirt",
+            "title": "A heavier tee with more shape",
+            "label": "Shaka Wear Max Heavyweight Tee",
+            "body": "A substantial feel, a wide ribbed collar and a slight drop at the shoulder.",
+            "color": "Black",
+            "link": "Shop Shaka Wear Max Heavyweight Tee"
+          }
+        },
+        "style_boxy": {
+          "type": "style",
+          "settings": {
+            "group": "tees",
+            "product": "next-level-apparel-nl7610-women-s-heavyweight-boxy-tee",
+            "title": "A boxy cut",
+            "label": "Next Level Women’s Heavyweight Boxy Tee",
+            "body": "A relaxed shape and a wide ribbed neckline. Use the finished length to see where it’ll sit on you.",
+            "color": "Black",
+            "link": "Shop Next Level Women’s Heavyweight Boxy Tee"
+          }
+        },
+        "style_reflex": {
+          "type": "style",
+          "settings": {
+            "group": "sweatshirts",
+            "product": "american-apparel-rf496-unisex-reflex-fleece-crewneck-sweatshirt",
+            "title": "Light brushed fleece",
+            "label": "American Apparel ReFlex Crewneck",
+            "body": "A relaxed cotton blend fleece with a dropped shoulder and stretch rib trim. It’s an easy layer over a tee.",
+            "color": "Black",
+            "link": "Shop American Apparel ReFlex Crewneck"
+          }
+        },
+        "style_terry": {
+          "type": "style",
+          "settings": {
+            "group": "sweatshirts",
+            "product": "allmade-al4004-unisex-organic-french-terry-crewneck-sweatshirt",
+            "title": "Looped cotton French terry",
+            "label": "Allmade French Terry Crewneck",
+            "body": "A looped cotton interior and raglan sleeves. The seam runs from the neckline toward the underarm, away from the top of the shoulder.",
+            "color": "Deep Black",
+            "link": "Shop Allmade French Terry Crewneck"
+          }
+        },
+        "style_legend": {
+          "type": "style",
+          "settings": {
+            "group": "sweatshirts",
+            "product": "independent-trading-co-ind5000c-unisex-legend-premium-heavyweight-cross-grain-crewneck-sweatshirt",
+            "title": "Substantial brushed fleece",
+            "label": "Independent Trading Co. Legend Crewneck",
+            "body": "13.5 oz fleece per square yard, stretchy ribbed side panels and a stitched finish you can see up close. Choose it if you like the feel of a substantial sweatshirt.",
+            "color": "Black",
+            "link": "Shop Independent Trading Co. Legend Crewneck"
+          }
+        },
+        "style_soft": {
+          "type": "style",
+          "settings": {
+            "group": "caps",
+            "product": "valucap-vc300a-bio-washed-classic-dad-hat",
+            "title": "Soft and adjustable",
+            "label": "Valucap Classic Dad Hat",
+            "body": "A soft, low crown and a curved bill. Slide the buckle until the band feels comfortable.",
+            "color": "Black",
+            "link": "Shop Valucap Classic Dad Hat"
+          }
+        },
+        "style_flex": {
+          "type": "style",
+          "settings": {
+            "group": "caps",
+            "product": "flexfit-6277-cotton-blend-cap",
+            "title": "Structured with stretch",
+            "label": "Flexfit Cotton Blend Cap",
+            "body": "A firmer front, a slightly taller profile and a fitted band that stretches. Check the size guide against your head measurement.",
+            "color": "Black",
+            "link": "Shop Flexfit Cotton Blend Cap"
+          }
+        }
+      },
+      "block_order": [
+        "compare_next",
+        "compare_shaka",
+        "compare_apparel",
+        "style_light",
+        "style_washed",
+        "style_shaped",
+        "style_boxy",
+        "style_reflex",
+        "style_terry",
+        "style_legend",
+        "style_soft",
+        "style_flex"
+      ]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

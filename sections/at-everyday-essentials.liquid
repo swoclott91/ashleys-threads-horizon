@@ -1,0 +1,553 @@
+{%- comment -%}
+  AT CUSTOM: Consumer collection and its unpublished review route.
+  The collection supplies its own introduction and controls shop membership.
+  The alternate template uses configured product blocks for preview access.
+{%- endcomment -%}
+
+{%- liquid
+  assign assortment = false
+  if collection.handle == 'everyday-essentials'
+    assign assortment = true
+    assign member_ids = collection.products | map: 'id'
+  endif
+  assign heading = section.settings.preview_title
+  assign introduction = section.settings.preview_intro
+  if assortment
+    assign heading = collection.title
+    assign introduction = collection.description
+  endif
+  assign groups = 'tees,sweatshirts,caps' | split: ','
+-%}
+
+<div class="at-essentials">
+  <div class="at-essentials__hero">
+    <div class="at-essentials__wrap at-essentials__hero-inner">
+      <h1 class="at-essentials__title">{{ heading | escape }}</h1>
+      <div class="at-essentials__lead">{{ introduction }}</div>
+      <nav class="at-essentials__jumps" aria-label="{{ section.settings.jump_label | escape }}">
+        <a class="at-essentials__jump at-essentials__jump--primary" href="#three-tees-up-close">
+          {{- section.settings.compare_jump | escape -}}
+        </a>
+        {%- for group in groups -%}
+          {%- assign heading_key = group | append: '_heading' -%}
+          <a class="at-essentials__jump" href="#shop-{{ group }}">{{ section.settings[heading_key] | escape }}</a>
+        {%- endfor -%}
+      </nav>
+    </div>
+  </div>
+
+  <div class="at-essentials__wrap">
+    <section class="at-essentials__comparison" id="three-tees-up-close" aria-labelledby="at-essentials-comparison-heading">
+      <div class="at-essentials__section-intro">
+        <h2 class="at-essentials__section-title" id="at-essentials-comparison-heading">{{ section.settings.compare_heading | escape }}</h2>
+        <p class="at-essentials__section-copy">{{ section.settings.compare_intro | escape }}</p>
+      </div>
+      <div class="at-essentials__compare-grid">
+        {%- for block in section.blocks -%}
+          {%- if block.type != 'compare' or block.settings.product == blank -%}
+            {%- continue -%}
+          {%- endif -%}
+          {%- assign item = block.settings.product -%}
+          <article class="at-essentials__compare-card" {{ block.shopify_attributes }}>
+            {%- render 'at-essentials-image',
+              item: item, color: block.settings.color, photo: block.settings.photo,
+              label: block.settings.title, comparison: true
+            -%}
+            <div class="at-essentials__compare-body">
+              <h3 class="at-essentials__item-title">{{ block.settings.title | escape }}</h3>
+              <dl class="at-essentials__details">
+                <div><dt>{{ section.settings.collar_label | escape }}</dt><dd>{{ block.settings.collar | escape }}</dd></div>
+                <div><dt>{{ section.settings.sleeve_label | escape }}</dt><dd>{{ block.settings.sleeve | escape }}</dd></div>
+                <div><dt>{{ section.settings.fabric_label | escape }}</dt><dd>{{ block.settings.fabric | escape }}</dd></div>
+              </dl>
+              <a class="at-essentials__product-link" href="{{ item.url }}">{{ block.settings.link | escape }} <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
+      <p class="at-essentials__fit-note">{{ section.settings.fit_note | escape }}</p>
+    </section>
+
+    {%- for group in groups -%}
+      {%- liquid
+        assign title_key = group | append: '_heading'
+        assign intro_key = group | append: '_intro'
+      -%}
+      <section class="at-essentials__shop" id="shop-{{ group }}" aria-labelledby="at-essentials-{{ group }}-heading">
+        <div class="at-essentials__section-intro">
+          <h2 class="at-essentials__section-title" id="at-essentials-{{ group }}-heading">{{ section.settings[title_key] | escape }}</h2>
+          {%- if section.settings[intro_key] != blank -%}
+            <p class="at-essentials__section-copy">{{ section.settings[intro_key] | escape }}</p>
+          {%- endif -%}
+        </div>
+        <div class="at-essentials__shop-grid at-essentials__shop-grid--{{ group }}">
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign item = block.settings.product
+              if block.type != 'style' or block.settings.group != group or item == blank
+                continue
+              endif
+              if assortment
+                unless member_ids contains item.id
+                  continue
+                endunless
+              endif
+            -%}
+            <article class="at-essentials__product-card" {{ block.shopify_attributes }}>
+              {%- render 'at-essentials-image',
+                item: item, color: block.settings.color, photo: block.settings.photo,
+                label: block.settings.label
+              -%}
+              <div class="at-essentials__product-body">
+                <h3 class="at-essentials__item-title">{{ block.settings.title | escape }}</h3>
+                <p class="at-essentials__product-name">{{ block.settings.label | escape }}</p>
+                <p class="at-essentials__product-copy">{{ block.settings.body | escape }}</p>
+                <a class="at-essentials__product-link" href="{{ item.url }}">{{ block.settings.link | escape }} <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+          {%- endfor -%}
+        </div>
+      </section>
+    {%- endfor -%}
+
+    <section class="at-essentials__care" aria-labelledby="at-essentials-care-heading">
+      <h2 class="at-essentials__section-title" id="at-essentials-care-heading">{{ section.settings.care_heading | escape }}</h2>
+      <p class="at-essentials__section-copy">{{ section.settings.care_body | escape }}</p>
+    </section>
+  </div>
+</div>
+
+{% stylesheet %}
+  .at-essentials {
+    --ess-ink: #26332c;
+    --ess-green: #243e34;
+    --ess-muted: #46564e;
+    --ess-line: #d5dad3;
+    --ess-paper: #f5f3ee;
+    background: #fff;
+    color: var(--ess-ink);
+    font-family: var(--font-body--family);
+  }
+
+  .at-essentials__wrap {
+    width: min(100% - clamp(2rem, 7vw, 7.5rem), 80rem);
+    margin-inline: auto;
+  }
+
+  .at-essentials__hero {
+    background: var(--ess-paper);
+    border-block-end: 1px solid var(--ess-line);
+  }
+
+  .at-essentials__hero-inner {
+    padding-block: clamp(2rem, 4vw, 3.75rem) clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .at-essentials__title,
+  .at-essentials__section-title,
+  .at-essentials__item-title {
+    margin: 0;
+    color: var(--ess-ink);
+    font-family: var(--font-heading--family);
+    text-wrap: balance;
+  }
+
+  .at-essentials__title {
+    color: var(--ess-green);
+    font-size: clamp(2.6rem, 5.5vw, 5.4rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+
+  .at-essentials__lead {
+    max-inline-size: 64ch;
+    margin-block: 1rem 1.4rem;
+    color: var(--ess-muted);
+    font-size: clamp(1rem, 1.3vw, 1.125rem);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .at-essentials__lead p { margin: 0; }
+
+  .at-essentials__jumps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+
+  .at-essentials__jump {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    padding-inline: .9rem;
+    border: 1px solid #87928a;
+    border-radius: 3px;
+    color: var(--ess-green);
+    font-size: .9rem;
+    font-weight: 650;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  .at-essentials__jump--primary {
+    background: var(--ess-green);
+    border-color: var(--ess-green);
+    color: #fff;
+  }
+
+  .at-essentials__jump:hover { background: #e4e9df; color: var(--ess-green); }
+
+  .at-essentials__jump:focus-visible,
+  .at-essentials__product-link:focus-visible {
+    outline: 2px solid var(--ess-green);
+    outline-offset: 3px;
+  }
+
+  .at-essentials__comparison,
+  .at-essentials__shop {
+    scroll-margin-top: calc(var(--header-height, 84px) + 16px);
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+    border-block-end: 1px solid var(--ess-line);
+  }
+
+  .at-essentials__section-intro {
+    max-inline-size: 70ch;
+    margin-block-end: clamp(1rem, 2vw, 1.75rem);
+  }
+
+  .at-essentials__section-title {
+    font-size: clamp(1.8rem, 3vw, 2.85rem);
+    line-height: 1.12;
+    letter-spacing: -.025em;
+  }
+
+  .at-essentials__section-copy,
+  .at-essentials__fit-note {
+    max-inline-size: 66ch;
+    margin-block: .65rem 0;
+    color: var(--ess-muted);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .at-essentials__compare-grid,
+  .at-essentials__shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: clamp(.8rem, 2vw, 1.5rem);
+  }
+
+  .at-essentials__compare-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .at-essentials__shop-grid--caps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .at-essentials__compare-card,
+  .at-essentials__product-card {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    border: 1px solid var(--ess-line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .at-essentials__media {
+    aspect-ratio: 1.12;
+    background: var(--ess-paper);
+    overflow: hidden;
+  }
+
+  .at-essentials__media--comparison {
+    aspect-ratio: 1.68;
+    border-block-end: 1px solid var(--ess-line);
+  }
+
+  .at-essentials__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 28%;
+  }
+
+  .at-essentials__image--comparison { object-position: center 30%; }
+
+  .at-essentials__shop-grid--caps .at-essentials__media {
+    aspect-ratio: 2;
+  }
+
+  .at-essentials__shop-grid--caps .at-essentials__image {
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .at-essentials__compare-body,
+  .at-essentials__product-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: clamp(.9rem, 2vw, 1.35rem);
+  }
+
+  .at-essentials__item-title {
+    font-size: clamp(1.14rem, 1.65vw, 1.45rem);
+    line-height: 1.2;
+  }
+
+  .at-essentials__details {
+    margin-block: .85rem .55rem;
+    width: 100%;
+    line-height: 1.48;
+  }
+
+  .at-essentials__details div {
+    padding-block: .55rem;
+    border-block-start: 1px solid var(--ess-line);
+  }
+
+  .at-essentials__details dt { font-weight: 700; }
+  .at-essentials__details dd { margin: .15rem 0 0; color: var(--ess-muted); }
+  .at-essentials__product-name { margin: .55rem 0 .1rem; font-weight: 650; }
+  .at-essentials__product-copy { color: var(--ess-muted); margin: .25rem 0 .7rem; line-height: 1.5; }
+
+  .at-essentials__product-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    min-block-size: 44px;
+    margin-block-start: auto;
+    color: var(--ess-green);
+    font-size: .92rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+
+  .at-essentials__fit-note { margin-block-start: 1.3rem; }
+  .at-essentials__care { padding-block: clamp(2rem, 5vw, 4rem); }
+
+  @media (max-width: 749px) {
+    .at-essentials__jumps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .at-essentials__compare-grid,
+    .at-essentials__shop-grid--caps { grid-template-columns: 1fr; }
+    .at-essentials__media--comparison { aspect-ratio: 2; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Everyday Essentials",
+  "tag": "section",
+  "class": "at-everyday-essentials-section",
+  "enabled_on": {
+    "templates": [
+      "collection"
+    ]
+  },
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "text",
+      "id": "preview_title",
+      "label": "Preview title"
+    },
+    {
+      "type": "richtext",
+      "id": "preview_intro",
+      "label": "Preview introduction"
+    },
+    {
+      "type": "text",
+      "id": "jump_label",
+      "label": "Navigation description"
+    },
+    {
+      "type": "text",
+      "id": "compare_jump",
+      "label": "Compare navigation"
+    },
+    {
+      "type": "text",
+      "id": "compare_heading",
+      "label": "Comparison heading"
+    },
+    {
+      "type": "textarea",
+      "id": "compare_intro",
+      "label": "Comparison introduction"
+    },
+    {
+      "type": "text",
+      "id": "collar_label",
+      "label": "Collar label"
+    },
+    {
+      "type": "text",
+      "id": "sleeve_label",
+      "label": "Sleeve label"
+    },
+    {
+      "type": "text",
+      "id": "fabric_label",
+      "label": "Fabric label"
+    },
+    {
+      "type": "textarea",
+      "id": "fit_note",
+      "label": "Fit guidance"
+    },
+    {
+      "type": "text",
+      "id": "tees_heading",
+      "label": "Tee heading"
+    },
+    {
+      "type": "textarea",
+      "id": "tees_intro",
+      "label": "Tee introduction"
+    },
+    {
+      "type": "text",
+      "id": "sweatshirts_heading",
+      "label": "Sweatshirt heading"
+    },
+    {
+      "type": "textarea",
+      "id": "sweatshirts_intro",
+      "label": "Sweatshirt introduction"
+    },
+    {
+      "type": "text",
+      "id": "caps_heading",
+      "label": "Cap heading"
+    },
+    {
+      "type": "textarea",
+      "id": "caps_intro",
+      "label": "Cap introduction"
+    },
+    {
+      "type": "text",
+      "id": "care_heading",
+      "label": "Care heading"
+    },
+    {
+      "type": "textarea",
+      "id": "care_body",
+      "label": "Care copy"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "compare",
+      "name": "Tee comparison",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "text",
+          "id": "color",
+          "label": "Photo color"
+        },
+        {
+          "type": "image_picker",
+          "id": "photo",
+          "label": "Approved photo"
+        },
+        {
+          "type": "textarea",
+          "id": "collar",
+          "label": "Collar"
+        },
+        {
+          "type": "textarea",
+          "id": "sleeve",
+          "label": "Shoulder and sleeve"
+        },
+        {
+          "type": "textarea",
+          "id": "fabric",
+          "label": "Fabric"
+        },
+        {
+          "type": "text",
+          "id": "link",
+          "label": "Product link label"
+        }
+      ]
+    },
+    {
+      "type": "style",
+      "name": "Shop style",
+      "settings": [
+        {
+          "type": "select",
+          "id": "group",
+          "label": "Shop section",
+          "options": [
+            {
+              "value": "tees",
+              "label": "Tees"
+            },
+            {
+              "value": "sweatshirts",
+              "label": "Sweatshirts"
+            },
+            {
+              "value": "caps",
+              "label": "Caps"
+            }
+          ],
+          "default": "tees"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Wear description"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Product name"
+        },
+        {
+          "type": "text",
+          "id": "color",
+          "label": "Photo color"
+        },
+        {
+          "type": "image_picker",
+          "id": "photo",
+          "label": "Approved photo"
+        },
+        {
+          "type": "textarea",
+          "id": "body",
+          "label": "Card copy"
+        },
+        {
+          "type": "text",
+          "id": "link",
+          "label": "Product link label"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
