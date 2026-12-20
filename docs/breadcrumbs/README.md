@@ -37,7 +37,7 @@ Destination links require publication, a current URL, and actual membership in `
 
 The product field `custom.breadcrumb_collection` is now an optional editorial override. A valid member reference wins over rules; an invalid reference falls back to the rules. Do not bulk-populate this field. The five assignments from the earlier pilot were removed after dev verification; their exact before values remain in the dev branch rollback exports. PC380H automatically routes to T-Shirts from its corrected Activewear Tops > T-Shirts category. Its hood does not create a fleece route, and missing sleeve facts leave it at the root.
 
-The retained collection fields are `custom.breadcrumb_parent` (`collection_reference`) and `custom.breadcrumb_label` (optional `single_line_text_field`). Root parents are empty. The Short Sleeve collection remains ID `525843595539` with copied handle `long-sleeve-t-shirts-copy`; neither URLs nor classification are inferred from its handle. Current destination URLs come from collection objects. Labels fall back to current collection titles.
+The retained collection fields are `custom.breadcrumb_parent` (`collection_reference`) and `custom.breadcrumb_label` (optional `single_line_text_field`). Root parents are empty. The Short Sleeve collection is ID `525843595539`. Its handle was `long-sleeve-t-shirts-copy` until 2026-12-20, when it became `short-sleeve-t-shirts` (the old path redirects). Neither URLs nor classification are inferred from handles. Current destination URLs come from collection objects. Labels fall back to current collection titles.
 
 ## Frontend
 

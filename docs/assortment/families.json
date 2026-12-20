@@ -93,7 +93,7 @@
       "title": "Tank Tops"
     },
     "outerwear": {
-      "handle": "outerwear-1",
+      "handle": "outerwear",
       "category_ids": [
         "gid://shopify/TaxonomyCategory/aa-1-10",
         "gid://shopify/TaxonomyCategory/aa-1-25-4",
