@@ -329,7 +329,13 @@
   .at-essentials__care { padding-block: clamp(2rem, 5vw, 4rem); }
 
   @media (max-width: 749px) {
-    .at-essentials__jumps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .at-essentials__jumps {
+      display: grid;
+      grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+      margin-inline-end: min(28vw, 7rem);
+    }
+
+    .at-essentials__jump { padding-inline: .45rem; }
     .at-essentials__compare-grid,
     .at-essentials__shop-grid--caps { grid-template-columns: 1fr; }
     .at-essentials__media--comparison { aspect-ratio: 2; }
