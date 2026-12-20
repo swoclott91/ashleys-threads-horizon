@@ -42,23 +42,8 @@ class HeaderComponent extends Component {
   /** @type {EventTarget | null} */
   #scrollContainer = null;
 
-  /**
-   * Whether the header has been scrolled offscreen, when sticky behavior is 'scroll-up'
-   * @type {boolean}
-   */
-  #offscreen = false;
-
-  /**
-   * The last recorded scrollTop of the document, when sticky behavior is 'scroll-up
-   * @type {number}
-   */
+  /** @type {number} */
   #lastScrollTop = 0;
-
-  /**
-   * A timeout to allow for hiding animation, when sticky behavior is 'scroll-up'
-   * @type {number | null}
-   */
-  #timeout = null;
 
   /**
    * RAF ID for scroll handler throttling
@@ -85,29 +70,20 @@ class HeaderComponent extends Component {
   });
 
   /**
-   * Observes the header while scrolling the viewport to track when its actively sticky
-   * @param {Boolean} alwaysSticky - Determines if we need to observe when the header is offscreen
+   * Observes when an always-sticky header reaches its pinned position.
    */
-  #observeStickyPosition = (alwaysSticky = true) => {
+  #observeStickyPosition = () => {
     if (this.#intersectionObserver) return;
-
-    const config = {
-      threshold: alwaysSticky ? 1 : 0,
-      root: getIntersectionRoot(),
-    };
 
     this.#intersectionObserver = new IntersectionObserver(([entry]) => {
       if (!entry) return;
 
-      const { isIntersecting } = entry;
-
-      if (alwaysSticky) {
-        this.dataset.stickyState = isIntersecting ? 'inactive' : 'active';
-        if (this.dataset.themeColor) changeMetaThemeColor(this.dataset.themeColor);
-      } else {
-        this.#offscreen = !isIntersecting || this.dataset.stickyState === 'active';
-      }
-    }, config);
+      this.dataset.stickyState = entry.isIntersecting ? 'inactive' : 'active';
+      if (this.dataset.themeColor) changeMetaThemeColor(this.dataset.themeColor);
+    }, {
+      threshold: 1,
+      root: getIntersectionRoot(),
+    });
 
     this.#intersectionObserver.observe(this);
   };
@@ -146,20 +122,19 @@ class HeaderComponent extends Component {
    * so cached bindings from initialization become stale after a resize.
    */
   #handleBreakpointChange = () => {
-    const stickyMode = this.getAttribute('sticky');
-    if (!stickyMode) return;
+    if (!this.#scrollContainer) return;
 
-    // Rebind scroll listener
-    if (this.#scrollContainer) {
-      this.#scrollContainer.removeEventListener('scroll', this.#handleWindowScroll);
-      this.#scrollContainer = getScrollEventTarget();
-      this.#scrollContainer.addEventListener('scroll', this.#handleWindowScroll);
+    this.#scrollContainer.removeEventListener('scroll', this.#handleWindowScroll);
+    this.#scrollContainer = getScrollEventTarget();
+    this.#scrollContainer.addEventListener('scroll', this.#handleWindowScroll);
+    this.#lastScrollTop = Math.max(0, getScrollTop());
+    this.#handleWindowScroll();
+
+    if (this.getAttribute('sticky') === 'always') {
+      this.#intersectionObserver?.disconnect();
+      this.#intersectionObserver = null;
+      this.#observeStickyPosition();
     }
-
-    // Recreate IntersectionObserver with the new root
-    this.#intersectionObserver?.disconnect();
-    this.#intersectionObserver = null;
-    this.#observeStickyPosition(stickyMode === 'always');
   };
 
   #handleWindowScroll = () => {
@@ -172,53 +147,37 @@ class HeaderComponent extends Component {
   };
 
   #updateScrollState = () => {
-    const stickyMode = this.getAttribute('sticky');
-    if (!this.#offscreen && stickyMode !== 'always') return;
+    const scrollTop = Math.max(0, getScrollTop());
+    const previousScrollTop = this.#lastScrollTop;
+    this.#lastScrollTop = scrollTop;
 
-    const scrollTop = getScrollTop();
-    const headerTop = this.getBoundingClientRect().top;
-    const isScrollingUp = scrollTop < this.#lastScrollTop;
-    const isAtTop = headerTop >= 0;
+    const isScrollingUp = scrollTop < previousScrollTop;
+    const { top, bottom } = this.getBoundingClientRect();
+    const viewportTop = this.#scrollContainer instanceof Element ? this.#scrollContainer.getBoundingClientRect().top : 0;
+    const isAtTop = top >= viewportTop;
 
-    if (this.#timeout) {
-      clearTimeout(this.#timeout);
-      this.#timeout = null;
-    }
-
-    if (stickyMode === 'always') {
-      if (isAtTop) {
-        this.dataset.scrollDirection = 'none';
-      } else if (isScrollingUp) {
-        this.dataset.scrollDirection = 'up';
-      } else {
-        this.dataset.scrollDirection = 'down';
-      }
-
-      this.#lastScrollTop = scrollTop;
+    if (this.getAttribute('sticky') === 'always') {
+      this.dataset.scrollDirection = isAtTop ? 'none' : isScrollingUp ? 'up' : 'down';
       return;
     }
 
-    if (isScrollingUp) {
-      if (isAtTop) {
-        // reset sticky state when header is scrolled up to natural position
-        this.#offscreen = false;
-        this.dataset.stickyState = 'inactive';
-        this.dataset.scrollDirection = 'none';
-      } else {
-        // show sticky header when scrolling up
-        this.dataset.stickyState = 'active';
-        this.dataset.scrollDirection = 'up';
-      }
-    } else if (this.dataset.stickyState === 'active') {
+    // AT CUSTOM: Determine scroll-up visibility and direction in the same frame.
+    // An intersection callback can arrive after the last downward scroll event.
+    if (isAtTop || scrollTop === 0) {
+      this.dataset.stickyState = 'inactive';
       this.dataset.scrollDirection = 'none';
-
-      this.dataset.stickyState = 'idle';
-    } else {
-      this.dataset.scrollDirection = 'none';
-      this.dataset.stickyState = 'idle';
+      return;
     }
 
-    this.#lastScrollTop = scrollTop;
+    if (scrollTop === previousScrollTop) return;
+
+    const { stickyState } = this.dataset;
+    const hasLeftNaturalPosition = bottom <= viewportTop || stickyState === 'active' || stickyState === 'idle';
+
+    if (hasLeftNaturalPosition) {
+      this.dataset.stickyState = isScrollingUp ? 'active' : 'idle';
+      this.dataset.scrollDirection = isScrollingUp ? 'up' : 'none';
+    }
   };
 
   connectedCallback() {
@@ -227,14 +186,12 @@ class HeaderComponent extends Component {
     this.addEventListener('overflowMinimum', this.#handleOverflowMinimum);
 
     const stickyMode = this.getAttribute('sticky');
-    if (stickyMode) {
-      this.#observeStickyPosition(stickyMode === 'always');
+    if (stickyMode === 'always') this.#observeStickyPosition();
 
-      if (stickyMode === 'scroll-up' || stickyMode === 'always') {
-        this.#scrollContainer = getScrollEventTarget();
-        this.#scrollContainer.addEventListener('scroll', this.#handleWindowScroll);
-      }
-
+    if (stickyMode === 'scroll-up' || stickyMode === 'always') {
+      this.#lastScrollTop = Math.max(0, getScrollTop());
+      this.#scrollContainer = getScrollEventTarget();
+      this.#scrollContainer.addEventListener('scroll', this.#handleWindowScroll);
       scrollContainerMediaQuery.addEventListener('change', this.#handleBreakpointChange);
     }
   }
@@ -243,6 +200,7 @@ class HeaderComponent extends Component {
     super.disconnectedCallback();
     this.#resizeObserver.disconnect();
     this.#intersectionObserver?.disconnect();
+    this.#intersectionObserver = null;
     this.removeEventListener('overflowMinimum', this.#handleOverflowMinimum);
     scrollContainerMediaQuery.removeEventListener('change', this.#handleBreakpointChange);
     this.#scrollContainer?.removeEventListener('scroll', this.#handleWindowScroll);
