@@ -488,8 +488,6 @@
   .at-pdp .at-buy-buttons__bulk-dialog:not(.at-buy-buttons__bulk-dialog--drawer),
   .at-pdp .at-popup-link .popup-link__content:has(.at-bulk-grid):not(.popup-link__content--drawer),
   .at-pdp #at-bulk-grid-quick-add-dialog {
-    width: min(70rem, calc(100vw - 3rem));
-    max-width: min(70rem, calc(100vw - 3rem));
     max-height: 85dvh;
     padding: 0;
     overflow: clip;
