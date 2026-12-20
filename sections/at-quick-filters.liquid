@@ -144,11 +144,11 @@
 
 {%- if show -%}
   <nav
-    class="at-qf section--{{ section.id }}"
+    class="at-qf section section--{{ section.settings.section_width }}"
     aria-label="{{ section.settings.nav_label | escape }}"
     style="--at-qf-accent: {{ settings.color_palette.color5 | default: '#243e34' }};"
   >
-    <div class="at-qf__inner{% if section.settings.section_width == 'page-width' %} page-width{% endif %}">
+    <div class="at-qf__inner">
       {%- if section.settings.show_audience and gender_param != blank -%}
         {%- liquid
           assign chips = 'all,unisex,female,kids,male' | split: ','
@@ -269,6 +269,7 @@
   .at-qf__inner {
     display: grid;
     gap: 14px;
+    min-width: 0;
   }
   .at-qf ul {
     list-style: none;
