@@ -27,7 +27,10 @@
 >
   <defs>
     <path id="AtMemberBadgeTop" d="M 12,100 A 78,78 0 0 1 168,100"/>
-    <path id="AtMemberBadgeBottom" d="M -4,100 A 94,94 0 0 0 184,100"/>
+    <path
+      id="AtMemberBadgeBottom"
+      d="{% if tier == 'wholesale' %}M -4,100 A 94,94 0 0 0 184,100{% else %}M -1,100 A 91,91 0 0 0 181,100{% endif %}"
+    />
   </defs>
   {% if preview_badge %}
     <g class="at-acct__badge-preview">
@@ -37,10 +40,20 @@
   {% endif %}
   <circle class="at-acct__badge-border" cx="90" cy="100" r="64"/>
   <circle class="at-acct__badge-ring" cx="90" cy="100" r="64"/>
-  <text class="at-acct__badge-lettering at-acct__badge-tier">
-    <textPath href="#AtMemberBadgeTop" startOffset="50%">{{ tier_badge_key | t | upcase | escape }}</textPath>
+  <text
+    class="at-acct__badge-lettering at-acct__badge-tier"
+    {% unless tier == 'wholesale' %}
+      style="fill: color-mix(in srgb, var(--color-account-icon) 85%, var(--at-badge-ink));"
+    {% endunless %}
+  >
+    <textPath
+      href="#AtMemberBadge{% if tier == 'wholesale' %}Top{% else %}Bottom{% endif %}"
+      startOffset="50%"
+    >{{ tier_badge_key | t | upcase | escape }}</textPath>
   </text>
-  <text class="at-acct__badge-lettering">
-    <textPath href="#AtMemberBadgeBottom" startOffset="50%">ASHLEY’S</textPath>
-  </text>
+  {% if tier == 'wholesale' %}
+    <text class="at-acct__badge-lettering">
+      <textPath href="#AtMemberBadgeBottom" startOffset="50%">ASHLEY’S</textPath>
+    </text>
+  {% endif %}
 </svg>
