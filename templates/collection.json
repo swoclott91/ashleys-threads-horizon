@@ -249,11 +249,89 @@
         "padding-block-start": 0,
         "padding-block-end": 32
       }
+    },
+    "at_quick_filters": {
+      "type": "at-quick-filters",
+      "blocks": {
+        "tile_short": {
+          "type": "tile",
+          "settings": {
+            "collection": "short-sleeve-t-shirts",
+            "icon": "tee-short-sleeve",
+            "label": "Short Sleeve"
+          }
+        },
+        "tile_long": {
+          "type": "tile",
+          "settings": {
+            "collection": "long-sleeve-t-shirts",
+            "icon": "tee-long-sleeve",
+            "label": "Long Sleeve"
+          }
+        },
+        "tile_vneck": {
+          "type": "tile",
+          "settings": {
+            "collection": "v-neck-t-shirts",
+            "icon": "tee-v-neck",
+            "label": "V-Neck"
+          }
+        },
+        "tile_pocket": {
+          "type": "tile",
+          "settings": {
+            "collection": "pocket-t-shirts",
+            "icon": "tee-pocket",
+            "label": "Pocket"
+          }
+        },
+        "tile_raglan": {
+          "type": "tile",
+          "settings": {
+            "collection": "raglan-t-shirts",
+            "icon": "tee-raglan",
+            "label": "Raglan"
+          }
+        },
+        "tile_hooded": {
+          "type": "tile",
+          "settings": {
+            "collection": "hooded-t-shirts",
+            "icon": "tee-hooded",
+            "label": "Hooded"
+          }
+        },
+        "tile_cropped": {
+          "type": "tile",
+          "settings": {
+            "collection": "cropped-t-shirts",
+            "icon": "tee-cropped",
+            "label": "Cropped"
+          }
+        }
+      },
+      "block_order": [
+        "tile_short",
+        "tile_long",
+        "tile_vneck",
+        "tile_pocket",
+        "tile_raglan",
+        "tile_hooded",
+        "tile_cropped"
+      ],
+      "settings": {
+        "parent_collection": "t-shirts",
+        "all_label": "All tees",
+        "show_audience": true,
+        "nav_label": "Quick filters",
+        "section_width": "page-width"
+      }
     }
   },
   "order": [
     "at_breadcrumbs",
     "section",
+    "at_quick_filters",
     "main"
   ]
 }

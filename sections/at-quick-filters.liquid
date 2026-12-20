@@ -1,0 +1,464 @@
+{%- comment -%}
+  AT CUSTOM: collection quick filters (mockup, 2026-12-20).
+  Row 1: audience chips (All, Unisex, Women's, Kids, Men's). They filter the current collection through the native
+  target-gender and age-group filters, keep every other active filter, and each chip shows exactly what it says:
+  Unisex and Men's/Women's are adult only, Kids covers kids, teens, toddlers and babies.
+  Row 2: silhouette tiles. Each links to its subtype collection and carries the selected audience along.
+  The section renders only on the parent collection and on the tile collections, so it is safe in the shared template.
+  Planning: ashleys-threads-icm, quick-filter design thread.
+{%- endcomment -%}
+
+{%- liquid
+  assign parent = section.settings.parent_collection
+  assign current_handle = collection.handle
+  assign show = false
+  if parent != blank and current_handle == parent.handle
+    assign show = true
+  endif
+  for block in section.blocks
+    if block.settings.collection != blank and block.settings.collection.handle == current_handle
+      assign show = true
+    endif
+  endfor
+
+  assign gender_param = ''
+  assign age_param = ''
+  assign v_unisex = ''
+  assign v_female = ''
+  assign v_male = ''
+  assign v_adults = ''
+  assign kids_values = ''
+  assign active_gender = ''
+  assign active_age = ''
+  assign other_query = ''
+
+  for f in collection.filters
+    if f.param_name contains 'target-gender'
+      assign gender_param = f.param_name
+      for v in f.values
+        assign l = v.label | downcase
+        case l
+          when 'unisex'
+            assign v_unisex = v.value
+          when 'female'
+            assign v_female = v.value
+          when 'male'
+            assign v_male = v.value
+        endcase
+      endfor
+      for v in f.active_values
+        assign l = v.label | downcase
+        assign active_gender = active_gender | append: l | append: ','
+      endfor
+    elsif f.param_name contains 'age-group'
+      assign age_param = f.param_name
+      for v in f.values
+        assign l = v.label | downcase
+        if l == 'adults'
+          assign v_adults = v.value
+        elsif l == 'kids' or l == 'teens' or l == 'toddlers' or l == 'babies' or l == 'newborn' or l contains 'month' or l contains 'years'
+          assign enc = v.value | url_encode
+          assign kids_values = kids_values | append: '&' | append: f.param_name | append: '=' | append: enc
+        endif
+      endfor
+      for v in f.active_values
+        assign l = v.label | downcase
+        assign active_age = active_age | append: l | append: ','
+      endfor
+    elsif f.type == 'price_range'
+      if f.min_value.value != nil
+        assign other_query = other_query | append: '&' | append: f.min_value.param_name | append: '=' | append: f.min_value.value
+      endif
+      if f.max_value.value != nil
+        assign other_query = other_query | append: '&' | append: f.max_value.param_name | append: '=' | append: f.max_value.value
+      endif
+    else
+      for v in f.active_values
+        assign enc = v.value | url_encode
+        assign other_query = other_query | append: '&' | append: v.param_name | append: '=' | append: enc
+      endfor
+    endif
+  endfor
+
+  if collection.sort_by != blank and collection.sort_by != collection.default_sort_by
+    assign other_query = other_query | append: '&sort_by=' | append: collection.sort_by
+  endif
+
+  assign adults_q = ''
+  if age_param != blank and v_adults != blank
+    assign enc = v_adults | url_encode
+    assign adults_q = '&' | append: age_param | append: '=' | append: enc
+  endif
+
+  assign q_unisex = ''
+  if v_unisex != blank
+    assign enc = v_unisex | url_encode
+    assign q_unisex = '&' | append: gender_param | append: '=' | append: enc | append: adults_q
+  endif
+  assign q_female = ''
+  if v_female != blank
+    assign enc = v_female | url_encode
+    assign q_female = '&' | append: gender_param | append: '=' | append: enc | append: adults_q
+  endif
+  assign q_male = ''
+  if v_male != blank
+    assign enc = v_male | url_encode
+    assign q_male = '&' | append: gender_param | append: '=' | append: enc | append: adults_q
+  endif
+  assign q_kids = kids_values
+
+  assign active_chip = 'all'
+  if active_gender == 'unisex,'
+    assign active_chip = 'unisex'
+  elsif active_gender == 'female,'
+    assign active_chip = 'female'
+  elsif active_gender == 'male,'
+    assign active_chip = 'male'
+  elsif active_gender == blank and active_age != blank
+    unless active_age contains 'adults'
+      assign active_chip = 'kids'
+    endunless
+  elsif active_gender != blank
+    assign active_chip = 'mixed'
+  endif
+
+  case active_chip
+    when 'unisex'
+      assign carry_q = q_unisex
+    when 'female'
+      assign carry_q = q_female
+    when 'male'
+      assign carry_q = q_male
+    when 'kids'
+      assign carry_q = q_kids
+    else
+      assign carry_q = ''
+  endcase
+-%}
+
+{%- if show -%}
+  <nav
+    class="at-qf section--{{ section.id }}"
+    aria-label="{{ section.settings.nav_label | escape }}"
+    style="--at-qf-accent: {{ settings.color_palette.color5 | default: '#243e34' }};"
+  >
+    <div class="at-qf__inner{% if section.settings.section_width == 'page-width' %} page-width{% endif %}">
+      {%- if section.settings.show_audience and gender_param != blank -%}
+        {%- liquid
+          assign chips = 'all,unisex,female,kids,male' | split: ','
+        -%}
+        <ul class="at-qf__chips" role="list">
+          {%- for chip in chips -%}
+            {%- liquid
+              case chip
+                when 'all'
+                  assign label = 'All'
+                  assign chip_q = ''
+                when 'unisex'
+                  assign label = 'Unisex'
+                  assign chip_q = q_unisex
+                when 'female'
+                  assign label = "Women's"
+                  assign chip_q = q_female
+                when 'kids'
+                  assign label = 'Kids'
+                  assign chip_q = q_kids
+                when 'male'
+                  assign label = "Men's"
+                  assign chip_q = q_male
+              endcase
+              if chip != 'all' and chip_q == blank
+                continue
+              endif
+              assign full_q = other_query | append: chip_q | remove_first: '&'
+              assign href = collection.url
+              if full_q != blank
+                assign href = href | append: '?' | append: full_q
+              endif
+            -%}
+            <li>
+              <a
+                class="at-qf__chip{% if active_chip == chip %} is-active{% endif %}"
+                href="{{ href }}"
+                {% if active_chip == chip %}
+                  aria-current="true"
+                {% endif %}
+              >
+                {{- label -}}
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      {%- if section.blocks.size > 0 -%}
+        <ul class="at-qf__tiles" role="list">
+          {%- if parent != blank -%}
+            {%- liquid
+              assign full_q = carry_q | remove_first: '&'
+              assign href = parent.url
+              if full_q != blank
+                assign href = href | append: '?' | append: full_q
+              endif
+              assign is_current = false
+              if current_handle == parent.handle
+                assign is_current = true
+              endif
+            -%}
+            <li>
+              <a
+                class="at-qf__tile at-qf__tile--all{% if is_current %} is-active{% endif %}"
+                href="{{ href }}"
+                {% if is_current %}
+                  aria-current="page"
+                {% endif %}
+              >
+                <span class="at-qf__tile-art at-qf__tile-art--text" aria-hidden="true">All</span>
+                <span class="at-qf__tile-label">{{ section.settings.all_label | escape }}</span>
+              </a>
+            </li>
+          {%- endif -%}
+          {%- for block in section.blocks -%}
+            {%- assign tile_collection = block.settings.collection -%}
+            {%- if tile_collection != blank -%}
+              {%- liquid
+                assign full_q = carry_q | remove_first: '&'
+                assign href = tile_collection.url
+                if full_q != blank
+                  assign href = href | append: '?' | append: full_q
+                endif
+                assign is_current = false
+                if current_handle == tile_collection.handle
+                  assign is_current = true
+                endif
+                assign label = block.settings.label | default: tile_collection.title
+              -%}
+              <li {{ block.shopify_attributes }}>
+                <a
+                  class="at-qf__tile{% if is_current %} is-active{% endif %}"
+                  href="{{ href }}"
+                  {% if is_current %}
+                    aria-current="page"
+                  {% endif %}
+                >
+                  <span class="at-qf__tile-art">
+                    {%- render 'at-quick-filter-icon', icon: block.settings.icon -%}
+                  </span>
+                  <span class="at-qf__tile-label">{{ label | escape }}</span>
+                </a>
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </nav>
+{%- endif -%}
+
+{% stylesheet %}
+  .at-qf {
+    padding-block: 16px 4px;
+    color: #2c2c2c;
+  }
+  .at-qf__inner {
+    display: grid;
+    gap: 14px;
+  }
+  .at-qf ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .at-qf__chips,
+  .at-qf__tiles {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding-block: 2px;
+  }
+  .at-qf__chips::-webkit-scrollbar,
+  .at-qf__tiles::-webkit-scrollbar {
+    display: none;
+  }
+  .at-qf__chips > li,
+  .at-qf__tiles > li {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .at-qf__chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 18px;
+    border: 1px solid #d9cfc2;
+    border-radius: 999px;
+    background: #fff;
+    color: #2c2c2c;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .at-qf__chip:hover {
+    border-color: var(--at-qf-accent);
+  }
+  .at-qf__chip.is-active {
+    background: var(--at-qf-accent);
+    border-color: var(--at-qf-accent);
+    color: #fff;
+  }
+  .at-qf__tiles {
+    gap: 10px;
+  }
+  .at-qf__tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 96px;
+    padding: 10px 6px 8px;
+    border: 1px solid #e5ded3;
+    border-radius: 12px;
+    background: #fff;
+    color: #2c2c2c;
+    text-decoration: none;
+    text-align: center;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .at-qf__tile:hover {
+    border-color: var(--at-qf-accent);
+  }
+  .at-qf__tile.is-active {
+    border-color: var(--at-qf-accent);
+    box-shadow: inset 0 0 0 1px var(--at-qf-accent);
+    color: var(--at-qf-accent);
+  }
+  .at-qf__tile-art {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+  }
+  .at-qf__tile-art--text {
+    border-radius: 50%;
+    background: #fcf0e5;
+    font-size: 15px;
+    font-weight: 600;
+    width: 48px;
+    height: 48px;
+    margin: 4px;
+  }
+  .at-qf-icon {
+    width: 56px;
+    height: 56px;
+  }
+  .at-qf__tile-label {
+    font-size: 13px;
+    line-height: 1.2;
+    font-weight: 500;
+  }
+  .at-qf__chip:focus-visible,
+  .at-qf__tile:focus-visible {
+    outline: 2px solid var(--at-qf-accent);
+    outline-offset: 2px;
+  }
+  @media screen and (max-width: 749px) {
+    .at-qf__tile {
+      width: 84px;
+    }
+    .at-qf__tile-art,
+    .at-qf-icon {
+      width: 48px;
+      height: 48px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "AT quick filters",
+  "tag": "section",
+  "class": "at-quick-filters-section",
+  "enabled_on": {
+    "templates": ["collection"]
+  },
+  "settings": [
+    {
+      "type": "collection",
+      "id": "parent_collection",
+      "label": "Department collection",
+      "info": "The row shows on this collection and on each tile's collection."
+    },
+    {
+      "type": "text",
+      "id": "all_label",
+      "label": "All tile label",
+      "default": "All tees"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_audience",
+      "label": "Show audience chips",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "nav_label",
+      "label": "Accessible name",
+      "default": "Quick filters"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "options": [
+        { "value": "page-width", "label": "Page" },
+        { "value": "full-width", "label": "Full" }
+      ],
+      "default": "page-width"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Silhouette tile",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "tee-short-sleeve", "label": "Tee: short sleeve" },
+            { "value": "tee-long-sleeve", "label": "Tee: long sleeve" },
+            { "value": "tee-v-neck", "label": "Tee: V-neck" },
+            { "value": "tee-pocket", "label": "Tee: pocket" },
+            { "value": "tee-raglan", "label": "Tee: raglan" },
+            { "value": "tee-hooded", "label": "Tee: hooded" },
+            { "value": "tee-cropped", "label": "Tee: cropped" }
+          ],
+          "default": "tee-short-sleeve"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "info": "Defaults to the collection title."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "AT quick filters"
+    }
+  ]
+}
+{% endschema %}
