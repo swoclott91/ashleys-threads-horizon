@@ -7,35 +7,53 @@
         "preview_intro": "<p>A smooth tee for layering. A boxier tee with a firmer feel. An oversized tee with real weight. Start with the collar and sleeves, then see what the fabric and stitching do for each fit.</p>",
         "jump_label": "Jump to a section",
         "compare_jump": "Compare the tees",
-        "compare_heading": "What gives each tee its feel",
-        "compare_intro": "See how the neckband, sleeve and fabric work together. Use the on-body photos to compare where each collar and shoulder seam sits.",
+        "compare_heading": "Start with the collar and sleeve",
+        "compare_intro": "Want a neckline that sits flat and a sleeve that hangs cleanly? Look at how the neckband is attached, where the shoulder seam lands and how the sleeve edge is stitched. Then choose how much weight and room you want.",
         "collar_label": "Collar",
         "sleeve_label": "Shoulder and sleeve",
         "fabric_label": "Fabric",
-        "fit_note": "Lay a tee you already like flat and compare its chest width and length with the garment measurements. For sleeve coverage, check both sleeve length and where the shoulder seam lands.",
+        "fit_note": "In size M, Lane Seven lists 22½ inches across the chest and 27 inches in length. LAT and the 9 oz American Apparel 9001 both list 21 by 29 inches. Use the makers’ measurements as a starting point and lay a tee you like flat to compare.",
+        "reference_tee": "american-apparel-9001-unisex-super-heavyweight-tee",
+        "reference_link": "View the American Apparel 9001 reference tee",
+        "alternatives_heading": "A smoother midweight or a shorter boxy cut",
         "tees_heading": "Shop tees",
+        "tees_intro": "Choose fine jersey for layering, soft-washed cotton for a relaxed everyday fit, or heavyweight cotton for a more defined shape.",
         "sweatshirts_heading": "Shop sweatshirts",
         "caps_heading": "Shop caps",
         "sweatshirts_intro": "Look inside before you choose. French terry has a looped surface. Brushed fleece feels soft and fuzzy against the skin. Cuffs and hems matter too, especially if you push your sleeves up throughout the day.",
         "caps_intro": "Choose where you want the cap to sit and how you want it to fit around your head.",
         "care_heading": "Care for your favorites",
-        "care_body": "Start with the care label on your garment. Check the label on your cap as well, especially before soaking or washing it. When you find a fit you like, save the style and size so you can find it again."
+        "care_body": "Follow the care label on your garment. To see how a tee is wearing, lay it flat after washing and check whether the neckband lies flat, the sleeve hems sit evenly and the body still hangs straight. Check the label on your cap before soaking or washing it."
       },
       "blocks": {
-        "compare_next": {
+        "compare_lat": {
           "type": "compare",
           "settings": {
-            "product": "next-level-apparel-nl3600-adult-cotton-tee",
-            "title": "Next Level Cotton Tee",
-            "collar": "A ¾ inch 1×1 rib keeps the neckband narrow. Cotton binding supports the seam across the back neck and shoulders.",
-            "sleeve": "The regular cut keeps the sleeve closer to your shoulder. Side seams give the body a defined shape under another layer.",
-            "fabric": "The 4.3 oz jersey uses fine combed ring spun cotton. The smoother yarn and light knit make this the easiest one to tuck or layer.",
-            "link": "Shop the Next Level Cotton Tee",
+            "product": "live-tell-by-lat-6906-unisex-heavyweight-tee",
+            "title": "LAT 6906 Luxury Heavy Tee",
             "color": "Black",
-            "payoff": "Soft and light enough to layer",
-            "collar_benefit": "A slim collar that sits close",
-            "sleeve_benefit": "A regular shoulder and sleeve",
-            "fabric_benefit": "Smooth, lightweight cotton"
+            "payoff": "Soft texture and a defined shape",
+            "collar_benefit": "A pronounced crewneck edge",
+            "collar": "Heavyweight 2×2 rib binding gives the neckline a defined edge. Cotton tape covers the seam at the back of the neck.",
+            "sleeve_benefit": "Room at the shoulder, a clean sleeve edge",
+            "sleeve": "The dropped shoulder puts the seam farther down your arm. Coverstitching secures the folded sleeve hem.",
+            "fabric_benefit": "Fine texture with body",
+            "fabric": "The 7.3 oz microrib uses 100% combed ring-spun cotton. The fine ribs add texture and the weight gives the relaxed fit body."
+          }
+        },
+        "compare_lane": {
+          "type": "compare",
+          "settings": {
+            "product": "lane-seven-ls16005-urban-heavyweight-t-shirt",
+            "title": "Lane Seven LS16005 Urban Heavy Tee",
+            "color": "Black",
+            "payoff": "A shorter, wider heavyweight",
+            "collar_benefit": "A classic crewneck",
+            "collar": "A single line of topstitching follows the neckline where the neckband meets the body.",
+            "sleeve_benefit": "An easy sleeve with a defined hem",
+            "sleeve": "The boxy cut leaves room across the upper body. Two rows of stitching finish the sleeve opening and bottom hem.",
+            "fabric_benefit": "Dense cotton jersey",
+            "fabric": "Two strands are twisted together to make the yarn in this 7.66 oz combed cotton jersey. The dense knit gives the wider cut substance."
           }
         },
         "compare_shaka": {
@@ -54,20 +72,24 @@
             "fabric_benefit": "Cotton with a substantial feel"
           }
         },
-        "compare_apparel": {
-          "type": "compare",
+        "alternative_icon": {
+          "type": "fit_alternative",
           "settings": {
-            "product": "american-apparel-9001-unisex-super-heavyweight-tee",
-            "title": "American Apparel Super Heavyweight Tee",
-            "collar": "The wide 2×2 rib makes a thicker looking edge at the neckline. Tape supports the back neck and shoulders.",
-            "sleeve": "A dropped shoulder carries the seam down the arm. The roomy cut and side seams give the heavier fabric a defined silhouette.",
-            "fabric": "The 9 oz Black fabric is 80% ring spun cotton and 20% polyester. Its weight gives the oversized shape a substantial drape.",
-            "link": "View the American Apparel comparison tee",
+            "product": "district-dt106-perfect-weight-icon-tee",
+            "title": "Smooth cotton in a regular cut",
+            "label": "District DT106 Perfect Weight Icon Tee",
+            "color": "Jet Black",
+            "body": "Washed 5.6 oz combed cotton has a smooth face and sits between the lighter Next Level 3600 and the 6.1 oz Comfort Colors 1717. A 1×1 rib and back neck tape finish the collar."
+          }
+        },
+        "alternative_boxy": {
+          "type": "fit_alternative",
+          "settings": {
+            "product": "district-dt6066-women-s-heavyweight-boxy-very-important-tee",
+            "title": "A straighter boxy cut with a shorter hem",
+            "label": "District DT6066 Women’s Heavyweight Boxy Tee",
             "color": "Black",
-              "payoff": "An oversized fit with real weight",
-            "collar_benefit": "A broader, more pronounced rib",
-            "sleeve_benefit": "More room across the upper body",
-            "fabric_benefit": "The heaviest cloth of the three"
+            "body": "The dropped shoulder and modest crop change where the sleeve seam and hem land. At 6.5 oz, its combed cotton is close in weight to the 6.8 oz Next Level 7610."
           }
         },
         "style_light": {
@@ -180,9 +202,11 @@
         }
       },
       "block_order": [
-        "compare_next",
+        "compare_lat",
+        "compare_lane",
         "compare_shaka",
-        "compare_apparel",
+        "alternative_icon",
+        "alternative_boxy",
         "style_light",
         "style_washed",
         "style_shaped",

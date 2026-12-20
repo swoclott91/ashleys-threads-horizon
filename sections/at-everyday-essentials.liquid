@@ -17,6 +17,8 @@
     assign introduction = collection.description
   endif
   assign groups = 'tees,sweatshirts,caps' | split: ','
+  assign alternatives = section.blocks | where: 'type', 'fit_alternative'
+  assign reference_tee = section.settings.reference_tee
 -%}
 
 <div class="at-essentials">
@@ -83,12 +85,44 @@
                   <dd>{{ block.settings.fabric | escape }}</dd>
                 </div>
               </dl>
-              <a class="at-essentials__product-link" href="{{ item.url }}">{{ block.settings.link | escape }} <span aria-hidden="true">→</span></a>
+              {%- if block.settings.link != blank -%}
+                <a class="at-essentials__product-link" href="{{ item.url }}">{{ block.settings.link | escape }} <span aria-hidden="true">→</span></a>
+              {%- endif -%}
             </div>
           </article>
         {%- endfor -%}
       </div>
-      <p class="at-essentials__fit-note">{{ section.settings.fit_note | escape }}</p>
+      <div class="at-essentials__fit-guide">
+        <p class="at-essentials__fit-note">{{ section.settings.fit_note | escape }}</p>
+        {%- if reference_tee != blank and section.settings.reference_link != blank -%}
+          <a class="at-essentials__product-link" href="{{ reference_tee.url }}">
+            {{- section.settings.reference_link | escape }} <span aria-hidden="true">→</span>
+          </a>
+        {%- endif -%}
+      </div>
+
+      {%- if alternatives.size > 0 and section.settings.alternatives_heading != blank -%}
+        <div class="at-essentials__alternatives">
+          <h3 class="at-essentials__item-title">{{ section.settings.alternatives_heading | escape }}</h3>
+          <div class="at-essentials__alternatives-grid">
+            {%- for block in alternatives -%}
+              <article class="at-essentials__alternative" {{ block.shopify_attributes }}>
+                {%- if block.settings.product != blank -%}
+                  {%- render 'at-essentials-image',
+                    item: block.settings.product, color: block.settings.color, photo: block.settings.photo,
+                    label: block.settings.label
+                  -%}
+                {%- endif -%}
+                <div class="at-essentials__alternative-copy">
+                  <h4 class="at-essentials__alternative-title">{{ block.settings.title | escape }}</h4>
+                  <p class="at-essentials__compare-name">{{ block.settings.label | escape }}</p>
+                  <p class="at-essentials__product-copy">{{ block.settings.body | escape }}</p>
+                </div>
+              </article>
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- endif -%}
     </section>
 
     {%- for group in groups -%}
@@ -387,7 +421,49 @@
     text-underline-offset: .2em;
   }
 
-  .at-essentials__fit-note { margin-block-start: 1.3rem; }
+  .at-essentials__fit-guide {
+    margin-block-start: clamp(1rem, 3vw, 1.75rem);
+    padding: clamp(.85rem, 2vw, 1.25rem);
+    border-inline-start: 3px solid var(--ess-green);
+    background: var(--ess-paper);
+  }
+
+  .at-essentials__fit-note { max-inline-size: 82ch; margin: 0; }
+  .at-essentials__fit-guide .at-essentials__product-link { margin-block-start: .3rem; }
+  .at-essentials__alternatives { margin-block-start: clamp(1.5rem, 4vw, 2.5rem); }
+
+  .at-essentials__alternatives-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: clamp(.8rem, 2vw, 1.5rem);
+    margin-block-start: .85rem;
+  }
+
+  .at-essentials__alternative {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(.65rem, 2vw, 1.1rem);
+    padding: clamp(.75rem, 2vw, 1.1rem);
+    border: 1px solid var(--ess-line);
+    border-radius: 4px;
+  }
+
+  .at-essentials__alternative .at-essentials__media {
+    flex: 0 0 clamp(4rem, 12vw, 8rem);
+    aspect-ratio: 1;
+    border-radius: 2px;
+  }
+
+  .at-essentials__alternative-copy { min-inline-size: 0; }
+
+  .at-essentials__alternative-title {
+    margin: 0;
+    color: var(--ess-green);
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+
+  .at-essentials__alternative .at-essentials__product-copy { margin-block-end: 0; }
   .at-essentials__care { padding-block: clamp(2rem, 5vw, 4rem); }
 
   @media (max-width: 749px) {
@@ -414,7 +490,7 @@
       "collection"
     ]
   },
-  "max_blocks": 12,
+  "max_blocks": 14,
   "settings": [
     {
       "type": "text",
@@ -465,6 +541,21 @@
       "type": "textarea",
       "id": "fit_note",
       "label": "Fit guidance"
+    },
+    {
+      "type": "product",
+      "id": "reference_tee",
+      "label": "Reference Tee"
+    },
+    {
+      "type": "text",
+      "id": "reference_link",
+      "label": "Reference Link"
+    },
+    {
+      "type": "text",
+      "id": "alternatives_heading",
+      "label": "Fit Alternatives Heading"
     },
     {
       "type": "text",
@@ -572,6 +663,43 @@
           "type": "text",
           "id": "link",
           "label": "Product link label"
+        }
+      ]
+    },
+    {
+      "type": "fit_alternative",
+      "name": "Fit Alternative",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Main Benefit"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Product Name"
+        },
+        {
+          "type": "text",
+          "id": "color",
+          "label": "Photo Color"
+        },
+        {
+          "type": "image_picker",
+          "id": "photo",
+          "label": "Approved Photo"
+        },
+        {
+          "type": "textarea",
+          "id": "body",
+          "label": "Card Copy"
         }
       ]
     },
