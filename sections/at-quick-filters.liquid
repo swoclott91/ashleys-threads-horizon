@@ -40,14 +40,20 @@
         case l
           when 'unisex'
             assign v_unisex = v.value
-          when 'female'
+          when 'female', 'women', "women's"
             assign v_female = v.value
-          when 'male'
+          when 'male', 'men', "men's"
             assign v_male = v.value
         endcase
       endfor
       for v in f.active_values
         assign l = v.label | downcase
+        case l
+          when 'female', 'women', "women's"
+            assign l = 'female'
+          when 'male', 'men', "men's"
+            assign l = 'male'
+        endcase
         assign active_gender = active_gender | append: l | append: ','
       endfor
     elsif f.param_name contains 'age-group'
