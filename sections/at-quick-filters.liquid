@@ -152,6 +152,7 @@
       {%- if section.settings.show_audience and gender_param != blank -%}
         {%- liquid
           assign chips = 'unisex,female,kids,male' | split: ','
+          assign hidden_chips = section.settings.hidden_chips | downcase | replace: ' ', '' | split: ','
         -%}
         <ul class="at-qf__chips" role="list">
           {%- for chip in chips -%}
@@ -170,7 +171,7 @@
                   assign label = "Men's"
                   assign chip_q = q_male
               endcase
-              if chip_q == blank
+              if chip_q == blank or hidden_chips contains chip
                 continue
               endif
               assign is_active = false
@@ -201,10 +202,24 @@
             </li>
           {%- endfor -%}
         </ul>
+        {%- if active_chip == 'male' and section.settings.male_nudge != blank and q_unisex != blank -%}
+          {%- liquid
+            assign full_q = other_query | append: q_unisex | remove_first: '&'
+            assign nudge_href = collection.url | append: '?' | append: full_q
+          -%}
+          <p class="at-qf__nudge">
+            {{ section.settings.male_nudge | escape }}
+            <a href="{{ nudge_href }}">{{ section.settings.male_nudge_link | escape }}</a>
+          </p>
+        {%- endif -%}
       {%- endif -%}
 
       {%- if section.blocks.size > 0 -%}
-        <ul class="at-qf__tiles" role="list">
+        {%- assign text_tiles = false -%}
+        {%- if section.settings.tile_style == 'text' -%}
+          {%- assign text_tiles = true -%}
+        {%- endif -%}
+        <ul class="{% if text_tiles %}at-qf__chips at-qf__styles{% else %}at-qf__tiles{% endif %}" role="list">
           {%- for block in section.blocks -%}
             {%- assign tile_collection = block.settings.collection -%}
             {%- if tile_collection != blank -%}
@@ -224,6 +239,21 @@
                 assign label = block.settings.label | default: tile_collection.title
               -%}
               <li {{ block.shopify_attributes }}>
+                {%- if text_tiles -%}
+                  <a
+                    class="at-qf__chip at-qf__chip--style{% if is_current %} is-active{% endif %}"
+                    href="{{ href }}"
+                    {% if is_current %}
+                      aria-current="page"
+                    {% endif %}
+                  >
+                    {{- label | escape -}}
+                    {%- if is_current -%}
+                      <span class="at-qf__sr">, selected. Show {{ section.settings.all_label | escape }}</span>
+                      {%- render 'at-quick-filter-icon', icon: 'clear' -%}
+                    {%- endif -%}
+                  </a>
+                {%- else -%}
                 <a
                   class="at-qf__tile{% if is_current %} is-active{% endif %}"
                   href="{{ href }}"
@@ -250,6 +280,7 @@
                     <span class="at-qf__sr">, selected. Show {{ section.settings.all_label | escape }}</span>
                   {%- endif -%}
                 </a>
+                {%- endif -%}
               </li>
             {%- endif -%}
           {%- endfor -%}
@@ -317,6 +348,19 @@
   }
   .at-qf__tiles {
     gap: 10px;
+  }
+  .at-qf__chip--style {
+    border-radius: 8px;
+  }
+  .at-qf__nudge {
+    margin: -4px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .at-qf__nudge a {
+    color: var(--at-qf-accent);
+    font-weight: 600;
+    text-underline-offset: 3px;
   }
   .at-qf__tile {
     display: flex;
@@ -442,6 +486,35 @@
       "id": "show_audience",
       "label": "Show audience chips",
       "default": true
+    },
+    {
+      "type": "text",
+      "id": "hidden_chips",
+      "label": "Hide audience chips",
+      "info": "Comma list of unisex, female, kids, male. Hide a chip whose audience is too small to be worth a tap."
+    },
+    {
+      "type": "text",
+      "id": "male_nudge",
+      "label": "Men's chip note",
+      "info": "Shown under the chips while Men's is selected. Leave blank where men's styles rival unisex."
+    },
+    {
+      "type": "text",
+      "id": "male_nudge_link",
+      "label": "Men's chip note link",
+      "default": "Shop Unisex →"
+    },
+    {
+      "type": "select",
+      "id": "tile_style",
+      "label": "Style row",
+      "options": [
+        { "value": "icon", "label": "Icon tiles" },
+        { "value": "text", "label": "Text chips" }
+      ],
+      "default": "icon",
+      "info": "Text chips for departments without icons."
     },
     {
       "type": "text",
