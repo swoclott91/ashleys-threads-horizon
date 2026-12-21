@@ -1,6 +1,8 @@
+approved
+
 # Preview - collection quick filters
 
-Waiting for the owner: write `approved` as the first line after looking at the preview.
+Approved by the owner 2026-12-21 in the ICM quick-filter thread ("Merge it").
 
 - **Theme:** unpublished `193261273363`, "Quick filters mockup (dev + tees) 2026-12-20".
   - It holds the live `dev` theme files plus this branch's three theme files.
