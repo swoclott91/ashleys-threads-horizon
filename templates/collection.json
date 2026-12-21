@@ -321,7 +321,7 @@
       ],
       "settings": {
         "parent_collection": "t-shirts",
-        "all_label": "All tees",
+        "all_label": "all tees",
         "show_audience": true,
         "nav_label": "Quick filters",
         "section_width": "page-width"
@@ -380,7 +380,7 @@
       ],
       "settings": {
         "parent_collection": "sweatshirts-hoodies",
-        "all_label": "All sweatshirts",
+        "all_label": "all sweatshirts",
         "show_audience": true,
         "nav_label": "Quick filters",
         "section_width": "page-width"
@@ -457,7 +457,7 @@
       ],
       "settings": {
         "parent_collection": "hats",
-        "all_label": "All hats",
+        "all_label": "all hats",
         "show_audience": false,
         "nav_label": "Quick filters",
         "section_width": "page-width"

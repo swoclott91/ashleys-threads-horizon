@@ -151,15 +151,12 @@
     <div class="at-qf__inner">
       {%- if section.settings.show_audience and gender_param != blank -%}
         {%- liquid
-          assign chips = 'all,unisex,female,kids,male' | split: ','
+          assign chips = 'unisex,female,kids,male' | split: ','
         -%}
         <ul class="at-qf__chips" role="list">
           {%- for chip in chips -%}
             {%- liquid
               case chip
-                when 'all'
-                  assign label = 'All'
-                  assign chip_q = ''
                 when 'unisex'
                   assign label = 'Unisex'
                   assign chip_q = q_unisex
@@ -173,8 +170,13 @@
                   assign label = "Men's"
                   assign chip_q = q_male
               endcase
-              if chip != 'all' and chip_q == blank
+              if chip_q == blank
                 continue
+              endif
+              assign is_active = false
+              if active_chip == chip
+                assign is_active = true
+                assign chip_q = ''
               endif
               assign full_q = other_query | append: chip_q | remove_first: '&'
               assign href = collection.url
@@ -184,13 +186,17 @@
             -%}
             <li>
               <a
-                class="at-qf__chip{% if active_chip == chip %} is-active{% endif %}"
+                class="at-qf__chip{% if is_active %} is-active{% endif %}"
                 href="{{ href }}"
-                {% if active_chip == chip %}
+                {% if is_active %}
                   aria-current="true"
                 {% endif %}
               >
                 {{- label -}}
+                {%- if is_active -%}
+                  <span class="at-qf__sr">, selected. Remove filter</span>
+                  {%- render 'at-quick-filter-icon', icon: 'clear' -%}
+                {%- endif -%}
               </a>
             </li>
           {%- endfor -%}
@@ -199,43 +205,21 @@
 
       {%- if section.blocks.size > 0 -%}
         <ul class="at-qf__tiles" role="list">
-          {%- if parent != blank -%}
-            {%- liquid
-              assign full_q = carry_q | remove_first: '&'
-              assign href = parent.url
-              if full_q != blank
-                assign href = href | append: '?' | append: full_q
-              endif
-              assign is_current = false
-              if current_handle == parent.handle
-                assign is_current = true
-              endif
-            -%}
-            <li>
-              <a
-                class="at-qf__tile at-qf__tile--all{% if is_current %} is-active{% endif %}"
-                href="{{ href }}"
-                {% if is_current %}
-                  aria-current="page"
-                {% endif %}
-              >
-                <span class="at-qf__tile-art at-qf__tile-art--text" aria-hidden="true">All</span>
-                <span class="at-qf__tile-label">{{ section.settings.all_label | escape }}</span>
-              </a>
-            </li>
-          {%- endif -%}
           {%- for block in section.blocks -%}
             {%- assign tile_collection = block.settings.collection -%}
             {%- if tile_collection != blank -%}
               {%- liquid
-                assign full_q = carry_q | remove_first: '&'
-                assign href = tile_collection.url
-                if full_q != blank
-                  assign href = href | append: '?' | append: full_q
-                endif
                 assign is_current = false
                 if current_handle == tile_collection.handle
                   assign is_current = true
+                endif
+                assign full_q = carry_q | remove_first: '&'
+                assign href = tile_collection.url
+                if is_current and parent != blank
+                  assign href = parent.url
+                endif
+                if full_q != blank
+                  assign href = href | append: '?' | append: full_q
                 endif
                 assign label = block.settings.label | default: tile_collection.title
               -%}
@@ -247,6 +231,11 @@
                     aria-current="page"
                   {% endif %}
                 >
+                  {%- if is_current -%}
+                    <span class="at-qf__tile-clear">
+                      {%- render 'at-quick-filter-icon', icon: 'clear' -%}
+                    </span>
+                  {%- endif -%}
                   {%- if block.settings.icon == 'none' -%}
                     <span class="at-qf__tile-art at-qf__tile-art--placeholder" aria-hidden="true">
                       {{- label | slice: 0 -}}
@@ -257,6 +246,9 @@
                     </span>
                   {%- endif -%}
                   <span class="at-qf__tile-label">{{ label | escape }}</span>
+                  {%- if is_current -%}
+                    <span class="at-qf__sr">, selected. Show {{ section.settings.all_label | escape }}</span>
+                  {%- endif -%}
                 </a>
               </li>
             {%- endif -%}
@@ -355,14 +347,37 @@
     width: 56px;
     height: 56px;
   }
-  .at-qf__tile-art--text {
+  .at-qf__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .at-qf__chip .at-qf-clear {
+    width: 14px;
+    height: 14px;
+    margin-inline: 8px -4px;
+  }
+  .at-qf__tile {
+    position: relative;
+  }
+  .at-qf__tile-clear {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
-    background: #fcf0e5;
-    font-size: 15px;
-    font-weight: 600;
-    width: 48px;
-    height: 48px;
-    margin: 4px;
+    background: var(--at-qf-accent);
+    color: #fff;
+  }
+  .at-qf__tile-clear .at-qf-clear {
+    width: 10px;
+    height: 10px;
   }
   .at-qf__tile-art--placeholder {
     width: 48px;
@@ -418,8 +433,9 @@
     {
       "type": "text",
       "id": "all_label",
-      "label": "All tile label",
-      "default": "All tees"
+      "label": "Department name",
+      "info": "Read by screen readers on a selected tile, as in \"Show all tees\".",
+      "default": "all tees"
     },
     {
       "type": "checkbox",
