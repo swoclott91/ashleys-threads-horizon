@@ -12,6 +12,10 @@ Built on branch `claude/quick-filters-wave-2` (from `dev` at 2e39207). Previewed
 - **Men's chip note, and its link text:** shown under the chips while Men's is selected. The link goes to Unisex and keeps any other filters. Blank means no note.
 - **Style row:** `icon` tiles (as now) or `text` chips for departments without icons. Text chips use a squarer pill, and the selected one shows the same × as the icon tiles.
 
+**Fix: keep in sync with the filter drawer** (found by the owner on the live site, 2026-12-21).
+- **The problem:** the drawer updates the grid and the URL without a page load, so the chip and tile links kept the filters from page load. Tapping a chip after using the drawer dropped the drawer's filter, and the chips didn't show an audience picked in the drawer.
+- **The fix:** the section listens for the drawer's `shopify:collection:update` event and the browser's back and forward, then re-renders itself from the new URL through the Section Rendering API. That's a small `{% javascript %}` block in the section; no Horizon file changes.
+
 `templates/collection.json`:
 
 | Department | Audience row | Style row | Men's note |
@@ -39,10 +43,13 @@ On the preview theme, at desktop and phone width:
 3. **Tank Tops:** Unisex, Women's and Kids, with no Men's and no style row.
 4. **Sweaters & Cardigans:** Sweaters and Cardigans text chips and no audience row. On Cardigans, Cardigans is selected.
 5. **Shirts and every other collection** show no quick filters.
-6. **Phones:** rows scroll sideways and the note wraps without overflowing.
-7. **Code checks:** Theme Check is clean on the section file, and the live files match git after the merge.
+6. **Drawer, then quick filter:**
+   - Pick a drawer filter, for example a category, then tap Women's. The page keeps the category and adds Women's.
+   - Tick Women in the drawer: the Women's chip shows as selected. Untick it: the chip clears.
+7. **Phones:** rows scroll sideways and the note wraps without overflowing.
+8. **Code checks:** Theme Check is clean on the section file, and the live files match git after the merge.
 
-Checked on the preview on 2026-12-21: items 1 to 6 pass.
+Checked on the preview on 2026-12-21: items 1 to 7 pass.
 
 ## Next waves, not in this change
 

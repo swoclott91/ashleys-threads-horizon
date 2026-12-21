@@ -145,6 +145,7 @@
 {%- if show -%}
   <nav
     class="at-qf section section--{{ section.settings.section_width }}"
+    data-section-id="{{ section.id }}"
     aria-label="{{ section.settings.nav_label | escape }}"
     style="--at-qf-accent: {{ settings.color_palette.color5 | default: '#243e34' }};"
   >
@@ -289,6 +290,37 @@
     </div>
   </nav>
 {%- endif -%}
+
+{% javascript %}
+  // The filter drawer updates the product grid and the URL without reloading the page,
+  // so the chip and tile links (built on the server) would keep the old filters.
+  // Re-render this section from the new URL whenever the drawer updates the collection.
+  (() => {
+    if (window.atQuickFiltersSync) return;
+    window.atQuickFiltersSync = true;
+    let controller;
+    const refresh = async () => {
+      const navs = document.querySelectorAll('nav.at-qf[data-section-id]');
+      if (!navs.length) return;
+      controller?.abort();
+      controller = new AbortController();
+      const { signal } = controller;
+      for (const nav of navs) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('section_id', nav.dataset.sectionId);
+        try {
+          const html = await fetch(url, { signal }).then((response) => response.text());
+          const fresh = new DOMParser().parseFromString(html, 'text/html').querySelector('nav.at-qf');
+          if (fresh && nav.isConnected) nav.replaceWith(fresh);
+        } catch (error) {
+          if (error.name !== 'AbortError') console.warn('AT quick filters: refresh failed', error);
+        }
+      }
+    };
+    document.addEventListener('shopify:collection:update', refresh);
+    window.addEventListener('popstate', refresh);
+  })();
+{% endjavascript %}
 
 {% stylesheet %}
   .at-qf {

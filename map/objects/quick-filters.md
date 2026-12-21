@@ -19,6 +19,7 @@
   - Tapping the chip clears the audience and keeps the page.
   - Tapping the tile goes to the department collection and keeps the audience.
   - Screen readers hear "selected. Remove filter" on the chip and "selected. Show {department name}" on the tile.
+- **Filter drawer:** the drawer updates the grid without a page load. The section listens for `shopify:collection:update` and `popstate` and re-renders itself from the current URL, so chip and tile links keep drawer filters and the selected chip follows the drawer.
 - **Icons:** the [icon snippet](../../snippets/at-quick-filter-icon.liquid) holds the owner-drawn SVGs, keyed by name (`tee-*`, `hoodie`, `sweat-*`, `hat-*`, plus `clear`).
   - To add an icon: 64×64 viewBox, fills changed to `currentColor`, `width`/`height` removed, and `class="at-qf-icon" aria-hidden="true" focusable="false"` added.
   - Prefix every `id` (and its `url(#…)` references) with the icon key.
