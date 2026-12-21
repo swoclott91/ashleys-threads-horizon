@@ -334,7 +334,7 @@
           "type": "tile",
           "settings": {
             "collection": "hoodies",
-            "icon": "none",
+            "icon": "hoodie",
             "label": "Hoodie"
           }
         },
@@ -342,7 +342,7 @@
           "type": "tile",
           "settings": {
             "collection": "crewneck-sweatshirts",
-            "icon": "none",
+            "icon": "sweat-crewneck",
             "label": "Crewneck"
           }
         },
@@ -350,7 +350,7 @@
           "type": "tile",
           "settings": {
             "collection": "quarter-zip-sweatshirts",
-            "icon": "none",
+            "icon": "sweat-quarter-zip",
             "label": "Quarter-Zip"
           }
         },
@@ -358,7 +358,7 @@
           "type": "tile",
           "settings": {
             "collection": "zip-up-sweatshirts",
-            "icon": "none",
+            "icon": "sweat-full-zip",
             "label": "Full-Zip"
           }
         },
@@ -366,7 +366,7 @@
           "type": "tile",
           "settings": {
             "collection": "cropped-sweatshirts",
-            "icon": "none",
+            "icon": "sweat-cropped",
             "label": "Cropped"
           }
         }
@@ -393,7 +393,7 @@
           "type": "tile",
           "settings": {
             "collection": "baseball-caps",
-            "icon": "none",
+            "icon": "hat-baseball",
             "label": "Baseball"
           }
         },
@@ -401,7 +401,7 @@
           "type": "tile",
           "settings": {
             "collection": "beanies",
-            "icon": "none",
+            "icon": "hat-beanie",
             "label": "Beanie"
           }
         },
@@ -409,7 +409,7 @@
           "type": "tile",
           "settings": {
             "collection": "trucker-hats",
-            "icon": "none",
+            "icon": "hat-trucker",
             "label": "Trucker"
           }
         },
@@ -417,7 +417,7 @@
           "type": "tile",
           "settings": {
             "collection": "rope-hats",
-            "icon": "none",
+            "icon": "hat-rope",
             "label": "Rope"
           }
         },
@@ -425,7 +425,7 @@
           "type": "tile",
           "settings": {
             "collection": "protection-sun-hats",
-            "icon": "none",
+            "icon": "hat-sun",
             "label": "Sun Hat"
           }
         },
@@ -433,7 +433,7 @@
           "type": "tile",
           "settings": {
             "collection": "bucket-hats",
-            "icon": "none",
+            "icon": "hat-bucket",
             "label": "Bucket"
           }
         },
@@ -441,7 +441,7 @@
           "type": "tile",
           "settings": {
             "collection": "visors",
-            "icon": "none",
+            "icon": "hat-visor",
             "label": "Visor"
           }
         }
