@@ -12,11 +12,14 @@
   - Other active filters and a non-default sort are kept.
   - A chip whose value the collection doesn't have is not shown.
   - Turn the row off when one audience covers nearly everything; Hats is off because 769 of 813 are unisex.
-- **Tiles:** each links to its collection and keeps the active audience.
+- **Hiding chips:** "Hide audience chips" takes a comma list (`unisex`, `female`, `kids`, `male`) for an audience too small to be worth a tap. Tank Tops hides `male`.
+- **Men's note:** shown under the chips while Men's is selected, with a link to Unisex that keeps other filters. Set it only where unisex clearly outnumbers men's (T-Shirts, Sweatshirts); leave it blank where men's rivals unisex (Polos).
+- **Tiles:** each links to its collection and keeps the active audience. "Style row" is `icon` tiles or `text` chips; text is for departments without drawn icons (Polos, Sweaters & Cardigans).
 - **Clearing a choice:** there is no "All" control. The selected chip or tile shows an ×.
   - Tapping the chip clears the audience and keeps the page.
   - Tapping the tile goes to the department collection and keeps the audience.
   - Screen readers hear "selected. Remove filter" on the chip and "selected. Show {department name}" on the tile.
+- **Filter drawer:** the drawer updates the grid without a page load. The section listens for `shopify:collection:update` and `popstate` and re-renders itself from the current URL, so chip and tile links keep drawer filters and the selected chip follows the drawer.
 - **Icons:** the [icon snippet](../../snippets/at-quick-filter-icon.liquid) holds the owner-drawn SVGs, keyed by name (`tee-*`, `hoodie`, `sweat-*`, `hat-*`, plus `clear`).
   - To add an icon: 64×64 viewBox, fills changed to `currentColor`, `width`/`height` removed, and `class="at-qf-icon" aria-hidden="true" focusable="false"` added.
   - Prefix every `id` (and its `url(#…)` references) with the icon key.
