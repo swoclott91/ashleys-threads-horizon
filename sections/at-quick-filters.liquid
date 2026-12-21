@@ -247,9 +247,15 @@
                     aria-current="page"
                   {% endif %}
                 >
-                  <span class="at-qf__tile-art">
-                    {%- render 'at-quick-filter-icon', icon: block.settings.icon -%}
-                  </span>
+                  {%- if block.settings.icon == 'none' -%}
+                    <span class="at-qf__tile-art at-qf__tile-art--placeholder" aria-hidden="true">
+                      {{- label | slice: 0 -}}
+                    </span>
+                  {%- else -%}
+                    <span class="at-qf__tile-art">
+                      {%- render 'at-quick-filter-icon', icon: block.settings.icon -%}
+                    </span>
+                  {%- endif -%}
                   <span class="at-qf__tile-label">{{ label | escape }}</span>
                 </a>
               </li>
@@ -358,6 +364,16 @@
     height: 48px;
     margin: 4px;
   }
+  .at-qf__tile-art--placeholder {
+    width: 48px;
+    height: 48px;
+    margin: 4px;
+    border: 1.5px dashed #bbb1a4;
+    border-radius: 10px;
+    color: #8a8076;
+    font-size: 18px;
+    font-weight: 600;
+  }
   .at-qf-icon {
     width: 56px;
     height: 56px;
@@ -449,7 +465,8 @@
             { "value": "tee-pocket", "label": "Tee: pocket" },
             { "value": "tee-raglan", "label": "Tee: raglan" },
             { "value": "tee-hooded", "label": "Tee: hooded" },
-            { "value": "tee-cropped", "label": "Tee: cropped" }
+            { "value": "tee-cropped", "label": "Tee: cropped" },
+            { "value": "none", "label": "No icon yet (placeholder)" }
           ],
           "default": "tee-short-sleeve"
         },

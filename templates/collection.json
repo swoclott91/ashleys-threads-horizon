@@ -326,12 +326,150 @@
         "nav_label": "Quick filters",
         "section_width": "page-width"
       }
+    },
+    "at_quick_filters_sweatshirts": {
+      "type": "at-quick-filters",
+      "blocks": {
+        "tile_hoodie": {
+          "type": "tile",
+          "settings": {
+            "collection": "hoodies",
+            "icon": "none",
+            "label": "Hoodie"
+          }
+        },
+        "tile_crewneck": {
+          "type": "tile",
+          "settings": {
+            "collection": "crewneck-sweatshirts",
+            "icon": "none",
+            "label": "Crewneck"
+          }
+        },
+        "tile_quarter_zip": {
+          "type": "tile",
+          "settings": {
+            "collection": "quarter-zip-sweatshirts",
+            "icon": "none",
+            "label": "Quarter-Zip"
+          }
+        },
+        "tile_full_zip": {
+          "type": "tile",
+          "settings": {
+            "collection": "zip-up-sweatshirts",
+            "icon": "none",
+            "label": "Full-Zip"
+          }
+        },
+        "tile_cropped": {
+          "type": "tile",
+          "settings": {
+            "collection": "cropped-sweatshirts",
+            "icon": "none",
+            "label": "Cropped"
+          }
+        }
+      },
+      "block_order": [
+        "tile_hoodie",
+        "tile_crewneck",
+        "tile_quarter_zip",
+        "tile_full_zip",
+        "tile_cropped"
+      ],
+      "settings": {
+        "parent_collection": "sweatshirts-hoodies",
+        "all_label": "All sweatshirts",
+        "show_audience": true,
+        "nav_label": "Quick filters",
+        "section_width": "page-width"
+      }
+    },
+    "at_quick_filters_hats": {
+      "type": "at-quick-filters",
+      "blocks": {
+        "tile_baseball": {
+          "type": "tile",
+          "settings": {
+            "collection": "baseball-caps",
+            "icon": "none",
+            "label": "Baseball"
+          }
+        },
+        "tile_beanie": {
+          "type": "tile",
+          "settings": {
+            "collection": "beanies",
+            "icon": "none",
+            "label": "Beanie"
+          }
+        },
+        "tile_trucker": {
+          "type": "tile",
+          "settings": {
+            "collection": "trucker-hats",
+            "icon": "none",
+            "label": "Trucker"
+          }
+        },
+        "tile_rope": {
+          "type": "tile",
+          "settings": {
+            "collection": "rope-hats",
+            "icon": "none",
+            "label": "Rope"
+          }
+        },
+        "tile_sun": {
+          "type": "tile",
+          "settings": {
+            "collection": "protection-sun-hats",
+            "icon": "none",
+            "label": "Sun Hat"
+          }
+        },
+        "tile_bucket": {
+          "type": "tile",
+          "settings": {
+            "collection": "bucket-hats",
+            "icon": "none",
+            "label": "Bucket"
+          }
+        },
+        "tile_visor": {
+          "type": "tile",
+          "settings": {
+            "collection": "visors",
+            "icon": "none",
+            "label": "Visor"
+          }
+        }
+      },
+      "block_order": [
+        "tile_baseball",
+        "tile_beanie",
+        "tile_trucker",
+        "tile_rope",
+        "tile_sun",
+        "tile_bucket",
+        "tile_visor"
+      ],
+      "settings": {
+        "parent_collection": "hats",
+        "all_label": "All hats",
+        "show_audience": false,
+        "nav_label": "Quick filters",
+        "section_width": "page-width"
+      }
     }
   },
   "order": [
     "at_breadcrumbs",
     "section",
     "at_quick_filters",
+    "at_quick_filters_sweatshirts",
+    "at_quick_filters_hats",
     "main"
   ]
 }
