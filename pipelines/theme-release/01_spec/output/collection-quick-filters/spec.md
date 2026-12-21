@@ -1,6 +1,8 @@
+approved
+
 # Spec - visual quick filters on the department collection pages
 
-Request: [request.md](request.md). Status: waiting for the owner. Write `approved` as the first line to let 02_build start.
+Request: [request.md](request.md). Approved by the owner 2026-12-21 in the ICM quick-filter thread ("approved, go with your recommendations"): every row in "Decisions for the owner" takes the recommendation in bold.
 
 The mockup is built and was previewed on unpublished theme `193261273363` ("Quick filters mockup (dev + tees) 2026-12-20"), from branch `claude/quick-filters-mockup` (cut from `dev` at 11c15ea; `dev` had not moved on 2026-12-21). The build stage turns that branch into the PR.
 
