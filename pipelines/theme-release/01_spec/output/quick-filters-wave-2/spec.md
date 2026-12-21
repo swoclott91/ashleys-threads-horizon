@@ -1,6 +1,8 @@
+approved
+
 # Spec - quick filters wave 2: Men's note and text-row departments
 
-Request: [request.md](request.md). Status: waiting for the owner. Write `approved` as the first line to let 02_build start.
+Request: [request.md](request.md). Approved by the owner 2026-12-21 in the ICM quick-filter thread ("Approve the spec"), including the drawer sync fix.
 
 Built on branch `claude/quick-filters-wave-2` (from `dev` at 2e39207). Previewed on unpublished theme `193261273363`. Feature card: [quick-filters](../../../../../map/objects/quick-filters.md).
 
@@ -23,7 +25,7 @@ Built on branch `claude/quick-filters-wave-2` (from `dev` at 2e39207). Previewed
 | T-Shirts (existing) | as is | as is | "Our unisex tees fit men too, with many more styles to choose from. Shop Unisex →" |
 | Sweatshirts (existing) | as is | as is | "Our unisex sweatshirts fit men too, with many more styles to choose from. Shop Unisex →" |
 | Hats (existing) | off | as is | none |
-| Polos `polos` | on | text: Short Sleeve (`short-sleeve-polos`), Long Sleeve (`long-sleeve-polos`) | none: men's (152 shown) rivals unisex (156) |
+| Polos `polos` | on | text: Short Sleeve (`short-sleeve-polos`, 643 after the Linnaeus fill), Long Sleeve (`long-sleeve-polos`, 56) | none: men's (152 shown) rivals unisex (156) |
 | Tank Tops `tank-tops` | on, without Men's (13 shown) | none: only Racerback has 20 or more | none |
 | Sweaters & Cardigans `sweaters-cardigans` | off: 31 of 46 are women's, 2 unisex | text: Sweaters (`sweaters`), Cardigans (`cardigans`) | none |
 
