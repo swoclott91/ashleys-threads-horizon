@@ -1,6 +1,8 @@
+approved
+
 # Spec - quick filters styled as part of the theme
 
-Request: [request.md](request.md). Waiting for the owner's approval.
+Request: [request.md](request.md). Approved by the owner 2026-12-21 in the ICM quick-filter thread ("Approve the spec").
 
 To be built on branch `claude/quick-filters-style`, cut from `dev` at 3c6319a. Feature card: [quick-filters](../../../../../map/objects/quick-filters.md). No Horizon core files change. Only the `{% stylesheet %}` in `sections/at-quick-filters.liquid` changes; the markup, settings and behaviour stay as they are.
 

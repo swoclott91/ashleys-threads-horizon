@@ -413,14 +413,26 @@
 {% endjavascript %}
 
 {% stylesheet %}
+  /* Styled from the theme's own vocabulary: chips take the product card's tan fill and border, selection takes the
+     green tint used by the price-tier and active-filter pills, and the style row is an icon strip with an underline. */
   .at-qf {
-    padding-block: 16px 4px;
+    --at-qf-card: rgb(245 228 212);
+    --at-qf-line: rgb(152 123 99 / 0.28);
+    --at-qf-line-strong: rgb(152 123 99 / 0.55);
+    --at-qf-tint: color-mix(in srgb, var(--at-qf-accent) 9%, transparent);
+    padding-block: 8px 0;
     color: #2c2c2c;
   }
   .at-qf__inner {
     display: grid;
-    gap: 14px;
+    gap: 10px;
     min-width: 0;
+  }
+  @media screen and (min-width: 750px) {
+    /* Start in line with the product grid: the vertical filter sidebar takes 3 of the page's 12 columns. */
+    body:has(.facets-block-wrapper--vertical) .at-qf__inner {
+      margin-inline-start: 25%;
+    }
   }
   .at-qf ul {
     list-style: none;
@@ -430,7 +442,7 @@
   .at-qf__chips,
   .at-qf__tiles {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     overflow-x: auto;
     scroll-snap-type: x proximity;
     scrollbar-width: none;
@@ -448,13 +460,13 @@
   .at-qf__chip {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    padding-inline: 18px;
-    border: 1px solid #d9cfc2;
-    border-radius: 999px;
-    background: #fff;
+    min-height: 36px;
+    padding-inline: 14px;
+    border: 1px solid var(--at-qf-line);
+    border-radius: 6px;
+    background: var(--at-qf-card);
     color: #2c2c2c;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
@@ -464,18 +476,12 @@
     border-color: var(--at-qf-accent);
   }
   .at-qf__chip.is-active {
-    background: var(--at-qf-accent);
+    background: var(--at-qf-tint);
     border-color: var(--at-qf-accent);
-    color: #fff;
-  }
-  .at-qf__tiles {
-    gap: 10px;
-  }
-  .at-qf__chip--style {
-    border-radius: 8px;
+    color: var(--at-qf-accent);
   }
   .at-qf__nudge {
-    margin: -4px 0 0;
+    margin: -2px 0 0;
     font-size: 14px;
     line-height: 1.4;
   }
@@ -484,27 +490,30 @@
     font-weight: 600;
     text-underline-offset: 3px;
   }
+  .at-qf__tiles {
+    gap: 4px;
+    border-bottom: 1px solid var(--at-qf-line);
+    padding-block-end: 0;
+  }
   .at-qf__tile {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     width: 96px;
-    padding: 10px 6px 8px;
-    border: 1px solid #e5ded3;
-    border-radius: 12px;
-    background: #fff;
+    padding: 6px 4px 8px;
+    border-bottom: 2px solid transparent;
     color: #2c2c2c;
     text-decoration: none;
     text-align: center;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    transition: border-color 0.15s, color 0.15s;
   }
   .at-qf__tile:hover {
-    border-color: var(--at-qf-accent);
+    border-bottom-color: var(--at-qf-line-strong);
   }
   .at-qf__tile.is-active {
-    border-color: var(--at-qf-accent);
-    box-shadow: inset 0 0 0 1px var(--at-qf-accent);
+    border-bottom-color: var(--at-qf-accent);
     color: var(--at-qf-accent);
   }
   .at-qf__tile-art {
@@ -526,13 +535,10 @@
     height: 14px;
     margin-inline: 8px -4px;
   }
-  .at-qf__tile {
-    position: relative;
-  }
   .at-qf__tile-clear {
     position: absolute;
-    top: 5px;
-    right: 5px;
+    top: 2px;
+    right: 12px;
     display: grid;
     place-items: center;
     width: 20px;
@@ -572,6 +578,10 @@
   @media screen and (max-width: 749px) {
     .at-qf__tile {
       width: 84px;
+      padding-block: 4px 6px;
+    }
+    .at-qf__tile-clear {
+      right: 8px;
     }
     .at-qf__tile-art,
     .at-qf-icon {
