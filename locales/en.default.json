@@ -425,6 +425,13 @@
       "terms_hold": "Your terms are on hold. Contact us before ordering on terms."
     }
   },
+  "at_collection_header": {
+    "brands": "Brands",
+    "count": {
+      "one": "{{ count }} style",
+      "other": "{{ count }} styles"
+    }
+  },
   "at_price": {
     "percent_off": "{{ percent }}% off",
     "per_piece": "{{ price }} per piece"

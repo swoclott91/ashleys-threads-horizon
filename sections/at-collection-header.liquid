@@ -1,0 +1,320 @@
+{%- comment -%}
+  AT CUSTOM: compact collection header (2026-12-22).
+  Breadcrumb, brand logo tile, H1 and (on phones) the style count, in one slim block. On desktop pages with the
+  filter sidebar and a quick-filter row, it shares the quick filters' row: the header takes the sidebar's column
+  and the quick filters the grid's column (CSS grid on #MainContent, below). Elsewhere it spans the page.
+  Spec: pipelines/theme-release/01_spec/output/collection-header/spec.md. Card: map/objects/collection-header.md.
+{%- endcomment -%}
+
+{%- liquid
+  assign is_brand = false
+  if collection.template_suffix == 'brand'
+    assign is_brand = true
+  endif
+
+  assign logo = nil
+  if is_brand
+    assign brand = collection.metafields.custom.brand.value
+    if brand != blank
+      assign logo = brand.logo.value
+    endif
+  endif
+
+  assign trail = ''
+  if section.settings.show_breadcrumb
+    capture trail
+      render 'at-breadcrumbs', collection: collection, page_type: 'collection', shop: shop, use_attributes: false
+    endcapture
+    assign trail = trail | strip
+  endif
+
+  assign count = collection.products_count
+-%}
+
+<div
+  class="at-ch section section--{{ section.settings.section_width }} spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+  data-section-id="{{ section.id }}"
+>
+  <div class="at-ch__inner">
+    {%- if section.settings.show_breadcrumb -%}
+      {%- if trail != blank -%}
+        <nav class="at-ch__crumbs at-breadcrumbs" aria-label="{{ 'accessibility.at_breadcrumbs' | t | escape }}">
+          {{ trail }}
+          <span class="at-ch__current" aria-current="page"><span aria-hidden="true">›</span> {{ collection.title | escape }}</span>
+        </nav>
+      {%- elsif is_brand -%}
+        <nav class="at-ch__crumbs at-breadcrumbs" aria-label="{{ 'accessibility.at_breadcrumbs' | t | escape }}">
+          <ol class="at-breadcrumbs__list" role="list">
+            <li class="at-breadcrumbs__item at-breadcrumbs__item--parent">
+              <a class="at-breadcrumbs__link" href="{{ section.settings.brands_url | default: '/pages/brands' }}">
+                <span class="at-breadcrumbs__back" aria-hidden="true">‹</span>
+                <span class="at-breadcrumbs__label">{{ 'at_collection_header.brands' | t }}</span>
+              </a>
+            </li>
+          </ol>
+          <span class="at-ch__current" aria-current="page"><span aria-hidden="true">›</span> {{ collection.title | escape }}</span>
+        </nav>
+      {%- endif -%}
+    {%- endif -%}
+
+    <div class="at-ch__row">
+      {%- if logo != blank -%}
+        <span class="at-ch__logo">
+          {{- logo | image_url: width: 300 | image_tag: alt: '', loading: 'eager', sizes: '132px', widths: '150, 300' -}}
+        </span>
+      {%- endif -%}
+      <div class="at-ch__titles">
+        <h1 class="at-ch__title">{{ collection.title | escape }}</h1>
+        <p class="at-ch__count" data-at-ch-count>
+          {{- 'at_collection_header.count' | t: count: count -}}
+        </p>
+      </div>
+    </div>
+
+    {%- unless is_brand -%}
+      {%- if collection.description != blank -%}
+        <div class="at-ch__description rte">{{ collection.description }}</div>
+      {%- endif -%}
+    {%- endunless -%}
+  </div>
+</div>
+
+{% javascript %}
+  // The filter drawer changes the results without a page load. Keep the phone count in step by re-reading this
+  // section from the new URL, the same way the quick filters refresh.
+  (() => {
+    if (window.atCollectionHeaderSync) return;
+    window.atCollectionHeaderSync = true;
+    let controller;
+    const refresh = async () => {
+      const header = document.querySelector('.at-ch[data-section-id]');
+      const count = header?.querySelector('[data-at-ch-count]');
+      if (!count) return;
+      controller?.abort();
+      controller = new AbortController();
+      const url = new URL(window.location.href);
+      url.searchParams.set('section_id', header.dataset.sectionId);
+      try {
+        const html = await fetch(url, { signal: controller.signal }).then((response) => response.text());
+        const fresh = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-at-ch-count]');
+        if (fresh && count.isConnected) count.textContent = fresh.textContent;
+      } catch (error) {
+        if (error.name !== 'AbortError') console.warn('AT collection header: refresh failed', error);
+      }
+    };
+    document.addEventListener('shopify:collection:update', refresh);
+    window.addEventListener('popstate', refresh);
+  })();
+{% endjavascript %}
+
+{% stylesheet %}
+  /* Fonts and colours follow the quick filters: Archivo title, DM Sans text, brand green links, soft brown line. */
+  .at-ch {
+    --at-ch-line: rgb(152 123 99 / 0.28);
+    --at-ch-green: rgb(34 69 54);
+    padding-block: var(--padding-block-start) var(--padding-block-end);
+    color: #2c2c2c;
+  }
+  .at-ch__inner {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .at-ch__crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+    font-family: var(--font-body--family);
+    font-size: 14px;
+    color: var(--at-ch-green);
+  }
+  .at-ch .at-breadcrumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .at-ch .at-breadcrumbs__item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .at-ch .at-breadcrumbs__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .at-ch .at-breadcrumbs__link:focus-visible {
+    outline: 2px solid var(--at-ch-green);
+    outline-offset: 2px;
+  }
+  .at-ch .at-breadcrumbs__back {
+    display: none;
+  }
+  .at-ch__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .at-ch__logo {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 48px;
+    width: 132px;
+    padding: 5px 10px;
+    background: #fff;
+    border: 1px solid var(--at-ch-line);
+    border-radius: 8px;
+  }
+  .at-ch__logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .at-ch__titles {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .at-ch__title {
+    margin: 0;
+    font-family: Archivo, var(--font-heading--family), sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 1.1;
+    letter-spacing: normal;
+    text-transform: none;
+    color: #212121;
+    overflow-wrap: break-word;
+  }
+  .at-ch__count {
+    margin: 0;
+    font-family: var(--font-body--family);
+    font-size: 14px;
+    color: rgb(44 44 44 / 0.75);
+  }
+  .at-ch__description {
+    max-width: 70ch;
+    margin-block-start: 4px;
+    font-size: 15px;
+  }
+  .at-ch__description > :first-child {
+    margin-block-start: 0;
+  }
+  .at-ch__description > :last-child {
+    margin-block-end: 0;
+  }
+
+  @media screen and (min-width: 750px) {
+    /* Desktop shows the trail and the page you are on; the count is already in the toolbar. */
+    .at-ch {
+      padding-block: 16px 12px;
+    }
+    .at-ch__current {
+      display: inline-flex;
+      gap: 6px;
+      color: rgb(44 44 44 / 0.7);
+    }
+    .at-ch__count {
+      display: none;
+    }
+
+    /* Share the quick filters' row: the sidebar's 3 of 12 columns for the header, the grid's 9 for the filters. */
+    #MainContent:has(> .at-collection-header-wrapper):has(.at-qf:not([hidden])):has(.facets-block-wrapper--vertical) {
+      --at-ch-content: min(var(--page-width) - var(--page-margin) * 2, 100% - var(--page-margin) * 2);
+      display: grid;
+      grid-template-columns:
+        minmax(var(--page-margin), 1fr)
+        calc(var(--at-ch-content) * 0.25)
+        calc(var(--at-ch-content) * 0.75)
+        minmax(var(--page-margin), 1fr);
+      align-content: start;
+    }
+    #MainContent:has(> .at-collection-header-wrapper):has(.at-qf:not([hidden])):has(.facets-block-wrapper--vertical) > .shopify-section {
+      grid-column: 1 / -1;
+    }
+    #MainContent:has(> .at-collection-header-wrapper):has(.at-qf:not([hidden])):has(.facets-block-wrapper--vertical) > .at-collection-header-wrapper {
+      grid-column: 2;
+    }
+    #MainContent:has(> .at-collection-header-wrapper):has(.at-qf:not([hidden])):has(.facets-block-wrapper--vertical) > .at-quick-filters-section:not(:has(.at-qf:not([hidden]))) {
+      display: none;
+    }
+    #MainContent:has(> .at-collection-header-wrapper):has(.at-qf:not([hidden])):has(.facets-block-wrapper--vertical) > .at-quick-filters-section:has(.at-qf:not([hidden])) {
+      grid-column: 3;
+    }
+    #MainContent:has(> .at-collection-header-wrapper):has(.at-qf:not([hidden])):has(.facets-block-wrapper--vertical) .at-ch {
+      display: block;
+      padding-block: 8px 12px;
+      padding-inline-end: 24px;
+    }
+    #MainContent:has(> .at-collection-header-wrapper):has(.at-qf:not([hidden])):has(.facets-block-wrapper--vertical) .at-ch__row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    #MainContent:has(> .at-collection-header-wrapper):has(.at-qf:not([hidden])):has(.facets-block-wrapper--vertical) .at-qf {
+      display: block;
+    }
+    #MainContent:has(> .at-collection-header-wrapper):has(.at-qf:not([hidden])):has(.facets-block-wrapper--vertical) .at-qf__inner {
+      margin-inline-start: 0;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    /* Phones keep the "‹ parent" back link only. */
+    .at-ch .at-breadcrumbs__item--ancestor,
+    .at-ch .at-breadcrumbs__separator,
+    .at-ch__current {
+      display: none;
+    }
+    .at-ch .at-breadcrumbs__back {
+      display: inline;
+      margin-inline-end: 4px;
+    }
+    .at-ch__logo {
+      height: 40px;
+      width: 92px;
+      padding: 4px 8px;
+    }
+    .at-ch__title {
+      font-size: 26px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.at_collection_header",
+  "class": "at-collection-header-wrapper",
+  "enabled_on": { "templates": ["collection"] },
+  "settings": [
+    { "type": "checkbox", "id": "show_breadcrumb", "label": "t:settings.at_collection_header_breadcrumb", "default": true },
+    { "type": "url", "id": "brands_url", "label": "t:settings.at_collection_header_brands_url" },
+    {
+      "type": "select", "id": "section_width", "label": "t:settings.width",
+      "options": [
+        { "value": "page-width", "label": "t:options.page" },
+        { "value": "full-width", "label": "t:options.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "range", "id": "padding-block-start", "label": "t:settings.top", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 10 },
+    { "type": "range", "id": "padding-block-end", "label": "t:settings.bottom", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 4 }
+  ],
+  "presets": [{ "name": "t:names.at_collection_header", "category": "t:categories.collection" }]
+}
+{% endschema %}
