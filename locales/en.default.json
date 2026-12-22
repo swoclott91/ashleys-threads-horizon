@@ -55,7 +55,7 @@
       "covered": "Your Threads Cash and shipping savings have covered {{ percent }}% of your {{ fee }} membership.",
       "covered_full": "Your Threads Cash and shipping savings have covered your {{ fee }} membership. Your Pro pricing savings are on top.",
       "progress_aria": "{{ percent }}% of the membership fee",
-      "promise_note": "If they don’t cover it by the end of your membership year, the Pro Promise refunds the difference.",
+      "promise_note": "If they don’t cover it by the end of your membership year, ask us and we’ll refund the difference.",
       "balance": "Available Threads Cash",
       "cash_issued": "Threads Cash issued this membership year",
       "cash_issued_ytd": "Threads Cash issued this year",
@@ -117,7 +117,7 @@
       "example_shipping": "Shipping savings",
       "example_total": "Qualifying membership value",
       "example_fee": "Membership fee",
-      "example_refund": "Refunded at your membership anniversary"
+      "example_refund": "Your refund, when you ask"
     },
     "versus": {
       "benefit": "Benefit",

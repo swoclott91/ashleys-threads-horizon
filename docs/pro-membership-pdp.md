@@ -98,8 +98,8 @@ Every token comes from rewards or configured program values. The old `[breakeven
 | Monthly shipping credit max / minimum order ($) | 15 / 100 | The minimum is pending final validation |
 | Free standard shipping threshold ($) | 200 | Unchanged for every tier |
 | Smallest personal estimate to show ($) | 20 | Floor for a Member's own Pro pricing figure and the homepage tile |
-| Pro Promise visibility | Editor preview | Hidden, editor preview or live |
-| Pro Promise terms page | — | |
+| Pro Promise visibility | Live | Hidden, editor preview or live |
+| Pro Promise terms page | `/pages/pro-membership-terms` | The page's text lives in Shopify admin › Pages |
 | Pro restock link | — | State E "Start a restock" |
 
 ## Hero
@@ -177,7 +177,7 @@ The card shows real membership benefits only. It needs no merchandise pricing le
 - **Progress toward the fee:**
   - Below the fee: "covered 78% of your $79 membership", with a progress bar.
   - At or above the fee: "have covered your $79 membership. Your Pro pricing savings are on top."
-- **Promise reminder:** while the Promise is visible and the fee isn't covered yet: "If they don't cover it by the end of your membership year, the Pro Promise refunds the difference."
+- **Promise reminder:** while the Promise is visible and the fee isn't covered yet: "If they don't cover it by the end of your membership year, ask us and we'll refund the difference."
 - **Facts:**
   - Available Threads Cash.
   - Threads Cash issued this membership year.
@@ -284,13 +284,13 @@ Compact and horizontal: a small product image, the source ("You've ordered this"
 
 ## Pro Promise
 
-The intended rule, from the owner. Terms and backend are not final:
+The rule, approved by the owner on 2026-12-18. Shoppers read it at `/pages/pro-membership-terms` (Theme settings › Membership › *Pro Promise terms page*):
 
 ```
 refund = max(0, membership fee paid − qualifying Threads Cash − redeemed shipping savings)
 ```
 
-- It is settled at each membership anniversary, every membership year, preferably as an automatic money refund.
+- It is refunded **on request**, during the membership year or within 60 days after it ends. Asking before the year ends also ends Pro, and the account becomes a free Member. Support issues it by hand; there is no automatic settlement.
 - Exclusive Pro pricing savings never count; they are the customer's to keep.
 
 How it appears:
@@ -298,7 +298,7 @@ How it appears:
 - **Compact (purchase panel, states A–D):** "Pro pays for itself. We promise. If your Threads Cash and shipping savings don't cover the cost of your annual membership, we'll refund the difference."
 - **Section:**
   - Kicker "The Ashley's Pro Promise", the heading, the body, and "And every dollar you save through exclusive Pro pricing is yours to keep."
-  - Worked example: $1,000 eligible purchases → $20 Threads Cash (from the configured rate) + $30 shipping savings = $50 qualifying value; $79 fee; **$29 refunded at your membership anniversary**. The example hides itself if it reaches the fee.
+  - Worked example: $1,000 eligible purchases → $20 Threads Cash (from the configured rate) + $30 shipping savings = $50 qualifying value; $79 fee; **$29, labelled "Your refund, when you ask"**. The example hides itself if it reaches the fee.
   - Rewards-alone line: "About $4,000 a year in eligible purchases earns $80 in Threads Cash, enough to cover the membership through rewards alone."
 - **Member vs. Pro:** a Promise row is added while the Promise is visible.
 - **State E:** the reminder line described under State E.
@@ -341,10 +341,10 @@ Shown to shoppers:
 - How does Threads Cash work? It covers the first-of-month availability.
 - How do the monthly shipping savings work?
 - How much do I need to buy for Pro to pay for itself? About $4,000 a year in Threads Cash, with shipping and pricing savings on top.
+- What if my rewards don't cover the membership? The refund on request, and when to ask.
 
 Pending (editor only):
 - Stacking with Member Deals and bulk pricing.
-- The Promise, now cash plus shipping only, at each anniversary.
 - Benefit start.
 - Renewal.
 - Cancellation.
@@ -489,11 +489,7 @@ Iteration 3 checks (still valid, see PR #33): states A–F, the personal line, n
 
 ## Open policy questions
 
-1. **Pro Promise:**
-   - Rewards still pending at the anniversary.
-   - Refund method and timing (an automatic money refund is preferred).
-   - The terms page.
-   - Whether partially used shipping credits count at their redeemed value.
+1. **Pro Promise:** decided 2026-12-18 (see [Pro Promise](#pro-promise)). Legal review of the terms is still to come.
 2. **Threads Cash:** vesting, expiry, return adjustments, redemption limits, excluded products, and redemption in B2B checkout.
 3. **Shipping:** the final minimum; whether standard shipping only.
 4. **Stacking:** Pro pricing with Member Deals and bulk pricing (affects the "at bulk pricing" estimate).
@@ -533,7 +529,7 @@ Iteration 3 checks (still valid, see PR #33): states A–F, the personal line, n
 ## Remaining backend work (Wagner / admin)
 
 - A membership-year record for Pros (fee paid, Threads Cash earned/issued/available, shipping redeemed, qualifying total, settlement status). See the suggested shape.
-- Guarantee settlement at each anniversary, in Wagner, not the theme.
+- Pro Promise refunds: issued by support on request, not by the theme.
 - Authoritative cart Pro pricing and same-order activation (cart upsell).
 - **Price comparison route:** built (Wagner PR #65). Remaining: confirm the flag and proxy secret in production, then check it as a signed-in Member and Pro on the storefront.
 - Populate shop `wagner.tier_thresholds` (fee, rates).
