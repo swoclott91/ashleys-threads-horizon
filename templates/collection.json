@@ -472,7 +472,7 @@
           "type": "tile",
           "settings": {
             "collection": "short-sleeve-polos",
-            "icon": "none",
+            "icon": "polo-short-sleeve",
             "label": "Short Sleeve"
           }
         },
@@ -480,14 +480,23 @@
           "type": "tile",
           "settings": {
             "collection": "long-sleeve-polos",
-            "icon": "none",
+            "icon": "polo-long-sleeve",
             "label": "Long Sleeve"
+          }
+        },
+        "tile_tall": {
+          "type": "tile",
+          "settings": {
+            "collection": "tall-polos",
+            "icon": "polo-tall",
+            "label": "Tall"
           }
         }
       },
       "block_order": [
         "tile_short",
-        "tile_long"
+        "tile_long",
+        "tile_tall"
       ],
       "settings": {
         "parent_collection": "polos",
@@ -496,15 +505,44 @@
         "hidden_chips": "",
         "male_nudge": "",
         "male_nudge_link": "Shop Unisex →",
-        "tile_style": "text",
+        "tile_style": "icon",
         "nav_label": "Quick filters",
         "section_width": "page-width"
       }
     },
     "at_quick_filters_tanks": {
       "type": "at-quick-filters",
-      "blocks": {},
-      "block_order": [],
+      "blocks": {
+        "tile_performance": {
+          "type": "tile",
+          "settings": {
+            "collection": "performance-tank-tops",
+            "icon": "tank-performance",
+            "label": "Performance"
+          }
+        },
+        "tile_racerback": {
+          "type": "tile",
+          "settings": {
+            "collection": "racerback-tank-tops",
+            "icon": "tank-racerback",
+            "label": "Racerback"
+          }
+        },
+        "tile_cropped": {
+          "type": "tile",
+          "settings": {
+            "collection": "cropped-tank-tops",
+            "icon": "tank-cropped",
+            "label": "Cropped"
+          }
+        }
+      },
+      "block_order": [
+        "tile_performance",
+        "tile_racerback",
+        "tile_cropped"
+      ],
       "settings": {
         "parent_collection": "tank-tops",
         "all_label": "all tank tops",
@@ -512,7 +550,7 @@
         "hidden_chips": "male",
         "male_nudge": "",
         "male_nudge_link": "Shop Unisex →",
-        "tile_style": "text",
+        "tile_style": "icon",
         "nav_label": "Quick filters",
         "section_width": "page-width"
       }
@@ -524,7 +562,7 @@
           "type": "tile",
           "settings": {
             "collection": "sweaters",
-            "icon": "none",
+            "icon": "sweater",
             "label": "Sweaters"
           }
         },
@@ -532,7 +570,7 @@
           "type": "tile",
           "settings": {
             "collection": "cardigans",
-            "icon": "none",
+            "icon": "cardigan",
             "label": "Cardigans"
           }
         }
@@ -548,7 +586,268 @@
         "hidden_chips": "",
         "male_nudge": "",
         "male_nudge_link": "Shop Unisex →",
-        "tile_style": "text",
+        "tile_style": "icon",
+        "nav_label": "Quick filters",
+        "section_width": "page-width"
+      }
+    },
+    "at_quick_filters_outerwear": {
+      "type": "at-quick-filters",
+      "blocks": {
+        "tile_jackets": {
+          "type": "tile",
+          "settings": {
+            "collection": "jackets",
+            "icon": "jacket",
+            "label": "Jackets"
+          }
+        },
+        "tile_vests": {
+          "type": "tile",
+          "settings": {
+            "collection": "vests",
+            "icon": "vest",
+            "label": "Vests"
+          }
+        },
+        "tile_puffer": {
+          "type": "tile",
+          "settings": {
+            "collection": "puffer-jackets",
+            "icon": "puffer",
+            "label": "Puffer"
+          }
+        },
+        "tile_rain": {
+          "type": "tile",
+          "settings": {
+            "collection": "rain-coats",
+            "icon": "rain-coat",
+            "label": "Rain Coats"
+          }
+        },
+        "tile_bomber": {
+          "type": "tile",
+          "settings": {
+            "collection": "bomber-jackets",
+            "icon": "bomber",
+            "label": "Bomber"
+          }
+        },
+        "tile_windbreaker": {
+          "type": "tile",
+          "settings": {
+            "collection": "windbreakers",
+            "icon": "windbreaker",
+            "label": "Windbreaker"
+          }
+        },
+        "tile_parka": {
+          "type": "tile",
+          "settings": {
+            "collection": "parkas",
+            "icon": "parka",
+            "label": "Parka"
+          }
+        }
+      },
+      "block_order": [
+        "tile_jackets",
+        "tile_vests",
+        "tile_puffer",
+        "tile_rain",
+        "tile_bomber",
+        "tile_windbreaker",
+        "tile_parka"
+      ],
+      "settings": {
+        "parent_collection": "outerwear",
+        "all_label": "all outerwear",
+        "show_audience": true,
+        "hidden_chips": "",
+        "male_nudge": "Our unisex outerwear fits men too, with many more styles to choose from.",
+        "male_nudge_link": "Shop Unisex →",
+        "tile_style": "icon",
+        "nav_label": "Quick filters",
+        "section_width": "page-width"
+      }
+    },
+    "at_quick_filters_bags": {
+      "type": "at-quick-filters",
+      "blocks": {
+        "tile_backpacks": {
+          "type": "tile",
+          "settings": {
+            "collection": "backpacks",
+            "icon": "bag-backpack",
+            "label": "Backpacks"
+          }
+        },
+        "tile_laptop": {
+          "type": "tile",
+          "settings": {
+            "collection": "laptop-bags",
+            "icon": "bag-laptop",
+            "label": "Laptop Bags"
+          }
+        },
+        "tile_totes": {
+          "type": "tile",
+          "settings": {
+            "collection": "tote-bags",
+            "icon": "bag-tote",
+            "label": "Totes"
+          }
+        },
+        "tile_duffels": {
+          "type": "tile",
+          "settings": {
+            "collection": "duffel-bags",
+            "icon": "bag-duffel",
+            "label": "Duffels"
+          }
+        },
+        "tile_luggage": {
+          "type": "tile",
+          "settings": {
+            "collection": "luggage",
+            "icon": "bag-luggage",
+            "label": "Luggage"
+          }
+        },
+        "tile_drawstring": {
+          "type": "tile",
+          "settings": {
+            "collection": "drawstring-bags",
+            "icon": "bag-drawstring",
+            "label": "Drawstring"
+          }
+        }
+      },
+      "block_order": [
+        "tile_backpacks",
+        "tile_laptop",
+        "tile_totes",
+        "tile_duffels",
+        "tile_luggage",
+        "tile_drawstring"
+      ],
+      "settings": {
+        "parent_collection": "bags",
+        "all_label": "all bags",
+        "show_audience": false,
+        "hidden_chips": "",
+        "male_nudge": "",
+        "male_nudge_link": "Shop Unisex →",
+        "tile_style": "icon",
+        "nav_label": "Quick filters",
+        "section_width": "page-width"
+      }
+    },
+    "at_quick_filters_activewear": {
+      "type": "at-quick-filters",
+      "blocks": {
+        "tile_sweatshirts": {
+          "type": "tile",
+          "settings": {
+            "collection": "activewear-sweatshirts-hoodies",
+            "icon": "hoodie",
+            "label": "Sweatshirts & Hoodies"
+          }
+        },
+        "tile_polos": {
+          "type": "tile",
+          "settings": {
+            "collection": "activewear-polos",
+            "icon": "polo-performance",
+            "label": "Polos"
+          }
+        },
+        "tile_jackets": {
+          "type": "tile",
+          "settings": {
+            "collection": "activewear-jackets",
+            "icon": "jacket",
+            "label": "Jackets"
+          }
+        },
+        "tile_shorts": {
+          "type": "tile",
+          "settings": {
+            "collection": "activewear-shorts",
+            "icon": "shorts",
+            "label": "Shorts"
+          }
+        },
+        "tile_pants": {
+          "type": "tile",
+          "settings": {
+            "collection": "activewear-pants",
+            "icon": "pants-active",
+            "label": "Pants"
+          }
+        },
+        "tile_tees": {
+          "type": "tile",
+          "settings": {
+            "collection": "activewear-t-shirts",
+            "icon": "tee-short-sleeve",
+            "label": "T-Shirts"
+          }
+        },
+        "tile_tanks": {
+          "type": "tile",
+          "settings": {
+            "collection": "activewear-tank-tops",
+            "icon": "tank-performance",
+            "label": "Tank Tops"
+          }
+        },
+        "tile_joggers": {
+          "type": "tile",
+          "settings": {
+            "collection": "joggers",
+            "icon": "pants-jogger",
+            "label": "Joggers"
+          }
+        },
+        "tile_jerseys": {
+          "type": "tile",
+          "settings": {
+            "collection": "activewear-jerseys",
+            "icon": "jersey",
+            "label": "Jerseys"
+          }
+        },
+        "tile_leggings": {
+          "type": "tile",
+          "settings": {
+            "collection": "leggings",
+            "icon": "leggings",
+            "label": "Leggings"
+          }
+        }
+      },
+      "block_order": [
+        "tile_sweatshirts",
+        "tile_polos",
+        "tile_jackets",
+        "tile_shorts",
+        "tile_pants",
+        "tile_tees",
+        "tile_tanks",
+        "tile_joggers",
+        "tile_jerseys",
+        "tile_leggings"
+      ],
+      "settings": {
+        "parent_collection": "activewear",
+        "all_label": "all activewear",
+        "show_audience": true,
+        "hidden_chips": "",
+        "male_nudge": "Our unisex activewear fits men too, with many more styles to choose from.",
+        "male_nudge_link": "Shop Unisex →",
+        "tile_style": "icon",
         "nav_label": "Quick filters",
         "section_width": "page-width"
       }
@@ -563,6 +862,9 @@
     "at_quick_filters_polos",
     "at_quick_filters_tanks",
     "at_quick_filters_sweaters",
+    "at_quick_filters_outerwear",
+    "at_quick_filters_bags",
+    "at_quick_filters_activewear",
     "main"
   ]
 }

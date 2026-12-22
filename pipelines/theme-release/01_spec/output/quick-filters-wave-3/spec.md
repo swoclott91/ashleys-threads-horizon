@@ -1,6 +1,8 @@
+approved
+
 # Spec - quick filters wave 3: Outerwear, Bags, Activewear, and icons for Polos, Tank Tops and Sweaters
 
-Request: [request.md](request.md). Waiting for the owner's approval.
+Request: [request.md](request.md). Approved by the owner 2026-12-21 in the ICM quick-filter thread ("Approve the spec"), including the Cropped Tank and Leggings exceptions.
 
 To be built on branch `claude/quick-filters-wave-3`, cut from `dev` at 11a033f. Feature card: [quick-filters](../../../../../map/objects/quick-filters.md). No Horizon core files change.
 
@@ -8,7 +10,7 @@ All counts are products a shopper sees on the storefront, read on 2026-12-21.
 
 ## Change
 
-**`snippets/at-quick-filter-icon.liquid`** gains all 30 new icons. They are converted the same way as before: `currentColor`, ids prefixed with the icon key, and `aria-hidden`.
+**`snippets/at-quick-filter-icon.liquid`** gains all 29 new icons. They are converted the same way as before: `currentColor`, ids prefixed with the icon key, and `aria-hidden`.
 
 | Key | Art |
 |---|---|
@@ -77,7 +79,7 @@ On an unpublished preview theme, at desktop and phone width:
 4. **Polos, Tank Tops and Sweaters & Cardigans:** icon tiles as listed. Selection and the × behave as before.
 5. **Icons:** every new icon renders in the tile colour, with no stray fills or clipping, at 96px and at 84px on phones.
 6. **No regressions:** T-Shirts, Sweatshirts and Hats are unchanged. Shirts and every other collection show no quick filters.
-7. **Drawer sync** still works on Outerwear and Activewear: pick a drawer filter, then tap a tile; the filter is kept.
+7. **Drawer sync** still works on Outerwear and Activewear: pick a drawer filter, then tap an audience chip; the filter is kept. (Tiles keep only the audience, as before, because a drawer filter may not exist on the tile's collection. Corrected during the build.)
 8. **Code checks:** Theme Check is clean on the changed files, and the live files match git after the merge.
 
 ## Not in this change
