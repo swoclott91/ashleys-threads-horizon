@@ -17,3 +17,5 @@ Later the same day: "I added some additional icons that I think we should use". 
 - **Tank Tops (3):** Racerback, Cropped, Performance
 
 Then, after the spec showed Activewear needed them: "Shorts and jerseys added". Two more: Shorts and Jerseys.
+
+Then: "let's give an a exception to the cropped tank and leggings. Some of those styles have sufficient demand that surfacing them through filtering is still worth it."

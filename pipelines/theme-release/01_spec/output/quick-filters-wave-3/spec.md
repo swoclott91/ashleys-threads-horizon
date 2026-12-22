@@ -21,7 +21,7 @@ All counts are products a shopper sees on the storefront, read on 2026-12-21.
 
 The clear bag is keyed `bag-clear` because `clear` is already the × that removes a filter.
 
-`bag-pouch`, `bag-clear`, `tank-cropped` and `leggings` go into the snippet but get no tile yet. Their collections don't pass the tile rule; see the end of this spec.
+`bag-pouch` and `bag-clear` go into the snippet but get no tile yet. Their collections don't pass the tile rule; see the end of this spec.
 
 **`sections/at-quick-filters.liquid`:** the icon picker in the block settings lists the new icons. Nothing else in the code changes.
 
@@ -33,7 +33,7 @@ The clear bag is keyed `bag-clear` because `clear` is already the × that remove
 | Bags `bags` (new, 410) | off: almost no bags carry a gender | Backpacks (`backpacks`, 224), Laptop Bags (`laptop-bags`, 139), Totes (`tote-bags`, 132), Duffels (`duffel-bags`, 72), Luggage (`luggage`, 37), Drawstring (`drawstring-bags`, 22) | none |
 | Activewear `activewear` (new, 1,687) | on (unisex 338, women 270, men 172, kids 117) | category tiles, see below | "Our unisex activewear fits men too, with many more styles to choose from. Shop Unisex →" |
 | Polos (existing, 515) | as is | text → icons: Short Sleeve (`short-sleeve-polos`, 460), Long Sleeve (`long-sleeve-polos`, 52), Tall (`tall-polos`, 37) | none, as is |
-| Tank Tops (existing, 171) | as is (no Men's) | none → icons: Performance (`performance-tank-tops`, 61), Racerback (`racerback-tank-tops`, 47) | none |
+| Tank Tops (existing, 171) | as is (no Men's) | none → icons: Performance (`performance-tank-tops`, 61), Racerback (`racerback-tank-tops`, 47), Cropped (`cropped-tank-tops`, 7, owner exception) | none |
 | Sweaters & Cardigans (existing, 46) | as is (off) | text → icons: Sweaters (`sweaters`, 23), Cardigans (`cardigans`, 28) | none |
 
 **Activewear is the category-first design.** Activewear is a mix of garment types, so its row lets the shopper pick a garment first, using the Activewear collections and the icons we already have.
@@ -49,14 +49,17 @@ The clear bag is keyed `bag-clear` because `clear` is already the × that remove
 | Tank Tops | `activewear-tank-tops` | 83 | `tank-performance` |
 | Joggers | `joggers` | 68 | `pants-jogger` |
 | Jerseys | `activewear-jerseys` | 51 | `jersey` |
+| Leggings | `leggings` | 18, owner exception | `leggings` |
 
 Joggers overlaps Pants (61 of 68), the same way Hooded Tees sits inside Tees. A shopper who wants joggers can go straight there.
 
 **Why some new icons go to Activewear rather than Polos or Tank Tops:**
 - **Performance Polo** is 387 of the 515 polos. A tile that keeps three quarters of the page barely narrows it, and fabric is already a filter in the drawer. In Activewear the same icon is the Polos tile, where it reads as a garment type.
-- **Performance Tank** is a different case: it is 61 of 171 tank tops, a real split. Racerback alone would be a one-tile row, so it sits beside Racerback in Tank Tops as well as being the Activewear tank tile.
+- **Performance Tank** is a different case: it is 61 of 171 tank tops, a real split. It sits beside Racerback and Cropped in Tank Tops, as well as being the Activewear tank tile.
 
-**Tile rule changes from "at least 3 tiles" to "at least 2 tiles" for an icon row.** Polos is now 3 tiles; Tank Tops and Sweaters & Cardigans are a plain choice between two shapes. The feature card is updated to match. The text style row stays in the code for departments without art.
+**Owner exception to the 20-product rule: Cropped Tank (7) and Leggings (18).** The owner decided on 2026-12-21 that these styles have enough demand to be worth surfacing even with few products. The rule stays at about 20 products; an exception is the owner's call, made per tile and recorded in the spec and on the feature card.
+
+**Tile rule changes from "at least 3 tiles" to "at least 2 tiles" for an icon row.** Polos and Tank Tops are now 3 tiles; Sweaters & Cardigans is a plain choice between two shapes. The feature card is updated to match. The text style row stays in the code for departments without art.
 
 ## Works when
 
@@ -85,8 +88,6 @@ On an unpublished preview theme, at desktop and phone width:
 - **Clear Bag: no tile yet.**
   - `clear-bags` shows 20 products, but 4 are hi-vis backpacks that aren't clear: M8127NB, M8127F, M10101F-M and M8105-F. That leaves 16 clear bags.
   - Fixing the collection's rule is catalog work for the handle cleanup. Once it holds 20 or more clear bags, adding the tile is a template-only change.
-- **Cropped Tank: no tile.** `cropped-tank-tops` has 7 products.
-- **Leggings: no tile yet.** `leggings` has 18, just under 20. It joins the Activewear row once it reaches 20.
 - **Track Pants (7) and Sports Bras (9)** are too small for Activewear tiles.
 - **Brands:** a category-first design, still to be mocked up separately.
 - **Shirts:** still needs gender data first.
