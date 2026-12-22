@@ -1,6 +1,6 @@
 # Build - collection page header cleanup
 
-Spec: [spec.md](../../../01_spec/output/collection-header/spec.md), approved 2026-12-22. Branch `claude/collection-header`, from `dev` at c440819. PR: not opened yet; it waits for the owner's review of the preview.
+Spec: [spec.md](../../../01_spec/output/collection-header/spec.md), approved 2026-12-22. Branch `claude/collection-header`, from `dev` at c440819. PR: [#93](https://github.com/swoclott91/ashleys-threads-horizon/pull/93) into `dev`, opened 2026-12-22 after the owner reviewed the preview.
 
 ## Changed
 
