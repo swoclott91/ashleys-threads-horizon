@@ -1,0 +1,105 @@
+{%- comment -%}
+  AT CUSTOM: works out the category tiles for at-quick-filters in category mode (brand pages).
+  Pass `filter` (the collection's filter.p.t.category filter), `blocks` (section.blocks) and `min_products`.
+  Outputs one entry per qualifying tile, separated by ";;": sort key | tie-break | block index | active (1/0) | query.
+
+  Matching: each filter value goes to the first category block, in block order, with a matching code. A code also
+  matches every category below it (aa-2-17 matches aa-2-17-1). Shopify merges same-named categories into one value
+  joined by "__", so values are matched by code rather than copied into fixed links.
+  Counting: a parent category's count already includes the categories below it, so a value whose parent category is
+  also in the same tile is left out of the sum (it is still in the tile's query).
+{%- endcomment -%}
+{%- liquid
+  assign claimed = ','
+  for block in blocks
+    if block.type != 'category'
+      continue
+    endif
+    assign codes = block.settings.codes | remove: ' ' | split: ','
+    assign tile_values = ''
+    assign tile_ids = ','
+    assign tile_q = ''
+    assign tile_active = 0
+    for v in filter.values
+      assign key = ',' | append: v.value | append: ','
+      if claimed contains key
+        continue
+      endif
+      assign ids = v.value | split: '__'
+      assign hit = false
+      for id in ids
+        for code in codes
+          if code == blank
+            continue
+          endif
+          assign prefix = code | append: '-'
+          assign head = id | slice: 0, prefix.size
+          if id == code or head == prefix
+            assign hit = true
+            break
+          endif
+        endfor
+        if hit
+          break
+        endif
+      endfor
+      if hit
+        assign claimed = claimed | append: v.value | append: ','
+        assign tile_values = tile_values | append: v.value | append: ','
+        for id in ids
+          assign tile_ids = tile_ids | append: id | append: ','
+        endfor
+        assign enc = v.value | url_encode
+        assign tile_q = tile_q | append: '&' | append: v.param_name | append: '=' | append: enc
+        if v.active
+          assign tile_active = 1
+        endif
+      endif
+    endfor
+    if tile_q == blank
+      continue
+    endif
+
+    assign tile_count = 0
+    for v in filter.values
+      assign key = ',' | append: v.value | append: ','
+      assign probe = ',' | append: tile_values
+      unless probe contains key
+        continue
+      endunless
+      assign covered = false
+      assign ids = v.value | split: '__'
+      for id in ids
+        assign steps = id | split: '-'
+        assign ancestor = ''
+        for step in steps
+          if forloop.last
+            break
+          endif
+          if ancestor == blank
+            assign ancestor = step
+          else
+            assign ancestor = ancestor | append: '-' | append: step
+          endif
+          assign anc_key = ',' | append: ancestor | append: ','
+          if tile_ids contains anc_key
+            assign covered = true
+            break
+          endif
+        endfor
+        if covered
+          break
+        endif
+      endfor
+      unless covered
+        assign tile_count = tile_count | plus: v.count
+      endunless
+    endfor
+
+    if tile_count >= min_products or tile_active == 1
+      assign sort_key = tile_count | plus: 100000
+      assign tie = 1000 | minus: forloop.index
+      echo sort_key | append: '|' | append: tie | append: '|' | append: forloop.index0 | append: '|' | append: tile_active | append: '|' | append: tile_q | append: ';;'
+    endif
+  endfor
+-%}

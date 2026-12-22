@@ -1,6 +1,8 @@
+approved
+
 # Spec - quick filters on brand pages
 
-Request: [request.md](request.md). Waiting for the owner's approval.
+Request: [request.md](request.md). Approved by the owner 2026-12-21 in the ICM quick-filter thread ("Approve the spec").
 
 To be built on branch `claude/quick-filters-brands`, cut from `dev` at 1d69efc. Feature card: [quick-filters](../../../../../map/objects/quick-filters.md). No Horizon core files change.
 

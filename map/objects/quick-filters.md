@@ -20,13 +20,20 @@
   - Tapping the tile goes to the department collection and keeps the audience.
   - Screen readers hear "selected. Remove filter" on the chip and "selected. Show {department name}" on the tile.
 - **Filter drawer:** the drawer updates the grid without a page load. The section listens for `shopify:collection:update` and `popstate` and re-renders itself from the current URL, so chip and tile links keep drawer filters and the selected chip follows the drawer.
-- **Icons:** the [icon snippet](../../snippets/at-quick-filter-icon.liquid) holds the owner-drawn SVGs, keyed by name (`tee-*`, `hoodie`, `sweat-*`, `hat-*`, `polo-*`, `tank-*`, `bag-*`, outerwear and activewear names, plus `clear`, the × that removes a filter). `bag-pouch` and `bag-clear` are drawn but have no tile yet.
+- **Icons:** the [icon snippet](../../snippets/at-quick-filter-icon.liquid) holds the owner-drawn SVGs, keyed by name (`tee-*`, `hoodie`, `sweat-*`, `hat-*`, `polo-*`, `tank-*`, `bag-*`, `shirt`, `workwear`, `apron`, `blanket`, outerwear and activewear names, plus `clear`, the × that removes a filter). The entry snippet routes each key to a group file (tops, layers, outerwear, hats, bags, active, work-home), since Shopify caps a file at 256 KB. `bag-pouch` and `bag-clear` are drawn but have no tile yet.
   - To add an icon: 64×64 viewBox, fills changed to `currentColor`, `width`/`height` removed, and `class="at-qf-icon" aria-hidden="true" focusable="false"` added.
   - Prefix every `id` (and its `url(#…)` references) with the icon key.
   - Add the key to the section schema's `icon` select. `none` shows a dashed placeholder.
 - **Tile rule:** at least about 20 products per tile, and at least 2 tiles for an icon row. Tiles show shape only; fabric, performance, safety and fit stay in the filter drawer.
   - **Owner exceptions:** a tile under 20 is kept when the owner judges the style's demand worth surfacing. Today: Cropped tank (7) and Leggings (18), decided 2026-12-21. Don't remove these under the rule.
   - **Activewear** is category-first: its tiles are garment types (Polos, Tank Tops), so the performance polo and tank icons there show a garment, not a fabric. On Polos the performance tile is left out because it covers three quarters of the department.
+- **Brand pages (category mode):** the [brand template](../../templates/collection.brand.json) has one instance with "Tiles come from" set to the category filter.
+  - Tiles are `category` blocks (label, icon, category codes), worked out per brand by [at-quick-filter-categories](../../snippets/at-quick-filter-categories.liquid) from the brand's own `filter.p.t.category` values. Shopify merges same-named categories into one value (`aa-1-13-8__aa-1-25-9-7`), so the same category has a different value on different brands, which is why values are matched by code rather than linked.
+  - A code covers the categories below it. Each value goes to the first block in block order that matches it (Jerseys & Uniforms and Shorts sit before Pants and Workwear on purpose).
+  - A parent category's count already includes its children, so a value whose parent is in the same tile is left out of the count.
+  - Tiles show at 5 or more products ("Minimum products per tile"), largest first, and the row needs 2 tiles. Counts follow the drawer's other filters.
+  - Tapping a tile stays on the brand and replaces only the category filter. The selected tile's × removes only its own values. No audience chips.
+  - A new brand needs no setup. To add a category, add a block with its codes; codes are in the drawer's category values.
 - **Not here:** the Men's department templates use their own `at-guide-navigation` garment filters.
 
-Specs: [collection quick filters](../../pipelines/theme-release/01_spec/output/collection-quick-filters/spec.md), [wave 2](../../pipelines/theme-release/01_spec/output/quick-filters-wave-2/spec.md), [wave 3](../../pipelines/theme-release/01_spec/output/quick-filters-wave-3/spec.md). Verification uses an unpublished review theme and `shopify theme check` on the two files.
+Specs: [collection quick filters](../../pipelines/theme-release/01_spec/output/collection-quick-filters/spec.md), [wave 2](../../pipelines/theme-release/01_spec/output/quick-filters-wave-2/spec.md), [wave 3](../../pipelines/theme-release/01_spec/output/quick-filters-wave-3/spec.md), [brands](../../pipelines/theme-release/01_spec/output/quick-filters-brands/spec.md). Verification uses an unpublished review theme and `shopify theme check` on the two files.

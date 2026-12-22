@@ -2,8 +2,9 @@
   AT CUSTOM: silhouette icons for collection quick filters. Pass `icon` (key).
   Usage: {% render 'at-quick-filter-icon', icon: 'tee-v-neck' %}
   The art lives in one snippet per group, because Shopify caps a file at 256 KB:
-  at-quick-filter-icons-tops (tee-*, polo-*, tank-*), -layers (hoodie, sweat-*, sweater, cardigan),
-  -outerwear (jacket, vest, puffer, rain-coat, bomber, windbreaker, parka), -hats (hat-*), -bags (bag-*), -active (pants-*, leggings, shorts, jersey).
+  at-quick-filter-icons-tops (tee-*, polo-*, tank-*, shirt), -layers (hoodie, sweat-*, sweater, cardigan),
+  -outerwear (jacket, vest, puffer, rain-coat, bomber, windbreaker, parka), -hats (hat-*), -bags (bag-*), -active (pants-*, leggings, shorts, jersey),
+  -work-home (workwear, apron, blanket).
   A new icon goes in its group's file; a key that fits no group falls to -layers.
 {%- endcomment -%}
 {%- if icon == 'clear' -%}
@@ -11,7 +12,7 @@
 {%- else -%}
   {%- assign at_qf_family = icon | split: '-' | first -%}
   {%- case at_qf_family -%}
-    {%- when 'tee', 'polo', 'tank' -%}
+    {%- when 'tee', 'polo', 'tank', 'shirt' -%}
       {%- render 'at-quick-filter-icons-tops', icon: icon -%}
     {%- when 'hat' -%}
       {%- render 'at-quick-filter-icons-hats', icon: icon -%}
@@ -21,6 +22,8 @@
       {%- render 'at-quick-filter-icons-outerwear', icon: icon -%}
     {%- when 'pants', 'leggings', 'shorts', 'jersey' -%}
       {%- render 'at-quick-filter-icons-active', icon: icon -%}
+    {%- when 'workwear', 'apron', 'blanket' -%}
+      {%- render 'at-quick-filter-icons-work-home', icon: icon -%}
     {%- else -%}
       {%- render 'at-quick-filter-icons-layers', icon: icon -%}
   {%- endcase -%}
