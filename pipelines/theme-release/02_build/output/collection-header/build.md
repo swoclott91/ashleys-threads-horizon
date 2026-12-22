@@ -53,10 +53,12 @@ Changes:
   - The header's bottom padding is 0 (was 4px), which tightens the gap from the count to the chips.
   - The "‹" before the back link is no longer underlined on its own; only the label is.
 
-## Not yet checked
+## Checked in a signed-in preview (2026-12-22)
 
-- **Drawer filters:** the phone count should follow a filter picked in the drawer.
-- **Keyboard:** the focus outline on the breadcrumb link.
-- **Product pages** should still show their breadcrumbs.
-
-These need the owner's preview session, or a later screenshot once the tool's rate limit clears.
+1. **Drawer filters, phone (390px):** ticking Women in the drawer changed the header count from 847 to 247 styles, the same as the toolbar's "247 items". The Women's chip showed as selected. Going back restored 847 styles.
+2. **Keyboard, desktop:** tabbing from the last menu link lands on the "T-Shirts" breadcrumb link, which shows a green focus outline (`:focus-visible`).
+3. **Product page** (Bella + Canvas 6400): the breadcrumbs still show "T-Shirts › Short Sleeve › Adults › Female", and the page has no collection header.
+4. **Title wrapping, desktop 1280px:**
+   - At 1280px the 25% column is narrower than at 1440px, and "Short Sleeve T-Shirts" broke as "Short Sleeve T-" / "Shirts". Hyphenated words now stay whole and the lines are balanced, so it wraps as "Short Sleeve" / "T-Shirts".
+   - "Port Authority" wraps as "Port" / "Authority" beside the logo tile.
+   - Activewear Vests & Jackets, which has no quick filters, shows a full-width title with no breadcrumb, since it has no parent set.

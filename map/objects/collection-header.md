@@ -11,7 +11,7 @@
     - It sits in a white tile with the quick filters' soft brown border and 8px corners: 48×132px on desktop, 40×92px on phones. It's contained, never cropped.
     - The alt text is empty because the H1 names the brand.
     - No logo means no tile.
-  - **H1:** the collection title, always, so each page has exactly one. Archivo 700, 28px on desktop and 26px on phones.
+  - **H1:** the collection title, always, so each page has exactly one. Archivo 700, 28px on desktop and 26px on phones. Lines are balanced, and hyphenated words ("T-Shirts") never break at the hyphen.
   - **Style count:** phones only. It comes from `collection.products_count`, so it follows active filters. The section re-reads itself on `shopify:collection:update` and `popstate`, the same as the quick filters.
   - **Description:** shown only when the collection has one, and never on brand pages, which keep their description section at the bottom.
 - **Desktop layout:** from 750px, when the page has the vertical filter sidebar and a quick-filter row, `#MainContent` becomes a 4-track grid: margin, 25% of the content width (the sidebar's 3 of 12 columns), 75%, margin.
