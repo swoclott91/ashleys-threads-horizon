@@ -1,6 +1,8 @@
+approved
+
 # Spec - collection page header cleanup
 
-Request: [request.md](request.md). Awaiting the owner's approval.
+Request: [request.md](request.md). Approved by the owner 2026-12-22 in the ICM thread ("Approve the spec").
 
 To be built on branch `claude/collection-header`, cut from `dev` at c440819. No feature card covers this yet; the build adds `map/objects/collection-header.md` and links it from [effects](../../../../../map/effects.md). Related cards: [quick-filters](../../../../../map/objects/quick-filters.md), and [breadcrumbs](../../../../../docs/breadcrumbs/README.md) for the trail logic. No Horizon core files change.
 
