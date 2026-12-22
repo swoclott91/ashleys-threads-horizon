@@ -17,6 +17,7 @@
 - **Desktop layout:** from 750px, when the page has the vertical filter sidebar and a quick-filter row, `#MainContent` becomes a 4-track grid: margin, 25% of the content width (the sidebar's 3 of 12 columns), 75%, margin.
   - The header sits in the 25% track and the quick-filter row in the 75% track, on the same row.
   - Empty quick-filter sections are hidden, and the row's own 25% indent is turned off there.
+  - Spacing follows the row: the same 8px top as the quick filters, a 36px breadcrumb row on pages with audience chips (so it lines up with the chips), and no bottom padding (the row's 20px to the toolbar matches the sidebar and grid). Brand logos sit beside the title so the header is no taller than the tiles.
   - Without a quick-filter row, the header spans the page.
   - It's all CSS (`:has()`), set in this section's stylesheet, so it changes no Horizon file. If the sidebar width changes, change the 0.25 and 0.75 here and the indent in the [quick filters](quick-filters.md).
 - **Not here:** the guide and curated-set collection templates (`collection.*.json`) keep their own headers.

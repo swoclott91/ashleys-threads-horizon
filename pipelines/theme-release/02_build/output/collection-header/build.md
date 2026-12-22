@@ -29,12 +29,29 @@ The preview needs an admin session (the store is password protected), so these c
    - the first product row starts right under the quick filters
 2. **Desktop, Red Kap:**
    - "Brands › Red Kap", the logo tile and the H1 sit beside the category tiles
-   - The header is taller than the tile row there, so 12px of space was added under the header after the first look, to keep "Filters" from crowding the title.
+   - The first look had the header taller than the tile row; see the spacing pass below.
 3. **Phone, Short Sleeve T-Shirts:** the "‹ T-Shirts" back link, a 26px H1 and "847 styles", then the chips. The first product starts at about 435px (501px today).
 4. **Phone, Port Authority:** "‹ Brands", then the logo tile beside "Port Authority" and "734 styles". The first product starts at about 410px.
 5. **Phone, Port & Company:** no placeholder image, just the breadcrumb, the title and the count. The first product starts at about 395px (about 650px today).
 6. **Desktop, Sale (no quick filters):** a compact "Sale" H1 spans the page, with no empty column, and the toolbar and grid follow straight after.
 7. **Theme Check:** no offenses in the new or changed files. Its existing offenses are in other files.
+
+## Spacing pass (owner request, 2026-12-22)
+
+The owner asked for consistent spacing between elements. Measured on preview screenshots at 1440px, the page already uses:
+- about 20px between blocks on desktop: quick filters to toolbar, toolbar to grid, between sidebar groups, and between grid rows
+- about 12px between the quick-filter rows
+
+Changes:
+- **Desktop, beside the quick filters:**
+  - The header's top padding matches the quick filters' (8px).
+  - On pages with audience chips, the breadcrumb row is chip height (36px), so the breadcrumb text centres on the chip text (1px apart) and the title starts with the style tiles.
+- **Desktop brand pages:** the logo tile (48×112px) sits beside the title, as on phones, instead of above it.
+  - The header is now shorter than the category tile row, so the toolbar sits about 20px below the row (Red Kap: 21px).
+  - Before this change it was 43px, because the stacked logo made the header taller than the tiles. The extra 12px added earlier is removed.
+- **Phones:**
+  - The header's bottom padding is 0 (was 4px), which tightens the gap from the count to the chips.
+  - The "‹" before the back link is no longer underlined on its own; only the label is.
 
 ## Not yet checked
 

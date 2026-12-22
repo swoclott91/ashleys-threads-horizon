@@ -150,6 +150,9 @@
     align-items: center;
     min-height: 24px;
     color: inherit;
+    text-decoration: none;
+  }
+  .at-ch .at-breadcrumbs__label {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
@@ -256,15 +259,19 @@
     #MainContent:has(> .at-collection-header-wrapper):has(.at-qf:not([hidden])):has(.facets-block-wrapper--vertical) > .at-quick-filters-section:has(.at-qf:not([hidden])) {
       grid-column: 3;
     }
+    /* Same 8px top as the quick filters, so the breadcrumb lines up with the audience chips and the title with
+       the style tiles. No bottom padding: the row's 20px to the toolbar matches the sidebar and grid gaps. */
     #MainContent:has(> .at-collection-header-wrapper):has(.at-qf:not([hidden])):has(.facets-block-wrapper--vertical) .at-ch {
       display: block;
-      padding-block: 8px 12px;
+      padding-block: 8px 0;
       padding-inline-end: 24px;
     }
-    #MainContent:has(> .at-collection-header-wrapper):has(.at-qf:not([hidden])):has(.facets-block-wrapper--vertical) .at-ch__row {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 8px;
+    #MainContent:has(> .at-collection-header-wrapper):has(.at-qf:not([hidden])):has(.facets-block-wrapper--vertical):has(.at-qf__chips) .at-ch__crumbs {
+      min-height: 36px;
+    }
+    /* Brand pages: the logo tile sits beside the title (as on phones) so the header is no taller than the tile row. */
+    #MainContent:has(> .at-collection-header-wrapper):has(.at-qf:not([hidden])):has(.facets-block-wrapper--vertical) .at-ch__logo {
+      width: 112px;
     }
     #MainContent:has(> .at-collection-header-wrapper):has(.at-qf:not([hidden])):has(.facets-block-wrapper--vertical) .at-qf {
       display: block;
@@ -313,7 +320,7 @@
       "default": "page-width"
     },
     { "type": "range", "id": "padding-block-start", "label": "t:settings.top", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 10 },
-    { "type": "range", "id": "padding-block-end", "label": "t:settings.bottom", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 4 }
+    { "type": "range", "id": "padding-block-end", "label": "t:settings.bottom", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 0 }
   ],
   "presets": [{ "name": "t:names.at_collection_header", "category": "t:categories.collection" }]
 }
