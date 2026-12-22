@@ -5,21 +5,30 @@
   Unisex and Men's/Women's are adult only, Kids covers kids, teens, toddlers and babies.
   Row 2: silhouette tiles. Each links to its subtype collection and carries the selected audience along.
   The section renders only on the parent collection and on the tile collections, so it is safe in the shared template.
+  Category mode ("Tiles come from" = category filter, used on brand pages): tiles are category blocks matched against
+  the collection's own category filter values by code, sized and ordered per collection, and they filter in place.
   Planning: ashleys-threads-icm, quick-filter design thread.
 {%- endcomment -%}
 
 {%- liquid
+  assign from_categories = false
+  if section.settings.tile_source == 'categories'
+    assign from_categories = true
+  endif
   assign parent = section.settings.parent_collection
   assign current_handle = collection.handle
   assign show = false
-  if parent != blank and current_handle == parent.handle
-    assign show = true
-  endif
-  for block in section.blocks
-    if block.settings.collection != blank and block.settings.collection.handle == current_handle
+  unless from_categories
+    if parent != blank and current_handle == parent.handle
       assign show = true
     endif
-  endfor
+    for block in section.blocks
+      if block.type == 'tile' and block.settings.collection != blank and block.settings.collection.handle == current_handle
+        assign show = true
+      endif
+    endfor
+  endunless
+  assign cat_filter = nil
 
   assign gender_param = ''
   assign age_param = ''
@@ -33,7 +42,9 @@
   assign other_query = ''
 
   for f in collection.filters
-    if f.param_name contains 'target-gender'
+    if from_categories and f.param_name == 'filter.p.t.category'
+      assign cat_filter = f
+    elsif from_categories == false and f.param_name contains 'target-gender'
       assign gender_param = f.param_name
       for v in f.values
         assign l = v.label | downcase
@@ -56,7 +67,7 @@
         endcase
         assign active_gender = active_gender | append: l | append: ','
       endfor
-    elsif f.param_name contains 'age-group'
+    elsif from_categories == false and f.param_name contains 'age-group'
       assign age_param = f.param_name
       for v in f.values
         assign l = v.label | downcase
@@ -140,6 +151,19 @@
     else
       assign carry_q = ''
   endcase
+
+  # Category mode: the tiles are worked out in at-quick-filter-categories (one entry per qualifying tile).
+  assign cat_entries = ''
+  if from_categories and cat_filter != nil
+    assign min_products = section.settings.min_products | default: 5
+    capture cat_entries
+      render 'at-quick-filter-categories', filter: cat_filter, blocks: section.blocks, min_products: min_products
+    endcapture
+    assign cat_list = cat_entries | strip | split: ';;'
+    if cat_list.size >= 2
+      assign show = true
+    endif
+  endif
 -%}
 
 {%- if show -%}
@@ -215,7 +239,70 @@
         {%- endif -%}
       {%- endif -%}
 
-      {%- if section.blocks.size > 0 -%}
+      {%- if from_categories -%}
+        {%- assign sorted_entries = cat_entries | strip | split: ';;' | sort | reverse -%}
+        <ul class="at-qf__tiles" role="list">
+          {%- for entry in sorted_entries -%}
+            {%- liquid
+              assign parts = entry | split: '|'
+              assign i = parts[2] | plus: 0
+              assign block = section.blocks[i]
+              assign is_current = false
+              if parts[3] == '1'
+                assign is_current = true
+              endif
+              assign tile_q = parts[4]
+              if is_current
+                assign keep_q = ''
+                for v in cat_filter.active_values
+                  assign enc = v.value | url_encode
+                  assign probe = '=' | append: enc | append: '&'
+                  assign tile_probe = tile_q | append: '&'
+                  unless tile_probe contains probe
+                    assign keep_q = keep_q | append: '&' | append: v.param_name | append: '=' | append: enc
+                  endunless
+                endfor
+                assign full_q = other_query | append: keep_q | remove_first: '&'
+              else
+                assign full_q = other_query | append: tile_q | remove_first: '&'
+              endif
+              assign href = collection.url
+              if full_q != blank
+                assign href = href | append: '?' | append: full_q
+              endif
+              assign label = block.settings.label
+            -%}
+            <li {{ block.shopify_attributes }}>
+              <a
+                class="at-qf__tile{% if is_current %} is-active{% endif %}"
+                href="{{ href }}"
+                {% if is_current %}
+                  aria-current="true"
+                {% endif %}
+              >
+                {%- if is_current -%}
+                  <span class="at-qf__tile-clear">
+                    {%- render 'at-quick-filter-icon', icon: 'clear' -%}
+                  </span>
+                {%- endif -%}
+                {%- if block.settings.icon == 'none' -%}
+                  <span class="at-qf__tile-art at-qf__tile-art--placeholder" aria-hidden="true">
+                    {{- label | slice: 0 -}}
+                  </span>
+                {%- else -%}
+                  <span class="at-qf__tile-art">
+                    {%- render 'at-quick-filter-icon', icon: block.settings.icon -%}
+                  </span>
+                {%- endif -%}
+                <span class="at-qf__tile-label">{{ label | escape }}</span>
+                {%- if is_current -%}
+                  <span class="at-qf__sr">, selected. Remove filter</span>
+                {%- endif -%}
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- elsif section.blocks.size > 0 -%}
         {%- assign text_tiles = false -%}
         {%- if section.settings.tile_style == 'text' -%}
           {%- assign text_tiles = true -%}
@@ -223,7 +310,7 @@
         <ul class="{% if text_tiles %}at-qf__chips at-qf__styles{% else %}at-qf__tiles{% endif %}" role="list">
           {%- for block in section.blocks -%}
             {%- assign tile_collection = block.settings.collection -%}
-            {%- if tile_collection != blank -%}
+            {%- if block.type == 'tile' and tile_collection != blank -%}
               {%- liquid
                 assign is_current = false
                 if current_handle == tile_collection.handle
@@ -311,7 +398,10 @@
         try {
           const html = await fetch(url, { signal }).then((response) => response.text());
           const fresh = new DOMParser().parseFromString(html, 'text/html').querySelector('nav.at-qf');
-          if (fresh && nav.isConnected) nav.replaceWith(fresh);
+          if (!nav.isConnected) continue;
+          // A category row can drop below two tiles when other filters change; hide it until it qualifies again.
+          if (fresh) nav.replaceWith(fresh);
+          else nav.hidden = true;
         } catch (error) {
           if (error.name !== 'AbortError') console.warn('AT quick filters: refresh failed', error);
         }
@@ -501,6 +591,27 @@
   },
   "settings": [
     {
+      "type": "select",
+      "id": "tile_source",
+      "label": "Tiles come from",
+      "options": [
+        { "value": "collections", "label": "Collections (department pages)" },
+        { "value": "categories", "label": "Category filter (brand pages)" }
+      ],
+      "default": "collections",
+      "info": "Category filter: shows on every collection using this template, matches Category blocks to the collection's own category filter, filters in place, and hides audience chips."
+    },
+    {
+      "type": "range",
+      "id": "min_products",
+      "label": "Minimum products per tile",
+      "min": 1,
+      "max": 30,
+      "step": 1,
+      "default": 5,
+      "info": "Category filter only. The row shows when at least two tiles qualify."
+    },
+    {
       "type": "collection",
       "id": "parent_collection",
       "label": "Department collection",
@@ -628,6 +739,10 @@
             { "value": "leggings", "label": "Activewear: leggings" },
             { "value": "shorts", "label": "Activewear: shorts" },
             { "value": "jersey", "label": "Activewear: jersey" },
+            { "value": "shirt", "label": "Shirt: button-up" },
+            { "value": "workwear", "label": "Workwear" },
+            { "value": "apron", "label": "Apron" },
+            { "value": "blanket", "label": "Blanket or towel" },
             { "value": "none", "label": "No icon yet (placeholder)" }
           ],
           "default": "tee-short-sleeve"
@@ -637,6 +752,85 @@
           "id": "label",
           "label": "Label",
           "info": "Defaults to the collection title."
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "name": "Category tile",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Category"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "tee-short-sleeve", "label": "Tee: short sleeve" },
+            { "value": "tee-long-sleeve", "label": "Tee: long sleeve" },
+            { "value": "tee-v-neck", "label": "Tee: V-neck" },
+            { "value": "tee-pocket", "label": "Tee: pocket" },
+            { "value": "tee-raglan", "label": "Tee: raglan" },
+            { "value": "tee-hooded", "label": "Tee: hooded" },
+            { "value": "tee-cropped", "label": "Tee: cropped" },
+            { "value": "hoodie", "label": "Sweatshirt: hoodie" },
+            { "value": "sweat-crewneck", "label": "Sweatshirt: crewneck" },
+            { "value": "sweat-quarter-zip", "label": "Sweatshirt: quarter-zip" },
+            { "value": "sweat-full-zip", "label": "Sweatshirt: full-zip" },
+            { "value": "sweat-cropped", "label": "Sweatshirt: cropped" },
+            { "value": "hat-baseball", "label": "Hat: baseball" },
+            { "value": "hat-beanie", "label": "Hat: beanie" },
+            { "value": "hat-trucker", "label": "Hat: trucker" },
+            { "value": "hat-rope", "label": "Hat: rope" },
+            { "value": "hat-sun", "label": "Hat: sun hat" },
+            { "value": "hat-bucket", "label": "Hat: bucket" },
+            { "value": "hat-visor", "label": "Hat: visor" },
+            { "value": "jacket", "label": "Outerwear: jacket" },
+            { "value": "vest", "label": "Outerwear: vest" },
+            { "value": "puffer", "label": "Outerwear: puffer" },
+            { "value": "rain-coat", "label": "Outerwear: rain coat" },
+            { "value": "bomber", "label": "Outerwear: bomber" },
+            { "value": "windbreaker", "label": "Outerwear: windbreaker" },
+            { "value": "parka", "label": "Outerwear: parka" },
+            { "value": "bag-backpack", "label": "Bag: backpack" },
+            { "value": "bag-laptop", "label": "Bag: laptop" },
+            { "value": "bag-tote", "label": "Bag: tote" },
+            { "value": "bag-duffel", "label": "Bag: duffel" },
+            { "value": "bag-luggage", "label": "Bag: luggage" },
+            { "value": "bag-drawstring", "label": "Bag: drawstring" },
+            { "value": "bag-pouch", "label": "Bag: zippered pouch" },
+            { "value": "bag-clear", "label": "Bag: clear" },
+            { "value": "polo-short-sleeve", "label": "Polo: short sleeve" },
+            { "value": "polo-long-sleeve", "label": "Polo: long sleeve" },
+            { "value": "polo-tall", "label": "Polo: tall" },
+            { "value": "polo-performance", "label": "Polo: performance" },
+            { "value": "tank-racerback", "label": "Tank: racerback" },
+            { "value": "tank-performance", "label": "Tank: performance" },
+            { "value": "tank-cropped", "label": "Tank: cropped" },
+            { "value": "sweater", "label": "Sweater" },
+            { "value": "cardigan", "label": "Cardigan" },
+            { "value": "pants-active", "label": "Activewear: pants" },
+            { "value": "pants-jogger", "label": "Activewear: joggers" },
+            { "value": "leggings", "label": "Activewear: leggings" },
+            { "value": "shorts", "label": "Activewear: shorts" },
+            { "value": "jersey", "label": "Activewear: jersey" },
+            { "value": "shirt", "label": "Shirt: button-up" },
+            { "value": "workwear", "label": "Workwear" },
+            { "value": "apron", "label": "Apron" },
+            { "value": "blanket", "label": "Blanket or towel" },
+            { "value": "none", "label": "No icon yet (placeholder)" }
+          ],
+          "default": "tee-short-sleeve"
+        },
+        {
+          "type": "textarea",
+          "id": "codes",
+          "label": "Category codes",
+          "info": "Comma list of Shopify product category codes, such as aa-2-17 for Hats. A code covers every category below it. A category goes to the first tile, in block order, that matches it."
         }
       ]
     }
