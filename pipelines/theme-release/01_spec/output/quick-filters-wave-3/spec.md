@@ -8,7 +8,7 @@ All counts are products a shopper sees on the storefront, read on 2026-12-21.
 
 ## Change
 
-**`snippets/at-quick-filter-icon.liquid`** gains all 28 new icons. They are converted the same way as before: `currentColor`, ids prefixed with the icon key, and `aria-hidden`.
+**`snippets/at-quick-filter-icon.liquid`** gains all 30 new icons. They are converted the same way as before: `currentColor`, ids prefixed with the icon key, and `aria-hidden`.
 
 | Key | Art |
 |---|---|
@@ -17,7 +17,7 @@ All counts are products a shopper sees on the storefront, read on 2026-12-21.
 | `polo-short-sleeve`, `polo-long-sleeve`, `polo-tall`, `polo-performance` | Polos |
 | `tank-racerback`, `tank-performance`, `tank-cropped` | Tank Tops |
 | `sweater`, `cardigan` | Sweaters & Cardigans |
-| `pants-active`, `pants-jogger`, `leggings` | Activewear |
+| `pants-active`, `pants-jogger`, `leggings`, `shorts`, `jersey` | Activewear |
 
 The clear bag is keyed `bag-clear` because `clear` is already the × that removes a filter.
 
@@ -43,12 +43,12 @@ The clear bag is keyed `bag-clear` because `clear` is already the × that remove
 | Sweatshirts & Hoodies | `activewear-sweatshirts-hoodies` | 433 | `hoodie` |
 | Polos | `activewear-polos` | 395 | `polo-performance` |
 | Jackets | `activewear-jackets` | 190 | `jacket` |
-| Shorts | `activewear-shorts` | 152 | **needs an icon** |
+| Shorts | `activewear-shorts` | 152 | `shorts` |
 | Pants | `activewear-pants` | 150 | `pants-active` |
 | T-Shirts | `activewear-t-shirts` | 104 | `tee-short-sleeve` |
 | Tank Tops | `activewear-tank-tops` | 83 | `tank-performance` |
 | Joggers | `joggers` | 68 | `pants-jogger` |
-| Jerseys | `activewear-jerseys` | 51 | **needs an icon** |
+| Jerseys | `activewear-jerseys` | 51 | `jersey` |
 
 Joggers overlaps Pants (61 of 68), the same way Hooded Tees sits inside Tees. A shopper who wants joggers can go straight there.
 

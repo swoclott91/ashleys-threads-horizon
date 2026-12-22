@@ -15,3 +15,5 @@ Later the same day: "I added some additional icons that I think we should use". 
 - **Activewear (3):** Activewear Pants, Joggers, Leggings
 - **Polos (2):** Performance Polo, Tall Polo
 - **Tank Tops (3):** Racerback, Cropped, Performance
+
+Then, after the spec showed Activewear needed them: "Shorts and jerseys added". Two more: Shorts and Jerseys.
