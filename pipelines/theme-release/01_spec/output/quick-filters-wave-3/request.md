@@ -9,3 +9,9 @@ The owner drew 20 icons (64×64, same format as waves 1 and 2):
 - **Departments that have text rows today (4):** Polos, Long Sleeve Polos, Sweaters, Cardigans
 
 This wave adds the Outerwear and Bags icon rows from the wave 2 spec. It also turns the Polos and Sweaters & Cardigans text rows into icon rows.
+
+Later the same day: "I added some additional icons that I think we should use". Eight more:
+
+- **Activewear (3):** Activewear Pants, Joggers, Leggings
+- **Polos (2):** Performance Polo, Tall Polo
+- **Tank Tops (3):** Racerback, Cropped, Performance
