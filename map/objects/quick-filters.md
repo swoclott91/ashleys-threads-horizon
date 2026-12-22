@@ -37,7 +37,7 @@
 - **Look:** styled from the theme's own vocabulary, not a look of its own.
   - Chips take the product card's tan fill and soft brown border, with 6px corners. Selected chips use the green tint and green border of the price-tier and active-filter pills, not a solid fill.
   - Tiles are an icon strip: no box, a hairline under the row, a soft brown underline on hover, and a green underline with a green icon when selected.
-  - On desktop pages with the filter sidebar the row starts 25% in, where the product grid starts (the sidebar is 3 of 12 columns). Change that indent if the sidebar width changes.
+  - On desktop pages with the filter sidebar the row starts 25% in, where the product grid starts (the sidebar is 3 of 12 columns). Change that indent if the sidebar width changes. Where the [collection header](collection-header.md) shares the row, the indent is off and the header's grid places the row instead.
 - **Not here:** the Men's department templates use their own `at-guide-navigation` garment filters.
 
 Specs: [collection quick filters](../../pipelines/theme-release/01_spec/output/collection-quick-filters/spec.md), [wave 2](../../pipelines/theme-release/01_spec/output/quick-filters-wave-2/spec.md), [wave 3](../../pipelines/theme-release/01_spec/output/quick-filters-wave-3/spec.md), [brands](../../pipelines/theme-release/01_spec/output/quick-filters-brands/spec.md), [style](../../pipelines/theme-release/01_spec/output/quick-filters-style/spec.md). Verification uses an unpublished review theme and `shopify theme check` on the two files.
