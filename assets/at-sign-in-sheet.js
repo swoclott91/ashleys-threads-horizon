@@ -75,12 +75,12 @@ function visibleHeaderAccount() {
   return account?.getClientRects().length && typeof account.showModal === 'function' ? account : null;
 }
 
-async function openAnchored(account, link) {
+async function openHeaderSheet(account, anchor) {
   const dialog = account.shadowRoot?.querySelector('dialog');
   if (!dialog) return false;
-  // Phones: Shopify shows its own bottom sheet, which is already next to the thumb.
-  if (!window.matchMedia('(min-width: 750px)').matches) return showHeaderAccount(account, dialog);
-  const rect = link.getBoundingClientRect();
+  // The cart drawer uses the profile popup's regular position. Phones use Shopify's bottom sheet.
+  if (!anchor || !window.matchMedia('(min-width: 750px)').matches) return showHeaderAccount(account, dialog);
+  const rect = anchor.getBoundingClientRect();
   const width = Math.min(360, window.innerWidth - EDGE * 2);
   const left = Math.min(Math.max(rect.left + rect.width / 2 - width / 2, EDGE), window.innerWidth - width - EDGE);
   // Below the link when it fits, else above it.
@@ -121,8 +121,14 @@ document.addEventListener('click', async (event) => {
   const href = link.getAttribute('href') || loginUrl || '/account/login';
   opening = true;
   try {
+    const cartDrawer = /** @type {import('@theme/theme-drawer').ThemeDrawer | null} */ (
+      link.closest('theme-drawer#cart-drawer')
+    );
+    // Release the drawer's focus trap before the account dialog takes focus.
+    if (cartDrawer) await cartDrawer.close?.();
+
     const header = visibleHeaderAccount();
-    const opened = (header && (await openAnchored(header, link))) || (await openSheet(href));
+    const opened = (header && (await openHeaderSheet(header, cartDrawer ? null : link))) || (await openSheet(href));
     if (!opened) window.location.assign(href);
   } finally {
     opening = false;

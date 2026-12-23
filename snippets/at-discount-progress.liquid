@@ -209,7 +209,9 @@
         <p class="at-dp-member-prompt__benefit">{{ 'at_member.cart.drawer_join_benefit' | t | escape }}</p>
       </div>
       {%- unless customer -%}
-        <a href="{{ routes.account_login_url }}">{{ 'at_member.log_in' | t }}</a>
+        <a href="{{ routes.account_login_url }}"{% if shop.customer_accounts_enabled %} data-at-sign-in aria-haspopup="dialog"{% endif %}>
+          {{- 'at_member.log_in' | t -}}
+        </a>
       {%- endunless -%}
     </div>
   {%- elsif dp_context == 'cart' -%}
