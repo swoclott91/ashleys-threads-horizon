@@ -509,8 +509,6 @@ html.at-msq-scroll-lock {
 
   position: fixed;
   inset: 0;
-  width: min(72rem, calc(100vw - 3rem));
-  max-width: min(72rem, calc(100vw - 3rem));
   height: fit-content;
   max-height: var(--at-msq-height);
   margin: auto;

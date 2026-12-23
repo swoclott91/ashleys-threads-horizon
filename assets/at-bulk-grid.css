@@ -14,9 +14,16 @@
 @media screen and (min-width: 750px) {
   .at-buy-buttons__bulk-dialog:not(.at-buy-buttons__bulk-dialog--drawer),
   .at-popup-link .popup-link__content:has(.at-bulk-grid):not(.popup-link__content--drawer),
-  #at-bulk-grid-quick-add-dialog {
-    width: min(90rem, calc(100vw - 3rem));
-    max-width: min(90rem, calc(100vw - 3rem));
+  #at-bulk-grid-quick-add-dialog,
+  .at-msq-dialog {
+    --at-bulk-dialog-width: min(110rem, calc(100vw - 3rem));
+
+    width: var(--at-bulk-dialog-width);
+    max-width: var(--at-bulk-dialog-width);
+  }
+
+  .at-buy-buttons__bulk-dialog:not(.at-buy-buttons__bulk-dialog--drawer),
+  .at-popup-link .popup-link__content:has(.at-bulk-grid):not(.popup-link__content--drawer) {
     padding: clamp(1.5rem, 2.5vw, 3rem);
   }
 }
