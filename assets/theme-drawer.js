@@ -43,6 +43,8 @@ export class ThemeDrawer extends Component {
   /** @type {HTMLElement | null} */
   #previouslyFocused = null;
 
+  #externalModalOpen = false;
+
   /** @type {MediaQueryList} */
   #modalQuery = window.matchMedia(`(max-width: ${MODAL_BREAKPOINT - 1}px)`);
 
@@ -51,6 +53,28 @@ export class ThemeDrawer extends Component {
    */
   get isOpen() {
     return this.hasAttribute('open');
+  }
+
+  /**
+   * Gives a modal outside the drawer priority until the returned callback is called.
+   * The drawer stays open while native modal focus and dismissal take over.
+   * @returns {() => void}
+   */
+  suspendForModal() {
+    this.#externalModalOpen = true;
+    const { panel } = this.refs;
+    if (!panel.matches(':modal')) removeTrapFocus();
+
+    return () => {
+      this.#externalModalOpen = false;
+      if (!this.isOpen || this.#isClosing) return;
+
+      if (panel.matches(':modal') !== this.#modalQuery.matches) {
+        this.#onModalBreakpointChange();
+      } else if (!this.#modalQuery.matches) {
+        trapFocus(panel);
+      }
+    };
   }
 
   connectedCallback() {
@@ -108,7 +132,7 @@ export class ThemeDrawer extends Component {
     const { panel } = this.refs;
 
     if (isClickedOutside(event, panel)) {
-      if (this.#hasOpenNestedDialog()) return;
+      if (this.#externalModalOpen || this.#hasOpenNestedDialog()) return;
 
       this.close();
     }
@@ -146,7 +170,7 @@ export class ThemeDrawer extends Component {
    * crosses the modal breakpoint while the drawer is open.
    */
   #onModalBreakpointChange = () => {
-    if (!this.isOpen) return;
+    if (!this.isOpen || this.#externalModalOpen) return;
 
     const { panel } = this.refs;
     const nestedDialog = this.#getOpenNestedDialog();
@@ -197,7 +221,7 @@ export class ThemeDrawer extends Component {
     // can happen inside the cart's discount-code field.
     // defaultPrevented: let nested components handle Escape first.
     if (event.isComposing || event.defaultPrevented) return;
-    if (!this.isOpen) return;
+    if (!this.isOpen || this.#externalModalOpen) return;
     if (!this.#isTopmost()) return;
 
     event.preventDefault();

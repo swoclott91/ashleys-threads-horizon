@@ -16,7 +16,7 @@
 {%- capture at_join_form -%}{% content_for 'blocks' %}{%- endcapture -%}
 {%- assign at_join_form_check = at_join_form | strip -%}
 
-<div class="section section--page-width at-join">
+<div id="join-membership" class="section section--page-width at-join" tabindex="-1">
   <div class="at-join__inner">
     {%- if at_join_tier == 'guest' -%}
       {%- if customer -%}
@@ -73,6 +73,7 @@
 {% stylesheet %}
   .at-join {
     padding-block: 48px;
+    scroll-margin-block-start: var(--header-height, 0px);
   }
 
   .at-join__inner {

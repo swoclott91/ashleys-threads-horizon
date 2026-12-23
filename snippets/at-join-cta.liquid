@@ -11,6 +11,7 @@
   @param {string} [label] - Visible label (defaults to at_member.join_free)
   @param {string} [class] - Classes for the button or link, e.g. 'button' or 'at-mbar__link button-unstyled'
   @param {string} [wrapper_class] - Extra classes on the wrapper
+  @param {string} [form_anchor] - Section ID for a direct link to the membership form
 
   @example
   {% render 'at-join-cta', class: 'button' %}
@@ -33,7 +34,11 @@
       <span class="at-join-cta__status" data-at-join-status role="status" aria-live="polite" hidden></span>
       <script src="{{ 'at-join.js' | asset_url }}" type="module" fetchpriority="low"></script>
     {%- else -%}
-      <a class="{{ class | default: 'button' }}" href="{{ settings.at_membership_page_url | default: '/pages/membership' }}">
+      {%- assign membership_url = settings.at_membership_page_url | default: '/pages/membership' -%}
+      {%- if form_anchor != blank -%}
+        {%- assign membership_url = membership_url | split: '#' | first | append: '#' | append: form_anchor -%}
+      {%- endif -%}
+      <a class="{{ class | default: 'button' }}" href="{{ membership_url | escape }}">
         {{- at_join_label | escape -}}
       </a>
     {%- endif -%}

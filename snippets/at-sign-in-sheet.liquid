@@ -20,13 +20,6 @@
 {% endif %}
 
 {% stylesheet %}
-  /* Header account popup, opened from an in-page Sign in / Create account link (see assets/at-sign-in-sheet.js). */
-  header-actions shopify-account.at-anchored::part(dialog) {
-    inset: var(--at-anchor-top) auto var(--at-anchor-bottom) var(--at-anchor-left);
-    width: var(--at-anchor-width);
-    margin: 0;
-  }
-
   #at-sign-in-account shopify-account {
     --shopify-account-font-heading: var(--font-heading--family);
     --shopify-account-font-heading-weight: var(--font-heading--weight);
@@ -58,5 +51,16 @@
     max-height: calc(100dvh - 2rem);
     overflow-y: auto;
     border-radius: var(--shopify-account-radius-dialog);
+  }
+
+  /* The trigger's coordinates already account for the open cart drawer. */
+  header-actions shopify-account.at-anchored::part(dialog),
+  #at-sign-in-account shopify-account.at-anchored::part(dialog) {
+    inset: var(--at-anchor-top) auto var(--at-anchor-bottom) var(--at-anchor-left);
+    box-sizing: border-box;
+    width: var(--at-anchor-width);
+    max-height: var(--at-anchor-max-height);
+    margin: 0;
+    overflow-y: auto;
   }
 {% endstylesheet %}

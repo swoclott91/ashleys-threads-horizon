@@ -35,6 +35,7 @@ class CartDrawerComponent extends Component {
     this.#themeDrawer?.addEventListener(DrawerOpenEvent.eventName, this.#handleDrawerOpen);
     this.addEventListener(ThemeEvents.cartSectionRestored, this.#handleCartSectionRestored);
     this.addEventListener('click', this.#handleInstallmentsClick, true);
+    this.addEventListener('click', this.#handleMembershipClick);
 
     // The restore path sets [open] before this module loads, so the
     // theme-drawer:open event will have already fired. Use the attribute
@@ -50,6 +51,7 @@ class CartDrawerComponent extends Component {
     this.#themeDrawer?.removeEventListener(DrawerOpenEvent.eventName, this.#handleDrawerOpen);
     this.removeEventListener(ThemeEvents.cartSectionRestored, this.#handleCartSectionRestored);
     this.removeEventListener('click', this.#handleInstallmentsClick, true);
+    this.removeEventListener('click', this.#handleMembershipClick);
   }
 
   /**
@@ -89,6 +91,26 @@ class CartDrawerComponent extends Component {
     if (!ctaRoot?.host.matches('shopify-payment-terms')) return;
 
     this.#themeDrawer?.close();
+  };
+
+  /**
+   * Reveals the membership form in place when the shopper is already on that page.
+   * @param {MouseEvent} event
+   */
+  #handleMembershipClick = async (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    const link = event.target instanceof Element ? event.target.closest('a[href$="#join-membership"]') : null;
+    if (!(link instanceof HTMLAnchorElement)) return;
+    if (link.origin !== window.location.origin || link.pathname !== window.location.pathname) return;
+
+    const formSection = document.getElementById('join-membership');
+    if (!formSection) return;
+
+    event.preventDefault();
+    await this.#themeDrawer?.close();
+    formSection.focus({ preventScroll: true });
+    formSection.scrollIntoView({ block: 'start' });
   };
 
   /**
