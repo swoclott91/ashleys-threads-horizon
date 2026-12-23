@@ -31,7 +31,15 @@ class AtProCart extends HTMLElement {
 
   get #strings() {
     try {
-      return JSON.parse(this.dataset.strings || '{}');
+      const strings = JSON.parse(this.dataset.strings || '{}');
+      // Shopify escapes translations. Decode them after parsing the attribute JSON.
+      const decoder = document.createElement('textarea');
+      for (const [key, value] of Object.entries(strings)) {
+        if (typeof value !== 'string') continue;
+        decoder.innerHTML = value;
+        strings[key] = decoder.value;
+      }
+      return strings;
     } catch {
       return {};
     }

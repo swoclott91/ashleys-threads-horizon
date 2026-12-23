@@ -61,12 +61,12 @@ html[scroll-lock] {
     scrollbar-color: rgb(var(--color-foreground-rgb) / var(--opacity-40)) var(--color-background);
   }
 
-  .page-wrapper--drawer-open shopify-account::part(dialog) {
+  .page-wrapper--drawer-open shopify-account:not(.at-anchored)::part(dialog) {
     translate: calc(-1 * var(--theme-drawer-width, var(--sidebar-width)));
   }
 
   /* The theme drawer opens from the inline-end edge, so the shift mirrors in RTL */
-  [dir='rtl'] .page-wrapper--drawer-open shopify-account::part(dialog) {
+  [dir='rtl'] .page-wrapper--drawer-open shopify-account:not(.at-anchored)::part(dialog) {
     translate: var(--theme-drawer-width, var(--sidebar-width));
   }
 }

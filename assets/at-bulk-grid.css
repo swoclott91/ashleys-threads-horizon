@@ -601,27 +601,10 @@
   column-gap: var(--gap-xs);
 }
 
-.at-bulk-grid__tier-badge {
-  --at-bulk-badge-background: var(--at-tier-member, #174532);
+:is(.at-bulk-grid__summary, .at-msq__summary) > .at-bulk-grid__tier-badge {
   grid-area: 1 / 1 / span 2 / 2;
   align-self: center;
   display: block;
-  color: #fff9ee;
-}
-
-.at-bulk-grid__tier-badge--pro {
-  --at-bulk-badge-background: var(--at-tier-pro, #6c2639);
-}
-
-.at-bulk-grid__tier-name {
-  fill: currentColor;
-  stroke: var(--at-bulk-badge-background);
-  stroke-width: 1.5px;
-  stroke-linejoin: round;
-  paint-order: stroke;
-  font: 800 8.5px system-ui, sans-serif;
-  letter-spacing: 0.4px;
-  text-anchor: middle;
 }
 
 .at-bulk-grid__shipping {
@@ -1397,7 +1380,7 @@
     display: none;
   }
 
-  .at-bulk-grid__tier-badge {
+  :is(.at-bulk-grid__summary, .at-msq__summary) > .at-bulk-grid__tier-badge {
     inline-size: 2.75rem;
     block-size: 2.75rem;
   }

@@ -33,7 +33,7 @@ customElements.whenDefined('shopify-account').then(() => {
   }
 });
 
-async function openSheet(fallbackHref) {
+async function openSheet(fallbackHref, anchor, drawer) {
   const mount = document.getElementById('at-sign-in-account');
   const template = document.getElementById('at-sign-in-account-template');
   if (!mount || !(template instanceof HTMLTemplateElement)) return false;
@@ -48,18 +48,9 @@ async function openSheet(fallbackHref) {
   customElements.upgrade(account);
   if (typeof account.showModal !== 'function') return false;
 
-  let opened = false;
-  const onOpen = () => (opened = true);
-  account.addEventListener('open', onOpen);
-  try {
-    mount.replaceChildren(account);
-    hideAccountLinks(account);
-    await account.showModal();
-  } catch (error) {
-    console.warn('Could not open the Shopify account sheet', error);
-  } finally {
-    account.removeEventListener('open', onOpen);
-  }
+  mount.replaceChildren(account);
+  hideAccountLinks(account);
+  const opened = await showAccount(account, anchor, drawer);
   if (!opened) account.remove();
   return opened;
 }
@@ -75,39 +66,60 @@ function visibleHeaderAccount() {
   return account?.getClientRects().length && typeof account.showModal === 'function' ? account : null;
 }
 
-async function openAnchored(account, link) {
-  const dialog = account.shadowRoot?.querySelector('dialog');
-  if (!dialog) return false;
-  // Phones: Shopify shows its own bottom sheet, which is already next to the thumb.
-  if (!window.matchMedia('(min-width: 750px)').matches) return showHeaderAccount(account, dialog);
-  const rect = link.getBoundingClientRect();
+function positionAccountDialog(account, anchor, dialog) {
+  const canAnchor = window.matchMedia('(min-width: 750px)').matches;
+  account.classList.toggle('at-anchored', canAnchor);
+  if (!canAnchor) return;
+
+  const rect = anchor.getBoundingClientRect();
   const width = Math.min(360, window.innerWidth - EDGE * 2);
   const left = Math.min(Math.max(rect.left + rect.width / 2 - width / 2, EDGE), window.innerWidth - width - EDGE);
-  // Below the link when it fits, else above it.
-  const below = rect.bottom + GAP + (dialog.offsetHeight || 320) <= window.innerHeight - EDGE;
+  const spaceBelow = window.innerHeight - rect.bottom - GAP - EDGE;
+  const spaceAbove = rect.top - GAP - EDGE;
+  const below = spaceBelow >= (dialog.scrollHeight || 320) || spaceBelow >= spaceAbove;
   account.style.setProperty('--at-anchor-left', `${left}px`);
   account.style.setProperty('--at-anchor-width', `${width}px`);
   account.style.setProperty('--at-anchor-top', below ? `${rect.bottom + GAP}px` : 'auto');
   account.style.setProperty('--at-anchor-bottom', below ? 'auto' : `${window.innerHeight - rect.top + GAP}px`);
-  account.classList.add('at-anchored');
-  // Clicking the profile icon afterwards should show the popup in its usual spot.
-  account.addEventListener('close', () => account.classList.remove('at-anchored'), { once: true });
-
-  const opened = await showHeaderAccount(account, dialog);
-  if (!opened) account.classList.remove('at-anchored');
-  return opened;
+  account.style.setProperty('--at-anchor-max-height', `${Math.max(0, below ? spaceBelow : spaceAbove)}px`);
 }
 
-async function showHeaderAccount(account, dialog) {
+async function showAccount(account, anchor, drawer) {
+  const dialog = account.shadowRoot?.querySelector('dialog');
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  const resumeDrawer = drawer?.suspendForModal?.();
   let opened = false;
-  const onOpen = () => (opened = true);
-  account.addEventListener('open', onOpen, { once: true });
+
+  const finish = () => {
+    if (signal.aborted) return;
+    listeners.abort();
+    account.classList.remove('at-anchored');
+    resumeDrawer?.();
+    if (opened && drawer?.isOpen) {
+      const trigger = anchor?.isConnected ? anchor : drawer.querySelector('[data-at-sign-in]');
+      trigger?.focus({ preventScroll: true });
+    }
+  };
+
+  if (anchor && dialog) {
+    const position = () => positionAccountDialog(account, anchor, dialog);
+    position();
+    window.addEventListener('resize', position, { signal });
+  }
+
+  account.addEventListener('open', () => (opened = true), { once: true, signal });
+  account.addEventListener('close', finish, { once: true, signal });
+  dialog?.addEventListener('close', finish, { once: true, signal });
   try {
     await account.showModal();
   } catch (error) {
     console.warn('Could not open the Shopify account popup', error);
   }
-  return opened || dialog.open;
+
+  opened ||= dialog?.open === true;
+  if (!opened) finish();
+  return opened;
 }
 
 document.addEventListener('click', async (event) => {
@@ -121,8 +133,13 @@ document.addEventListener('click', async (event) => {
   const href = link.getAttribute('href') || loginUrl || '/account/login';
   opening = true;
   try {
+    const cartDrawer = /** @type {import('@theme/theme-drawer').ThemeDrawer | null} */ (
+      link.closest('theme-drawer#cart-drawer')
+    );
     const header = visibleHeaderAccount();
-    const opened = (header && (await openAnchored(header, link))) || (await openSheet(href));
+    const opened =
+      (header && (await showAccount(header, link, cartDrawer))) ||
+      (await openSheet(href, cartDrawer ? link : null, cartDrawer));
     if (!opened) window.location.assign(href);
   } finally {
     opening = false;

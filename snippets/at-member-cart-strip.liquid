@@ -9,6 +9,7 @@
   @param {object} [tier_thresholds] - shop.metafields.wagner.tier_thresholds.value
   @param {boolean} [sample] - Theme editor "Preview tier as" is on: use placeholder values where metafields are blank.
   @param {string} context - cart | bulk-modal
+  @param {boolean} [drawer] - Use the cart drawer shipping styles.
   @param {string} uid - Unique id suffix
   @param {number} subtotal - cart.items_subtotal_price (cents)
   @param {string} [product_id] - Product id (product context)
@@ -119,6 +120,7 @@
       data-mode="tier"
       data-tier="{{ tier }}"
       data-context="{{ context | escape }}"
+      {% if drawer %}data-cart-drawer{% endif %}
       data-section-uid="{{ uid | escape }}"
       data-subtotal="{{ subtotal }}"
       data-free-shipping="{{ fs_cents }}"
