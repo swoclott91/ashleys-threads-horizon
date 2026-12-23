@@ -6,6 +6,7 @@
   @param {string} heading_id - Unique id for the h2 (must match the dialog aria-labelledby).
   @param {string} [title] - Modal title. Defaults to the bulk grid title.
   @param {string} [subtitle] - Supporting line under the title.
+  @param {boolean} [compact] - Use a title-only header for the quantity dialog.
 
   @example
   {% render 'at-bulk-grid-header', heading_id: 'at-bulk-grid-quick-add-heading' %}
@@ -15,9 +16,9 @@
   assign at_bulk_title = title | default: 'Add multiple colors & sizes'
   assign at_bulk_subtitle = subtitle | default: 'Enter quantities below. You can mix colors and sizes.'
 -%}
-<div class="at-bulk-grid__header">
+<div class="at-bulk-grid__header{% if compact %} at-bulk-grid__header--compact{% endif %}"{% if compact %} data-at-bulk-scroll-heading{% endif %}>
   <h2 id="{{ at_bulk_heading_id }}" class="at-bulk-grid__title">{{ at_bulk_title }}</h2>
-  {%- if at_bulk_subtitle != blank -%}
+  {%- if at_bulk_subtitle != blank and compact != true -%}
     <p class="at-bulk-grid__subtitle">{{ at_bulk_subtitle }}</p>
   {%- endif -%}
 </div>

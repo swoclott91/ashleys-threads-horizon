@@ -6,7 +6,7 @@
   @param {number} [product_price] - Selected variant price in cents (product context).
   @param {object} [product] - Product for data-product-id (product context).
   @param {string} [customer_account_menu] - Menu handle for shopify-account (default matches header: customer-account-main-menu).
-  @param {string} [layout] - 'drawer_header' for cart drawer / bulk modal strips (same banner row as PDP/cart; tighter prompt type). Default is the PDP/cart logged-out banner.
+  @param {string} [layout] - 'drawer_header' for condensed drawer strips or 'bulk_shipping' for the quantity dialog shipping bar.
   @param {string} [login_style_class] - Button style class for the logged-out Log in control (defaults to theme setting).
   @param {string} [login_style_id] - Scope id for custom / link button CSS (defaults to theme-dp-login).
   @param {object} [login_custom_button_background] - Custom background when style is button-custom.
@@ -106,7 +106,36 @@
   type="module"
 ></script>
 
-{%- if at_tier == 'guest' -%}
+{%- if dp_layout == 'bulk_shipping' and at_tier != 'wholesale' -%}
+  {%- liquid
+    assign shipping_threshold = at_tt[at_tier].free_shipping | times: 100 | round
+    if shipping_threshold <= 0
+      assign guest_shipping = at_guest_ms | where: 'kind', 'shipping' | first
+      assign shipping_threshold = guest_shipping.threshold | default: 200 | times: 100 | round
+    endif
+    assign shipping_currency = cart.currency.iso_code | default: shop.currency
+  -%}
+  {%- capture shipping_i18n -%}
+    {"away":{{ 'at_member.cart.away_from_free_shipping' | t | json }},"unlocked":{{ 'at_member.cart.free_shipping_unlocked' | t | json }}}
+  {%- endcapture -%}
+  <at-discount-progress-bar
+    class="at-bulk-grid__shipping at-dp-empty-track--{{ dp_empty_track }}"
+    data-at-bulk-shipping
+    data-skip-subtree-update
+    data-mode="bulk-shipping"
+    data-subtotal="{{ dp_subtotal }}"
+    data-free-shipping="{{ shipping_threshold }}"
+    data-money-format="{{ shop.money_format | escape }}"
+    data-currency="{{ shipping_currency | escape }}"
+    data-i18n="{{ shipping_i18n | strip_newlines | escape }}"
+  >
+    <p class="at-dp__cart-status" role="status" data-at-bulk-shipping-status></p>
+    <div class="at-dp__cart-line" aria-hidden="true">
+      <span class="at-dp__cart-line-active"></span>
+      <span class="at-dp__cart-line-pending"></span>
+    </div>
+  </at-discount-progress-bar>
+{%- elsif at_tier == 'guest' -%}
   {%- if settings.at_discount_progress_enabled -%}
     <template id="at-dp-truck-{{ dp_uid }}">
       <span class="svg-wrapper at-dp__icon at-dp__icon--truck" aria-hidden="true">

@@ -95,6 +95,7 @@ class AtDiscountProgressBar extends HTMLElement {
     'data-context',
     'data-section-uid',
     'data-free-shipping',
+    'data-pending-subtotal',
     'data-reward-rate',
     'data-ship-code',
     'data-ship-min',
@@ -636,6 +637,32 @@ class AtDiscountProgressBar extends HTMLElement {
     `;
   }
 
+  #renderBulkShipping() {
+    const threshold = Number(this.dataset.freeShipping);
+    if (!(threshold > 0)) return;
+
+    const committed = Math.max(0, this.#subtotal);
+    const projected = committed + Math.max(0, Number(this.dataset.pendingSubtotal) || 0);
+    const remaining = threshold - projected;
+    const status = this.querySelector('[data-at-bulk-shipping-status]');
+    const active = this.querySelector('.at-dp__cart-line-active');
+    const pending = this.querySelector('.at-dp__cart-line-pending');
+    if (!status || !(active instanceof HTMLElement) || !(pending instanceof HTMLElement)) return;
+
+    let label = decodeHtmlEntities(this.#i18n.unlocked || '');
+    if (remaining > 0) {
+      const amount = formatMoney(remaining, this.dataset.moneyFormat || '{{amount}}', this.dataset.currency || 'USD');
+      label = applyLiquidPlaceholders(decodeHtmlEntities(this.#i18n.away || ''), { amount });
+    }
+    if (status.textContent !== label) status.textContent = label;
+
+    const committedPercent = Math.min(100, committed / threshold * 100);
+    const projectedPercent = Math.min(100, projected / threshold * 100);
+    active.style.width = `${committedPercent}%`;
+    pending.style.left = `${committedPercent}%`;
+    pending.style.width = `${projectedPercent - committedPercent}%`;
+  }
+
   /**
    * Free-shipping code card (welcome / Pro monthly). Uses the committed cart subtotal: the code only
    * counts once the items are in the cart. Below the minimum: "Add $X to use code ...". At or above:
@@ -673,6 +700,10 @@ class AtDiscountProgressBar extends HTMLElement {
   }
 
   render() {
+    if (this.dataset.mode === 'bulk-shipping') {
+      this.#renderBulkShipping();
+      return;
+    }
     if (this.dataset.mode === 'tier') {
       this.#renderTier();
       return;

@@ -5,6 +5,8 @@ source: .cursor/rules/access-threads.md (2026-12-07)
 ---
 # Member discount progress bar - tier progress on PDP, cart, drawer and bulk modal
 
+The PDP and multi-style quantity dialogs use the `bulk_shipping` layout for guest, Member and Pro. Its green fill shows the cart subtotal, and the gold fill shows quantities still in the dialog. It uses the tier's configured threshold when present and falls back to the standard guest shipping milestone. The cart strip still carries Threads Cash, the Pro shipping credit and Wholesale terms.
+
 Moved unchanged from the old Cursor rule. Re-verify a claim against the code before relying on it; the code wins. What else moves when you change these files: [effects](../effects.md).
 
 ## Files and behaviour

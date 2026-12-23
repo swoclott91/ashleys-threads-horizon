@@ -313,6 +313,10 @@
   border-block-end: 1px solid var(--at-pdp-line);
 }
 
+.at-pdp [data-at-bulk-quantity-modal] > .at-bulk-grid__header--compact {
+  padding-block: max(1rem, var(--safe-area-inset-top, 0px)) 1rem;
+}
+
 .at-pdp :is(.at-buy-buttons__bulk-dialog-inner, .at-bulk-grid-modal__inner, .popup-link__inner:has(> .at-bulk-grid)) > .at-dp-condensed-strip--tight {
   width: auto;
   margin-inline: 1.5rem;
@@ -532,6 +536,24 @@
     min-height: 0;
     max-height: none;
     overflow: auto;
+  }
+
+  .at-pdp [data-at-bulk-desktop-scroll] {
+    border: 0;
+  }
+
+  .at-pdp .at-buy-buttons__bulk-dialog:not(.at-buy-buttons__bulk-dialog--drawer) [data-at-bulk-grid] {
+    padding-block-start: 1rem;
+  }
+
+  .at-pdp [data-at-bulk-desktop-scroll] > .at-bulk-grid__header--compact {
+    margin: 0;
+    padding: 0.25rem var(--minimum-touch-target) 0.375rem 2px;
+    border: 0;
+  }
+
+  .at-pdp [data-at-bulk-desktop-scroll] .at-bulk-grid__table {
+    border: 1px solid var(--at-bulk-line);
   }
 
   .at-pdp .at-bulk-grid__actions {
@@ -757,14 +779,14 @@ product-recommendations[data-intent='complementary'] .product-card:has(.at-style
 
 /* ------------------------------------------------------------------
  * Phone: the bulk dialog scrolls as one sheet, like the bulk order page's
- * (assets/at-multi-style-bulk-order.css). The title, subtitle, tier strip
- * and colour search scroll up with the colours; the subtotal + Add button
- * stay pinned at the bottom.
+ * (assets/at-multi-style-bulk-order.css). The heading scrolls with the
+ * colors. Search stays at the top and the cart controls stay at the bottom.
  * ------------------------------------------------------------------ */
 @media screen and (max-width: 749px) {
   .at-pdp .at-buy-buttons__bulk-dialog[open]:not(.at-buy-buttons__bulk-dialog--drawer) .at-buy-buttons__bulk-dialog-inner {
     overflow-y: auto;
     overscroll-behavior: contain;
+    scroll-padding-block-start: calc(var(--minimum-touch-target) + 1rem + var(--safe-area-inset-top, 0px));
     -webkit-overflow-scrolling: touch;
   }
 
@@ -778,6 +800,19 @@ product-recommendations[data-intent='complementary'] .product-card:has(.at-style
     flex: 1 0 auto;
     min-height: auto;
     overflow: visible;
+  }
+
+  .at-pdp .at-buy-buttons__bulk-dialog:not(.at-buy-buttons__bulk-dialog--drawer) .at-bulk-grid__search-wrap {
+    position: sticky;
+    inset-block-start: var(--safe-area-inset-top, 0px);
+    z-index: 2;
+    padding-block: 0.5rem;
+    padding-inline-end: var(--minimum-touch-target);
+    background: var(--color-background);
+  }
+
+  .at-pdp .at-buy-buttons__bulk-dialog:not(.at-buy-buttons__bulk-dialog--drawer) .at-bulk-grid__search {
+    font-size: max(16px, var(--font-size--md));
   }
 
   .at-pdp .at-buy-buttons__bulk-dialog[open]:not(.at-buy-buttons__bulk-dialog--drawer) .at-bulk-grid__actions {

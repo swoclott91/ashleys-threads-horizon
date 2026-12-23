@@ -177,6 +177,7 @@ class MultiStyleQuantities extends HTMLElement {
   /** Desktop photo panel ([data-at-msq-preview]) and the colour it shows: { productId, colorId }. */
   #preview = null;
   #previewKey = null;
+  #shipping = null;
   /** Review & reorder: { name, pending: Map<productId, entries>, soldOut: Set, unavailable: string[] } */
   #prefill = null;
   /** Measures each sticky style header so an open color's header can stick just below it. */
@@ -200,6 +201,7 @@ class MultiStyleQuantities extends HTMLElement {
     this.#dialog = this.querySelector('dialog[data-at-msq-dialog]');
     this.#body = this.querySelector('[data-at-msq-body]');
     this.#preview = this.querySelector('[data-at-msq-preview]');
+    this.#shipping = this.querySelector('[data-at-bulk-shipping]');
     if (!this.#dialog || !this.#body) return;
     if (!this.#photos) {
       this.#dialog.insertAdjacentHTML('beforeend', colorGalleryMarkup());
@@ -529,7 +531,8 @@ class MultiStyleQuantities extends HTMLElement {
     this.#headObserver?.disconnect();
     this.#grids.clear();
     this.#previewKey = null;
-    this.#body.replaceChildren(...this.#styles.map((style) => {
+    for (const section of this.#body.querySelectorAll(':scope > .at-msq__style')) section.remove();
+    this.#body.append(...this.#styles.map((style) => {
       const section = document.createElement('section');
       section.className = 'at-msq__style';
       section.dataset.productId = style.productId;
@@ -1015,16 +1018,17 @@ class MultiStyleQuantities extends HTMLElement {
   /** Keep the panel on its colour after a re-render, or start it on the first loaded colour. */
   #syncPreview() {
     if (!this.#preview) return;
-    if (!this.#isDesktop) {
-      this.#preview.hidden = true;
-      return;
+    if (this.#isDesktop) {
+      const key = this.#previewKey;
+      if (key && this.#showPreview(key.productId, key.colorId)) return;
+      for (const style of this.#styles) {
+        const row = this.#grids.get(style.productId)?.rows.find((candidate) => candidate.status === 'ok');
+        if (row && this.#showPreview(style.productId, row.colorId)) return;
+      }
     }
-    const key = this.#previewKey;
-    if (key && this.#showPreview(key.productId, key.colorId)) return;
-    for (const style of this.#styles) {
-      const row = this.#grids.get(style.productId)?.rows.find((candidate) => candidate.status === 'ok');
-      if (row && this.#showPreview(style.productId, row.colorId)) return;
-    }
+    this.#preview.hidden = true;
+    const footer = this.querySelector('.at-msq__actions');
+    if (this.#shipping && footer && this.#shipping.parentElement !== footer) footer.prepend(this.#shipping);
   }
 
   /** Point the desktop photo panel at one colour of one style. Returns false when it can't. */
@@ -1061,6 +1065,7 @@ class MultiStyleQuantities extends HTMLElement {
     stock.textContent = text;
     stock.classList.toggle('is-deep', allDeep);
     panel.hidden = false;
+    if (this.#shipping && this.#shipping.parentElement !== panel) panel.append(this.#shipping);
 
     this.#body.querySelectorAll('tr.is-previewed').forEach((tr) => tr.classList.remove('is-previewed'));
     this.#body
@@ -1315,6 +1320,7 @@ class MultiStyleQuantities extends HTMLElement {
 
   #renderSummary() {
     const { count, subtotal, savings } = this.#selectedSummary();
+    if (this.#shipping) this.#shipping.dataset.pendingSubtotal = String(subtotal);
     const countEl = this.querySelector('[data-at-msq-count]');
     const savingsEl = this.querySelector('[data-at-msq-savings]');
     if (savingsEl) {
