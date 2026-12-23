@@ -3,6 +3,8 @@ import { StandardEvents } from '@shopify/events';
 import { formatMoney } from '@theme/money-formatting';
 import { isClickedOutside } from '@theme/utilities';
 
+const TRUCK_ICON_MOUNT = '<span data-at-dp-mount="truck"></span>';
+
 const INFO_ICON_SVG =
   '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="7.25" stroke="currentColor" stroke-width="1.5"/><path d="M9 8.25V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="5.25" r="0.75" fill="currentColor"/></svg>';
 
@@ -94,6 +96,7 @@ class AtDiscountProgressBar extends HTMLElement {
     'data-non-sale-url',
     'data-context',
     'data-section-uid',
+    'data-cart-drawer',
     'data-free-shipping',
     'data-pending-subtotal',
     'data-reward-rate',
@@ -352,6 +355,8 @@ class AtDiscountProgressBar extends HTMLElement {
    */
   #renderCartCondensed(p) {
     const { m, n, previewBasis, committedBasis, nextTierIdx, uid, nonSaleUrl } = p;
+    const drawerShipping = this.hasAttribute('data-cart-drawer') && n === 1 && m[0].kind === 'shipping';
+    const drawerShippingUnlocked = drawerShipping && nextTierIdx < 0;
 
     let statusInner = '';
     if (nextTierIdx < 0) {
@@ -503,6 +508,17 @@ class AtDiscountProgressBar extends HTMLElement {
     const statusId = `at-dp-status-${uid}`;
     const expandLabelAttr = escapeAttr(this.#i18n.expand_savings_aria || '');
     const closeLabelAttr = escapeAttr(this.#i18n.close_dialog || '');
+    const shippingClass = drawerShipping ? ' at-dp__drawer-shipping' : '';
+    const unlockedClass = drawerShippingUnlocked ? ' at-dp__drawer-shipping--unlocked' : '';
+    const railHtml = drawerShippingUnlocked
+      ? ''
+      : `<div class="at-dp__cart-railwrap" aria-hidden="true">
+          <div class="at-dp__cart-line">
+            <span class="at-dp__cart-line-active" style="width:${greenPct}%"></span>
+            <span class="at-dp__cart-line-pending" style="left:${greenPct}%;width:${pendingWidth}%"></span>
+          </div>
+          <div class="at-dp__cart-ticks">${ticksHtml}</div>
+        </div>`;
 
     this.innerHTML = `
       <div class="at-dp at-dp--cart-condensed">
@@ -515,15 +531,11 @@ class AtDiscountProgressBar extends HTMLElement {
           aria-describedby="${statusId}"
           aria-label="${expandLabelAttr}"
         >
-          <span class="at-dp__cart-status" id="${statusId}" role="status" aria-live="polite">${statusInner}</span>
-          <div class="at-dp__cart-railwrap" aria-hidden="true">
-            <div class="at-dp__cart-line">
-              <span class="at-dp__cart-line-active" style="width:${greenPct}%"></span>
-              <span class="at-dp__cart-line-pending" style="left:${greenPct}%;width:${pendingWidth}%"></span>
-            </div>
-            <div class="at-dp__cart-ticks">${ticksHtml}</div>
-          </div>
-          <div class="at-dp__cart-labels" aria-hidden="true">${labelsHtml}</div>
+          <span class="at-dp__cart-status${shippingClass}${unlockedClass}" id="${statusId}" role="status" aria-live="polite">
+            ${drawerShipping ? `${TRUCK_ICON_MOUNT}<span>${statusInner}</span>` : statusInner}
+          </span>
+          ${railHtml}
+          ${drawerShipping ? '' : `<div class="at-dp__cart-labels" aria-hidden="true">${labelsHtml}</div>`}
         </button>
         <dialog id="${dialogId}" class="at-dp__dialog dialog-modal">
           <div class="at-dp__dialog-panel">
@@ -605,7 +617,9 @@ class AtDiscountProgressBar extends HTMLElement {
     const fmt = this.dataset.moneyFormat || '{{amount}}';
     const cur = this.dataset.currency || 'USD';
 
+    const drawerShipping = this.hasAttribute('data-cart-drawer');
     let statusHtml = '';
+    let statusClass = 'at-mstrip__status';
     let barHtml = '';
     if (freeShipping > 0) {
       const need = freeShipping - basis;
@@ -616,7 +630,14 @@ class AtDiscountProgressBar extends HTMLElement {
               applyLiquidPlaceholders(decodeHtmlEntities(this.#i18n.away || ''), { amount: formatMoney(need, fmt, cur) })
             )
           : textForInnerHtml(this.#i18n.unlocked || '');
-      barHtml = `<div class="at-mstrip__track" aria-hidden="true"><span class="at-mstrip__fill" style="width:${pct.toFixed(1)}%"></span></div>`;
+      if (drawerShipping) {
+        statusClass += ' at-dp__drawer-shipping';
+        if (need <= 0) statusClass += ' at-dp__drawer-shipping--unlocked';
+        statusHtml = `${TRUCK_ICON_MOUNT}<span>${statusHtml}</span>`;
+      }
+      if (!drawerShipping || need > 0) {
+        barHtml = `<div class="at-mstrip__track" aria-hidden="true"><span class="at-mstrip__fill" style="width:${pct.toFixed(1)}%"></span></div>`;
+      }
     }
 
     let earnHtml = '';
@@ -629,12 +650,13 @@ class AtDiscountProgressBar extends HTMLElement {
 
     this.innerHTML = `
       <div class="at-mstrip__progress">
-        ${statusHtml ? `<p class="at-mstrip__status" role="status" aria-live="polite">${statusHtml}</p>` : ''}
+        ${statusHtml ? `<p class="${statusClass}" role="status" aria-live="polite">${statusHtml}</p>` : ''}
         ${barHtml}
         ${earnHtml}
       </div>
       ${this.#renderShipCode(subtotal, fmt, cur)}
     `;
+    if (drawerShipping) this.#mountTemplateIcons(this);
   }
 
   #renderBulkShipping() {

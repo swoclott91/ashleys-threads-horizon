@@ -375,6 +375,28 @@ at-discount-progress-bar {
   font-weight: var(--font-weight-semibold, 600);
 }
 
+.at-dp__drawer-shipping {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+}
+
+.at-dp__drawer-shipping .at-dp__icon--truck {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--at-tier-member);
+}
+
+.at-dp__drawer-shipping--unlocked {
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--style-border-radius-inputs, 4px);
+  background: color-mix(in srgb, var(--at-tier-member) 8%, var(--color-background));
+  color: var(--at-tier-member);
+  font-weight: var(--font-weight-semibold, 600);
+}
+
 .at-dp__cart-railwrap {
   position: relative;
   width: 100%;

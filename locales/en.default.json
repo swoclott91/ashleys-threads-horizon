@@ -410,6 +410,8 @@
     },
     "cart": {
       "guest_prompt": "Unlock the maker’s advantage. Become a Member for free and get better pricing on eligible blanks.",
+      "drawer_join_free": "Become a Member for free",
+      "drawer_join_benefit": "Get better prices on eligible blanks.",
       "away_from_free_shipping": "{{ amount }} away from free shipping",
       "free_shipping_unlocked": "Free shipping unlocked",
       "earns_threads_cash": "Earns {{ amount }} Threads Cash",

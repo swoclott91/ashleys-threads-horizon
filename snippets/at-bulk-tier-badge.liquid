@@ -1,30 +1,51 @@
 {%- doc -%}
-  Stitched Member and Pro seal for the bulk ordering subtotal.
+  Stitched Ashley's Threads seal for Member and Pro.
 
   @param {string} tier - The visitor's membership tier.
   @param {string} badge_id - Unique ID for the curved lettering path.
+  @param {number} [size] - Badge width and height in pixels. Defaults to 46.
 {%- enddoc -%}
 {%- assign tier = tier | strip -%}
 {%- if tier == 'member' or tier == 'pro' -%}
-  {%- assign tier_label = 'at_member.tiers.' | append: tier -%}
+  {%- liquid
+    assign tier_label = 'at_member.tiers.' | append: tier
+    assign seal_background = 'var(--at-tier-member, #174532)'
+    if tier == 'pro'
+      assign seal_background = 'var(--at-tier-pro, #6c2639)'
+    endif
+    assign seal_size = size | default: 46
+  -%}
   <svg
     class="at-bulk-grid__tier-badge at-bulk-grid__tier-badge--{{ tier }}"
     xmlns="http://www.w3.org/2000/svg"
-    width="46"
-    height="46"
+    width="{{ seal_size }}"
+    height="{{ seal_size }}"
     viewBox="0 0 56 56"
+    color="#fff9ee"
     aria-hidden="true"
     focusable="false"
   >
     <defs>
       <path id="{{ badge_id }}" d="M 7,36 Q 28,59 49,36"/>
     </defs>
-    <circle cx="28" cy="28" r="27" fill="var(--at-bulk-badge-background)"/>
+    <circle cx="28" cy="28" r="27" fill="{{ seal_background }}"/>
     <circle cx="28" cy="25" r="21" fill="none" stroke="currentColor" stroke-width=".65" stroke-dasharray="2.55 1.3" stroke-linecap="round"/>
     <g class="at-bulk-grid__tier-monogram" transform="translate(19 13)">
       {{- 'at-monogram.svg' | inline_asset_content | replace_first: '<svg ', '<svg width="18" height="22" ' -}}
     </g>
-    <text class="at-bulk-grid__tier-name">
+    <text
+      class="at-bulk-grid__tier-name"
+      fill="currentColor"
+      stroke="{{ seal_background }}"
+      stroke-width="1.5"
+      stroke-linejoin="round"
+      paint-order="stroke"
+      font-family="system-ui, sans-serif"
+      font-size="8.5"
+      font-weight="800"
+      letter-spacing="0.4"
+      text-anchor="middle"
+    >
       <textPath href="#{{ badge_id }}" startOffset="50%">{{ tier_label | t | upcase | escape }}</textPath>
     </text>
   </svg>

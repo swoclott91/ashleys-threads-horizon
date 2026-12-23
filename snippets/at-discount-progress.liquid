@@ -28,6 +28,10 @@
   assign dp_customer_account_menu = customer_account_menu | default: 'customer-account-main-menu'
   assign dp_layout = layout | default: ''
   assign dp_context = context | default: 'cart'
+  assign dp_drawer = false
+  if dp_context == 'cart' and dp_layout == 'drawer_header'
+    assign dp_drawer = true
+  endif
   assign dp_section = section_id | default: 'global'
   assign dp_uid = dp_section | append: '-' | append: dp_context | handleize
   comment
@@ -106,6 +110,18 @@
   type="module"
 ></script>
 
+{%- if settings.at_discount_progress_enabled and dp_layout != 'bulk_shipping' -%}
+  {%- if at_tier == 'guest' or dp_drawer -%}
+    <template id="at-dp-truck-{{ dp_uid }}">
+      <span class="svg-wrapper at-dp__icon at-dp__icon--truck" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+          {%- render 'icon', icon: 'truck' -%}
+        </svg>
+      </span>
+    </template>
+  {%- endif -%}
+{%- endif -%}
+
 {%- if dp_layout == 'bulk_shipping' and at_tier != 'wholesale' -%}
   {%- liquid
     assign shipping_threshold = at_tt[at_tier].free_shipping | times: 100 | round
@@ -137,13 +153,6 @@
   </at-discount-progress-bar>
 {%- elsif at_tier == 'guest' -%}
   {%- if settings.at_discount_progress_enabled -%}
-    <template id="at-dp-truck-{{ dp_uid }}">
-      <span class="svg-wrapper at-dp__icon at-dp__icon--truck" aria-hidden="true">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-          {%- render 'icon', icon: 'truck' -%}
-        </svg>
-      </span>
-    </template>
     <template id="at-dp-check-{{ dp_uid }}">
       <span class="svg-wrapper add-to-cart__added-icon at-dp__icon at-dp__icon--check" aria-hidden="true">
         {{- 'icon-checkmark-burst.svg' | inline_asset_content -}}
@@ -171,6 +180,7 @@
     class="at-discount-progress at-dp-empty-track--{{ dp_empty_track }}"
     data-skip-subtree-update
     data-context="{{ dp_context | escape }}"
+    {% if dp_drawer %}data-cart-drawer{% endif %}
     data-section-uid="{{ dp_uid | escape }}"
     data-subtotal="{{ dp_subtotal }}"
     data-milestones="{{ milestones_json | escape }}"
@@ -183,7 +193,26 @@
     data-testid="at-discount-progress-bar"
   ></at-discount-progress-bar>
   {%- comment -%} Guests, signed in or not: membership is a choice, not a side effect of signing in. {%- endcomment -%}
-  {%- if dp_context == 'cart' -%}
+  {%- if dp_drawer -%}
+    {%- liquid
+      assign guest_seal_id = dp_uid | append: '-guest-member-seal'
+      assign drawer_join_label = 'at_member.cart.drawer_join_free' | t
+    -%}
+    <div class="at-dp-member-prompt at-dp-member-prompt--drawer" data-testid="at-discount-progress-member-prompt">
+      {% render 'at-bulk-tier-badge', tier: 'member', badge_id: guest_seal_id, size: 38 %}
+      <div>
+        {% render 'at-join-cta',
+          label: drawer_join_label,
+          class: 'button-unstyled at-dp-member-prompt__join',
+          wrapper_class: 'at-dp-member-prompt__cta'
+        %}
+        <p class="at-dp-member-prompt__benefit">{{ 'at_member.cart.drawer_join_benefit' | t | escape }}</p>
+      </div>
+      {%- unless customer -%}
+        <a href="{{ routes.account_login_url }}">{{ 'at_member.log_in' | t }}</a>
+      {%- endunless -%}
+    </div>
+  {%- elsif dp_context == 'cart' -%}
     <p class="at-dp-member-prompt" data-testid="at-discount-progress-member-prompt">
       {{ 'at_member.cart.guest_prompt' | t }}
       {% render 'at-join-cta', class: 'button-unstyled at-dp-member-prompt__join', wrapper_class: 'at-dp-member-prompt__cta' %}
@@ -201,6 +230,7 @@
     tier_thresholds: at_tt,
     sample: at_sample,
     context: dp_context,
+    drawer: dp_drawer,
     uid: dp_uid,
     subtotal: dp_subtotal,
     product_id: dp_product_id,

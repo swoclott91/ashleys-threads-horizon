@@ -343,6 +343,33 @@
 }
 .at-dp-member-prompt a { color: inherit; text-decoration: underline; }
 
+.at-dp-member-prompt--drawer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.625rem;
+  margin-block-start: 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  text-align: start;
+}
+
+.at-dp-member-prompt--drawer .at-dp-member-prompt__join {
+  color: var(--at-tier-member);
+  font-weight: 650;
+}
+
+.at-dp-member-prompt__benefit {
+  margin: 0.125rem 0 0;
+  color: var(--at-muted);
+  font-size: 0.75rem;
+}
+
+.at-dp-member-prompt--drawer > a {
+  padding-block: 0.5rem;
+  font-size: 0.75rem;
+}
+
 /* "Join free" (snippets/at-join-cta.liquid): a button for signed-in guests, a link otherwise.
    Kept inline with the text around it; the status line (errors, "Setting up…") wraps below. */
 .at-mbar__join {
