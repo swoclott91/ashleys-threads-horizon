@@ -150,14 +150,24 @@
     "variant_button_radius": 14,
     "variant_button_width": "equal-width-buttons",
     "at_pro_product": "ashleys-threads-pro-membership",
-    "at_pro_hold_enabled": true,
     "at_pro_promise_mode": "live",
     "at_pro_promise_terms_url": "shopify://pages/pro-membership-terms",
+    "at_pro_hold_enabled": true,
     "drawer_drop_shadow": true,
     "popover_border": "none",
     "button_font_weight_secondary": "default",
     "content_for_index": [],
     "blocks": {
+      "13768625480086291342": {
+        "type": "shopify://apps/forms/blocks/forms/8744a304-fcb1-4347-b211-bb6b4759a76a",
+        "disabled": false,
+        "settings": {}
+      },
+      "16482993794078336838": {
+        "type": "shopify://apps/ninja-transfers-fulfillment/blocks/cart-art/019f627d-d574-75f3-a18f-9ab927727179",
+        "disabled": false,
+        "settings": {}
+      },
       "15683396631634586217": {
         "type": "shopify://apps/inbox/blocks/chat/841fc607-4181-4ad1-842d-e24d7f8bad6b",
         "disabled": false,
@@ -173,6 +183,7 @@
           "font_color": "#2c2c2c",
           "agent_invert_activator_colors": true,
           "button_color": "#000000",
+          "launcher_style": "open_input",
           "button_icon": "chat_bubble",
           "button_text": "chat_with_us",
           "button_horizontal_position": "bottom_right",
@@ -183,16 +194,6 @@
           "agent_activator_font_size": 16,
           "agent_border_radius": 16
         }
-      },
-      "13768625480086291342": {
-        "type": "shopify://apps/forms/blocks/forms/8744a304-fcb1-4347-b211-bb6b4759a76a",
-        "disabled": false,
-        "settings": {}
-      },
-      "16482993794078336838": {
-        "type": "shopify://apps/ninja-transfers-fulfillment/blocks/cart-art/019f627d-d574-75f3-a18f-9ab927727179",
-        "disabled": false,
-        "settings": {}
       }
     },
     "color_palette": {
