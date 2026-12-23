@@ -634,6 +634,29 @@ function findBulkDiscountBar(container) {
 }
 
 /**
+ * Keep the shipping element and its live status across grid rebuilds. Its desktop home is
+ * the photo panel when there is one. Phone, drawer, and photo-free grids use the footer.
+ * @param {HTMLElement} container
+ * @param {string} html
+ */
+function replaceBulkGridContent(container, html) {
+  const modal = container.closest('[data-at-bulk-quantity-modal]');
+  const shipping = modal?.querySelector('[data-at-bulk-shipping]');
+  container.innerHTML = html;
+  if (!modal || !shipping) return;
+
+  const preview = !modal.closest('.at-buy-buttons__bulk-dialog--drawer')
+    && container.querySelector('[data-at-bulk-preview]');
+  const footer = container.querySelector('.at-bulk-grid__actions');
+  if (preview) preview.append(shipping);
+  else if (footer) footer.prepend(shipping);
+  else if (shipping.parentElement !== modal) {
+    shipping.dataset.pendingSubtotal = '0';
+    modal.insertBefore(shipping, container);
+  }
+}
+
+/**
  * Highest reached (non-shipping) discount percentage for a projected subtotal (cents).
  * @param {number} projectedCents
  * @param {HTMLElement} container
@@ -739,6 +762,7 @@ function updateBulkSummary(container, config) {
   }
 
   const bar = findBulkDiscountBar(container);
+  if (bar?.hasAttribute('data-at-bulk-shipping')) bar.dataset.pendingSubtotal = String(subtotalCents);
   const cartSubtotal = bar ? Number(bar.dataset.subtotal) || 0 : 0;
   const pct = bulkDiscountPercent(cartSubtotal + subtotalCents, container);
   if (discountEl instanceof HTMLElement && discountSep instanceof HTMLElement) {
@@ -897,7 +921,7 @@ function wireColorPreview(container, config, { colorIds, getColorImage, selected
  */
 function renderDesktopGrid(container, config, sectionId) {
   if (!config || !config.variants?.length || !config.options?.length) {
-    container.innerHTML = '<p class="at-bulk-grid__empty">No variants available for bulk order.</p>';
+    replaceBulkGridContent(container, '<p class="at-bulk-grid__empty">No variants available for bulk order.</p>');
     return;
   }
 
@@ -907,13 +931,13 @@ function renderDesktopGrid(container, config, sectionId) {
 
   let html = '';
   html += '<div class="at-bulk-grid__body">';
-  html += '<div class="at-bulk-grid__search-wrap">';
-  html += `<input type="search" class="at-bulk-grid__search" placeholder="Search ${escapeAttr(optionRowName)}..." data-at-bulk-search aria-label="Search ${escapeAttr(optionRowName)}">`;
-  html +=
-    '<p class="at-bulk-grid__legend"><span class="at-bulk-grid__stock-dot" aria-hidden="true"></span>' +
-    DEEP_STOCK_LABEL +
-    '</p>';
-  html += '</div>';
+  const searchMarkup = '<div class="at-bulk-grid__search-wrap">'
+    + `<input type="search" class="at-bulk-grid__search" placeholder="Search ${escapeAttr(optionRowName)}..." data-at-bulk-search aria-label="Search ${escapeAttr(optionRowName)}">`
+    + '<p class="at-bulk-grid__legend"><span class="at-bulk-grid__stock-dot" aria-hidden="true"></span>'
+    + DEEP_STOCK_LABEL
+    + '</p></div>';
+  const searchWithTable = container.closest('[data-at-bulk-quantity-modal]');
+  if (!searchWithTable) html += searchMarkup;
   html += '<div class="at-bulk-grid__workspace' + (hasColorPhotos ? ' at-bulk-grid__workspace--preview' : '') + '">';
   if (hasColorPhotos) {
     html +=
@@ -927,6 +951,7 @@ function renderDesktopGrid(container, config, sectionId) {
       '</aside>';
   }
   html += '<div class="at-bulk-grid__table-wrapper">';
+  if (searchWithTable) html += searchMarkup;
   for (const { value, label, colors } of groups) {
     html += '<table class="at-bulk-grid__table">';
     if (label) html += '<caption>' + escapeHtml(label) + '</caption>';
@@ -999,7 +1024,7 @@ function renderDesktopGrid(container, config, sectionId) {
   html += BULK_GRID_ACTIONS_MARKUP;
   html += colorGalleryMarkup();
 
-  container.innerHTML = html;
+  replaceBulkGridContent(container, html);
   container.dataset.atBulkGridSectionId = sectionId;
   wireColorPreview(container, config, gridOptions);
 
@@ -1076,7 +1101,7 @@ function favoriteButton(config, colorId, colorName) {
  */
 function renderMobileGrid(container, config, sectionId) {
   if (!config || !config.variants?.length || !config.options?.length) {
-    container.innerHTML = '<p class="at-bulk-grid__empty">No variants available for bulk order.</p>';
+    replaceBulkGridContent(container, '<p class="at-bulk-grid__empty">No variants available for bulk order.</p>');
     return;
   }
 
@@ -1162,7 +1187,7 @@ function renderMobileGrid(container, config, sectionId) {
   html += BULK_GRID_ACTIONS_MARKUP;
   html += colorGalleryMarkup();
 
-  container.innerHTML = html;
+  replaceBulkGridContent(container, html);
   container.dataset.atBulkGridSectionId = sectionId;
   wireColorPreview(container, config, gridOptions);
   const body = container.querySelector('.at-bulk-grid__body');
@@ -1303,7 +1328,7 @@ async function renderGrid(container) {
     const isCurrent = () => container.isConnected
       && pendingGridRenders.get(container) === promise
       && (sectionId === QUICK_ADD_SECTION_KEY || getBulkConfigScript(sectionId)?.dataset.atProductId === productId);
-    container.innerHTML = getBulkGridLoadingHtml(container);
+    replaceBulkGridContent(container, getBulkGridLoadingHtml(container));
     try {
       config = await promise;
       if (!isCurrent()) return;

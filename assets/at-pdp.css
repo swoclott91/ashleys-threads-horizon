@@ -313,6 +313,10 @@
   border-block-end: 1px solid var(--at-pdp-line);
 }
 
+.at-pdp [data-at-bulk-quantity-modal] > .at-bulk-grid__header--compact {
+  padding-block: max(1rem, var(--safe-area-inset-top, 0px)) 1rem;
+}
+
 .at-pdp :is(.at-buy-buttons__bulk-dialog-inner, .at-bulk-grid-modal__inner, .popup-link__inner:has(> .at-bulk-grid)) > .at-dp-condensed-strip--tight {
   width: auto;
   margin-inline: 1.5rem;

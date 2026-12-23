@@ -1618,6 +1618,28 @@ html.at-msq-scroll-lock {
   row-gap: 0.25rem;
 }
 
+@media screen and (min-width: 750px) {
+  .at-msq-dialog .at-msq__body {
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* One scroll container keeps the current style and its size/price header together. */
+  .at-msq-dialog .at-msq__table-wrapper {
+    overflow: visible;
+  }
+
+  .at-msq__table thead {
+    position: sticky;
+    inset-block-start: var(--at-msq-head-h, 0px);
+    z-index: 1;
+  }
+
+  .at-msq__table :focus-visible {
+    scroll-margin-block-start: calc(var(--at-msq-head-h, 0px) + 4rem);
+  }
+}
+
 /* ------------------------------------------------------------------
  * Phone: a taller sheet whose header scrolls away. The title, subtitle and
  * stock legend scroll up with the styles (only each style's own header

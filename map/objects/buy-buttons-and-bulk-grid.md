@@ -5,6 +5,8 @@ source: .cursor/rules/access-threads.md (2026-12-07)
 ---
 # AT Buy buttons and the bulk grid - PDP buying, bulk add to cart, bulk modal
 
+The PDP and multi-style quantity dialogs keep the preview and cart controls beside the scrolling quantities on desktop. The shared shipping bar sits below the preview, or in the footer on phones and when there is no preview. Both dialogs send their quantity subtotal to that bar and use the Figma Member pricing icon next to the Member and Pro subtotals.
+
 Moved unchanged from the old Cursor rule. Re-verify a claim against the code before relying on it; the code wins. What else moves when you change these files: [effects](../effects.md).
 
 ## Files and behaviour

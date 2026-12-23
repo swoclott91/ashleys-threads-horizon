@@ -440,10 +440,14 @@
           aria-labelledby="{{ at_msq_heading_id }}"
           data-at-msq-dialog
         >
-          <div class="at-bulk-grid-modal__inner at-msq__inner">
-            <div class="at-bulk-grid__header">
+          <div
+            class="at-bulk-grid-modal__inner at-msq__inner"
+            data-at-bulk-quantity-modal
+            style="--at-bulk-member-pricing-icon: url('{{ 'at-icon-member-pricing.svg' | asset_url }}');"
+          >
+            <div class="at-bulk-grid__header at-bulk-grid__header--compact">
               <h2 id="{{ at_msq_heading_id }}" class="at-bulk-grid__title" tabindex="-1" data-at-msq-heading>
-                {{- 'at_bulk_order.dialog.title' | t -}}
+                {{- 'at_bulk_order.choose_quantities' | t -}}
               </h2>
               <p class="at-bulk-grid__subtitle" data-at-msq-subtitle></p>
               <p class="at-msq__prefill" data-at-msq-prefill hidden></p>
@@ -453,7 +457,7 @@
                 {%- comment -%} Desktop: the photo of the colour under the pointer or focus (any style). {%- endcomment -%}
                 <aside class="at-msq__preview" data-at-msq-preview hidden>
                   <button type="button" class="at-bulk-grid__preview-media at-msq__preview-media" data-at-msq-photos>
-                    <img data-at-msq-preview-image alt="" hidden>
+                    <img data-at-msq-preview-image alt="" width="190" height="238" hidden>
                     <span class="at-bulk-grid__preview-hint" aria-hidden="true">{{ 'at_bulk_order.dialog.view_all_photos' | t }}</span>
                   </button>
                   <p class="at-msq__preview-style" data-at-msq-preview-style></p>
@@ -463,6 +467,9 @@
                 <div class="at-bulk-grid__body at-msq__body" data-at-msq-body></div>
               </div>
               <div class="at-bulk-grid__actions at-msq__actions">
+                {%- if settings.at_discount_progress_enabled and at_tier != 'wholesale' -%}
+                  {% render 'at-discount-progress', context: 'bulk-modal', layout: 'bulk_shipping' %}
+                {%- endif -%}
                 <p class="at-bulk-grid__cart-error at-msq__message" role="alert" data-at-msq-message></p>
                 <div class="at-msq__summary"{% if at_msq_tier != blank %} data-at-tier="{{ at_msq_tier }}"{% endif %}>
                   {%- comment -%} "MEMBER SUBTOTAL · 18 UNITS" over "$242.10  [$105.84 in member savings]". {%- endcomment -%}
