@@ -634,8 +634,7 @@ function findBulkDiscountBar(container) {
 }
 
 /**
- * Keep the shipping element and its live status across grid rebuilds. Its desktop home is
- * the photo panel when there is one. Phone, drawer, and photo-free grids use the footer.
+ * Keep the shipping element and its live status in the footer across grid rebuilds.
  * @param {HTMLElement} container
  * @param {string} html
  */
@@ -656,10 +655,8 @@ function replaceBulkGridContent(container, html) {
   }
 
   if (!shipping) return;
-  const preview = scrollPane && container.querySelector('[data-at-bulk-preview]');
-  const footer = container.querySelector('.at-bulk-grid__actions');
-  if (preview) preview.append(shipping);
-  else if (footer) footer.prepend(shipping);
+  const addButton = container.querySelector('[data-at-bulk-add-to-cart]');
+  if (addButton) addButton.before(shipping);
   else if (shipping.parentElement !== modal) {
     shipping.dataset.pendingSubtotal = '0';
     modal.insertBefore(shipping, container);

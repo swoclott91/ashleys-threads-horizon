@@ -283,10 +283,11 @@
 }
 
 .at-pdp .at-bulk-grid {
+  --at-pdp-bulk-padding-inline: 1.5rem;
   --height-buy-buttons: var(--at-pdp-control-height);
   --at-bulk-line: var(--at-pdp-line);
   --at-bulk-line-strong: color-mix(in srgb, var(--at-pdp-ink) 25%, transparent);
-  padding: 0 1.5rem 1.5rem;
+  padding: 0 var(--at-pdp-bulk-padding-inline) 1.5rem;
   gap: 1rem;
   font-family: var(--font-body--family);
   font-size: var(--font-size--sm);
@@ -297,6 +298,7 @@
 .at-pdp .at-buy-buttons__bulk-dialog,
 .at-pdp #at-bulk-grid-quick-add-dialog,
 .at-pdp .at-popup-link .popup-link__content:has(.at-bulk-grid) {
+  --at-pdp-bulk-close-inset: 0.75rem;
   padding: 0;
 }
 
@@ -450,7 +452,7 @@
 .at-pdp #at-bulk-grid-quick-add-dialog .at-bulk-grid-modal__close,
 .at-pdp .at-popup-link .popup-link__content:has(.at-bulk-grid) .popup-link__close {
   top: 0.75rem;
-  right: 0.75rem;
+  right: var(--at-pdp-bulk-close-inset);
   width: var(--minimum-touch-target);
   height: var(--minimum-touch-target);
   min-width: var(--minimum-touch-target);
@@ -540,6 +542,11 @@
 
   .at-pdp [data-at-bulk-desktop-scroll] {
     border: 0;
+    /* Keep the close button's full hit area outside the scrollbar. */
+    margin-right: max(
+      0px,
+      calc(var(--minimum-touch-target) + var(--at-pdp-bulk-close-inset) + var(--gap-2xs, 0.375rem) - var(--at-pdp-bulk-padding-inline))
+    );
   }
 
   .at-pdp .at-buy-buttons__bulk-dialog:not(.at-buy-buttons__bulk-dialog--drawer) [data-at-bulk-grid] {

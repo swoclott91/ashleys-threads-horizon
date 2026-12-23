@@ -5,7 +5,7 @@ source: .cursor/rules/access-threads.md (2026-12-07)
 ---
 # AT Buy buttons and the bulk grid - PDP buying, bulk add to cart, bulk modal
 
-The PDP and multi-style quantity dialogs scroll the heading away with the quantities and keep the preview and cart controls visible on desktop. PDP color search stays above the sticky size header on desktop and at the top of the sheet on phones. The shared shipping bar sits below the preview, or in the footer on phones and when there is no preview. Member and Pro use the stitched Ashley's Threads monogram seal beside the subtotal.
+The PDP and multi-style quantity dialogs scroll the heading away with the quantities and keep the preview and cart controls visible on desktop. PDP color search stays above the sticky size header on desktop and at the top of the sheet on phones. The pinned footer places the shared shipping bar between subtotal and Add to cart on desktop and above both on phones. Member and Pro use the stitched Ashley's Threads monogram seal beside the subtotal.
 
 Moved unchanged from the old Cursor rule. Re-verify a claim against the code before relying on it; the code wins. What else moves when you change these files: [effects](../effects.md).
 

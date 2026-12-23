@@ -1302,11 +1302,6 @@ html.at-msq-scroll-lock {
   color: var(--at-msq-ink);
 }
 
-.at-msq__count {
-  font-size: var(--font-size--sm, 0.875rem);
-  color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text, 0.7));
-}
-
 .at-msq__add .add-to-cart-text {
   display: inline-flex;
   align-items: center;
@@ -1602,18 +1597,6 @@ html.at-msq-scroll-lock {
 /* The colour the panel is showing. */
 .at-msq__table tr.is-previewed > :is(td, th) {
   background-color: rgb(var(--at-bulk-gold-rgb, 187 152 124) / 0.1);
-}
-
-/* Footer: "MEMBER SUBTOTAL · 18 UNITS" over the subtotal and its savings tag. */
-.at-msq__summary-label .at-msq__count {
-  font-size: inherit;
-  font-weight: inherit;
-  color: inherit;
-}
-
-.at-msq__summary-label .at-msq__count::before {
-  content: '·';
-  margin-inline: 0.4em;
 }
 
 .at-msq__summary-values {

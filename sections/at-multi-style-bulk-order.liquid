@@ -467,18 +467,11 @@
                 </div>
               </div>
               <div class="at-bulk-grid__actions at-msq__actions">
-                {%- if settings.at_discount_progress_enabled and at_tier != 'wholesale' -%}
-                  {% render 'at-discount-progress', context: 'bulk-modal', layout: 'bulk_shipping' %}
-                {%- endif -%}
                 <p class="at-bulk-grid__cart-error at-msq__message" role="alert" data-at-msq-message></p>
                 <div class="at-msq__summary"{% if at_msq_tier != blank %} data-at-tier="{{ at_msq_tier }}"{% endif %}>
                   {%- assign at_msq_badge_id = at_msq_heading_id | append: '-badge' -%}
                   {% render 'at-bulk-tier-badge', tier: at_tier, badge_id: at_msq_badge_id %}
-                  {%- comment -%} "MEMBER SUBTOTAL · 18 UNITS" over "$242.10  [$105.84 in member savings]". {%- endcomment -%}
-                  <span class="at-msq__summary-label">
-                    {{- at_msq_subtotal_label -}}
-                    <span class="at-msq__count" data-at-msq-count></span>
-                  </span>
+                  <span class="at-msq__summary-label">{{ at_msq_subtotal_label }}</span>
                   <span class="at-msq__summary-values">
                     <s class="at-bulk-grid__summary-compare" data-at-msq-compare hidden>
                       {{- '' -}}
@@ -491,6 +484,9 @@
                     <span class="at-bulk-grid__savings-tag at-msq__savings" data-at-msq-savings hidden></span>
                   </span>
                 </div>
+                {%- if settings.at_discount_progress_enabled and at_tier != 'wholesale' -%}
+                  {% render 'at-discount-progress', context: 'bulk-modal', layout: 'bulk_shipping' %}
+                {%- endif -%}
                 <button
                   type="button"
                   class="button add-to-cart-button button-primary at-bulk-grid__add at-msq__add"
