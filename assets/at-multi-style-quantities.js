@@ -531,7 +531,8 @@ class MultiStyleQuantities extends HTMLElement {
     this.#headObserver?.disconnect();
     this.#grids.clear();
     this.#previewKey = null;
-    this.#body.replaceChildren(...this.#styles.map((style) => {
+    for (const section of this.#body.querySelectorAll(':scope > .at-msq__style')) section.remove();
+    this.#body.append(...this.#styles.map((style) => {
       const section = document.createElement('section');
       section.className = 'at-msq__style';
       section.dataset.productId = style.productId;

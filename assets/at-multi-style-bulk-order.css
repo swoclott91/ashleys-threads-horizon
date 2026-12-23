@@ -579,6 +579,10 @@ html.at-msq-scroll-lock {
   outline-offset: 2px;
 }
 
+.at-msq-dialog [data-at-msq-body] > .at-bulk-grid__header--compact {
+  margin-block-end: 0;
+}
+
 /* Product → Color → Sizes. Each style is one continuous card with a dark green rail down its
    whole height; its colors are inset sections inside it, and each open color's size grid is
    attached under its header inside the same border. Products are spaced further apart than

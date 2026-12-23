@@ -642,11 +642,21 @@ function findBulkDiscountBar(container) {
 function replaceBulkGridContent(container, html) {
   const modal = container.closest('[data-at-bulk-quantity-modal]');
   const shipping = modal?.querySelector('[data-at-bulk-shipping]');
+  const heading = modal?.querySelector('[data-at-bulk-scroll-heading]');
   container.innerHTML = html;
-  if (!modal || !shipping) return;
+  if (!modal) return;
 
-  const preview = !modal.closest('.at-buy-buttons__bulk-dialog--drawer')
-    && container.querySelector('[data-at-bulk-preview]');
+  const scrollPane = container.querySelector('[data-at-bulk-desktop-scroll]');
+  const headingParent = scrollPane || modal;
+  if (heading && heading.parentElement !== headingParent) headingParent.prepend(heading);
+
+  const badge = modal.querySelector('template[data-at-bulk-tier-badge]');
+  if (badge instanceof HTMLTemplateElement) {
+    container.querySelector('[data-at-bulk-summary]')?.prepend(badge.content.cloneNode(true));
+  }
+
+  if (!shipping) return;
+  const preview = scrollPane && container.querySelector('[data-at-bulk-preview]');
   const footer = container.querySelector('.at-bulk-grid__actions');
   if (preview) preview.append(shipping);
   else if (footer) footer.prepend(shipping);
@@ -654,6 +664,16 @@ function replaceBulkGridContent(container, html) {
     shipping.dataset.pendingSubtotal = '0';
     modal.insertBefore(shipping, container);
   }
+}
+
+function bulkSearchMarkup(optionName, showStockLegend = false) {
+  const label = 'Search ' + escapeAttr(optionName);
+  const legend = showStockLegend
+    ? '<p class="at-bulk-grid__legend"><span class="at-bulk-grid__stock-dot" aria-hidden="true"></span>' + DEEP_STOCK_LABEL + '</p>'
+    : '';
+  return '<div class="at-bulk-grid__search-wrap">'
+    + `<input type="search" class="at-bulk-grid__search" placeholder="${label}..." data-at-bulk-search aria-label="${label}">`
+    + legend + '</div>';
 }
 
 /**
@@ -931,12 +951,9 @@ function renderDesktopGrid(container, config, sectionId) {
 
   let html = '';
   html += '<div class="at-bulk-grid__body">';
-  const searchMarkup = '<div class="at-bulk-grid__search-wrap">'
-    + `<input type="search" class="at-bulk-grid__search" placeholder="Search ${escapeAttr(optionRowName)}..." data-at-bulk-search aria-label="Search ${escapeAttr(optionRowName)}">`
-    + '<p class="at-bulk-grid__legend"><span class="at-bulk-grid__stock-dot" aria-hidden="true"></span>'
-    + DEEP_STOCK_LABEL
-    + '</p></div>';
-  const searchWithTable = container.closest('[data-at-bulk-quantity-modal]');
+  const searchMarkup = bulkSearchMarkup(optionRowName, true);
+  const searchWithTable = container.closest('[data-at-bulk-quantity-modal]')
+    && !container.closest('.at-buy-buttons__bulk-dialog--drawer');
   if (!searchWithTable) html += searchMarkup;
   html += '<div class="at-bulk-grid__workspace' + (hasColorPhotos ? ' at-bulk-grid__workspace--preview' : '') + '">';
   if (hasColorPhotos) {
@@ -950,7 +967,7 @@ function renderDesktopGrid(container, config, sectionId) {
       '<p class="at-bulk-grid__preview-stock" data-at-bulk-preview-stock></p>' +
       '</aside>';
   }
-  html += '<div class="at-bulk-grid__table-wrapper">';
+  html += '<div class="at-bulk-grid__table-wrapper"' + (searchWithTable ? ' data-at-bulk-desktop-scroll' : '') + '>';
   if (searchWithTable) html += searchMarkup;
   for (const { value, label, colors } of groups) {
     html += '<table class="at-bulk-grid__table">';
@@ -1110,12 +1127,7 @@ function renderMobileGrid(container, config, sectionId) {
 
   let html = '';
   html += '<div class="at-bulk-grid__body">';
-  html +=
-    '<input type="search" class="at-bulk-grid__search" placeholder="Search ' +
-    escapeAttr(optionRowName) +
-    '..." data-at-bulk-search aria-label="Search ' +
-    escapeAttr(optionRowName) +
-    '">';
+  html += bulkSearchMarkup(optionRowName);
   html += '<div class="at-bulk-grid__mobile-accordions">';
 
   for (const { value, label, colors } of groups) {

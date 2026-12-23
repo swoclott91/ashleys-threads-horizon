@@ -25,7 +25,7 @@
   {{ 'at-bulk-grid.css' | asset_url | stylesheet_tag }}
   {{ 'at-bulk-gallery.css' | asset_url | stylesheet_tag }}
   <script
-    src="{{ 'at-bulk-grid.js' | asset_url }}?v=9"
+    src="{{ 'at-bulk-grid.js' | asset_url }}?v=10"
     type="module"
   ></script>
 
@@ -92,11 +92,15 @@
       <div
         class="at-buy-buttons__bulk-dialog-inner"
         data-at-bulk-quantity-modal
-        style="--at-bulk-member-pricing-icon: url('{{ 'at-icon-member-pricing.svg' | asset_url }}');"
       >
         {%- assign at_bulk_dialog_heading_id = 'at-bulk-dialog-heading-' | append: block.id -%}
         {%- assign at_bulk_title = 'at_bulk_order.choose_quantities' | t -%}
         {% render 'at-bulk-grid-header', heading_id: at_bulk_dialog_heading_id, title: at_bulk_title, compact: true %}
+        {%- capture at_bulk_tier -%}{%- render 'at-member-tier' -%}{%- endcapture -%}
+        {%- assign at_bulk_badge_id = at_bulk_dialog_heading_id | append: '-badge' -%}
+        <template data-at-bulk-tier-badge>
+          {% render 'at-bulk-tier-badge', tier: at_bulk_tier, badge_id: at_bulk_badge_id %}
+        </template>
         {% if settings.at_discount_progress_enabled %}
           {%- assign at_bulk_dp_section_id = section.id | append: '-' | append: block.id -%}
           {% render 'at-discount-progress',

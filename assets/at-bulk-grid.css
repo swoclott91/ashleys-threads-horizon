@@ -589,20 +589,39 @@
   margin-inline: 0.4em;
 }
 
-[data-at-bulk-quantity-modal] > .at-bulk-grid__header--compact {
+[data-at-bulk-quantity-modal] .at-bulk-grid__header--compact {
   margin-block-end: var(--gap-sm);
   flex-shrink: 0;
 }
 
-[data-at-bulk-quantity-modal] :is([data-at-bulk-summary], .at-msq__summary):is([data-at-tier='member'], [data-at-tier='pro'])
-  :is(.at-bulk-grid__summary-label, .at-msq__summary-label)::before {
-  content: '';
-  display: inline-block;
-  inline-size: 20px;
-  block-size: 20px;
-  margin-inline-end: var(--gap-2xs, 0.375rem);
-  vertical-align: middle;
-  background: var(--at-bulk-member-pricing-icon) center / contain no-repeat;
+:is(.at-bulk-grid__summary, .at-msq__summary):has(> .at-bulk-grid__tier-badge) {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-content: center;
+  column-gap: var(--gap-xs);
+}
+
+.at-bulk-grid__tier-badge {
+  --at-bulk-badge-background: var(--at-tier-member, #174532);
+  grid-area: 1 / 1 / span 2 / 2;
+  align-self: center;
+  display: block;
+  color: #fff9ee;
+}
+
+.at-bulk-grid__tier-badge--pro {
+  --at-bulk-badge-background: var(--at-tier-pro, #6c2639);
+}
+
+.at-bulk-grid__tier-name {
+  fill: currentColor;
+  stroke: var(--at-bulk-badge-background);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font: 800 8.5px system-ui, sans-serif;
+  letter-spacing: 0.4px;
+  text-anchor: middle;
 }
 
 .at-bulk-grid__shipping {
@@ -629,15 +648,30 @@
 }
 
 @media screen and (min-width: 750px) {
-  [data-at-bulk-quantity-modal] .at-bulk-grid__table-wrapper {
+  [data-at-bulk-desktop-scroll] {
+    --at-bulk-sticky-search-height: calc(max(3rem, var(--minimum-touch-target)) + 1rem);
     overscroll-behavior: contain;
-    scroll-padding-block-start: 5rem;
+    scroll-padding-block-start: calc(var(--at-bulk-sticky-search-height) + 5rem);
+    scrollbar-gutter: stable;
   }
 
-  [data-at-bulk-quantity-modal] .at-bulk-grid__table-wrapper > .at-bulk-grid__search-wrap {
+  [data-at-bulk-desktop-scroll] > .at-bulk-grid__search-wrap {
     position: sticky;
+    inset-block-start: 0;
     inset-inline-start: 0;
-    padding: 2px 2px var(--gap-sm);
+    z-index: 3;
+    block-size: var(--at-bulk-sticky-search-height);
+    padding: 0.5rem 2px;
+    flex-wrap: nowrap;
+    background: var(--color-background);
+  }
+
+  [data-at-bulk-desktop-scroll] .at-bulk-grid__search {
+    block-size: max(3rem, var(--minimum-touch-target));
+  }
+
+  [data-at-bulk-desktop-scroll] .at-bulk-grid__table thead {
+    inset-block-start: var(--at-bulk-sticky-search-height);
   }
 
   [data-at-bulk-quantity-modal] :is(.at-bulk-grid__preview, .at-msq__preview) {
