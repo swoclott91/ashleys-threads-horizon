@@ -1,0 +1,225 @@
+{
+  "sections": {
+    "main": {
+      "type": "at-everyday-essentials",
+      "settings": {
+        "preview_title": "Everyday Essentials",
+        "preview_intro": "<p>A smooth tee for layering. A boxier tee with a firmer feel. An oversized tee with real weight. Start with the collar and sleeves, then see what the fabric and stitching do for each fit.</p>",
+        "jump_label": "Jump to a section",
+        "compare_jump": "Compare the tees",
+        "compare_heading": "Start with the collar and sleeve",
+        "compare_intro": "Want a neckline that sits flat and a sleeve that hangs cleanly? Look at how the neckband is attached, where the shoulder seam lands and how the sleeve edge is stitched. Then choose how much weight and room you want.",
+        "collar_label": "Collar",
+        "sleeve_label": "Shoulder and sleeve",
+        "fabric_label": "Fabric",
+        "fit_note": "In size M, Lane Seven lists 22½ inches across the chest and 27 inches in length. LAT and the 9 oz American Apparel 9001 both list 21 by 29 inches. Use the makers’ measurements as a starting point and lay a tee you like flat to compare.",
+        "reference_tee": "american-apparel-9001-unisex-super-heavyweight-tee",
+        "reference_link": "View the American Apparel 9001 reference tee",
+        "alternatives_heading": "A smoother midweight or a shorter boxy cut",
+        "tees_heading": "Shop tees",
+        "tees_intro": "Choose fine jersey for layering, soft-washed cotton for a relaxed everyday fit, or heavyweight cotton for a more defined shape.",
+        "sweatshirts_heading": "Shop sweatshirts",
+        "caps_heading": "Shop caps",
+        "sweatshirts_intro": "Look inside before you choose. French terry has a looped surface. Brushed fleece feels soft and fuzzy against the skin. Cuffs and hems matter too, especially if you push your sleeves up throughout the day.",
+        "caps_intro": "Choose where you want the cap to sit and how you want it to fit around your head.",
+        "care_heading": "Care for your favorites",
+        "care_body": "Follow the care label on your garment. To see how a tee is wearing, lay it flat after washing and check whether the neckband lies flat, the sleeve hems sit evenly and the body still hangs straight. Check the label on your cap before soaking or washing it."
+      },
+      "blocks": {
+        "compare_lat": {
+          "type": "compare",
+          "settings": {
+            "product": "live-tell-by-lat-6906-unisex-heavyweight-tee",
+            "title": "LAT 6906 Luxury Heavy Tee",
+            "color": "Black",
+            "payoff": "Soft texture and a defined shape",
+            "collar_benefit": "A pronounced crewneck edge",
+            "collar": "Heavyweight 2×2 rib binding gives the neckline a defined edge. Cotton tape covers the seam at the back of the neck.",
+            "sleeve_benefit": "Room at the shoulder, a clean sleeve edge",
+            "sleeve": "The dropped shoulder puts the seam farther down your arm. Coverstitching secures the folded sleeve hem.",
+            "fabric_benefit": "Fine texture with body",
+            "fabric": "The 7.3 oz microrib uses 100% combed ring-spun cotton. The fine ribs add texture and the weight gives the relaxed fit body."
+          }
+        },
+        "compare_lane": {
+          "type": "compare",
+          "settings": {
+            "product": "lane-seven-ls16005-urban-heavyweight-t-shirt",
+            "title": "Lane Seven LS16005 Urban Heavy Tee",
+            "color": "Black",
+            "payoff": "A shorter, wider heavyweight",
+            "collar_benefit": "A classic crewneck",
+            "collar": "A single line of topstitching follows the neckline where the neckband meets the body.",
+            "sleeve_benefit": "An easy sleeve with a defined hem",
+            "sleeve": "The boxy cut leaves room across the upper body. Two rows of stitching finish the sleeve opening and bottom hem.",
+            "fabric_benefit": "Dense cotton jersey",
+            "fabric": "Two strands are twisted together to make the yarn in this 7.66 oz combed cotton jersey. The dense knit gives the wider cut substance."
+          }
+        },
+        "compare_shaka": {
+          "type": "compare",
+          "settings": {
+            "product": "shaka-wear-shmhss-unisex-max-heavyweight-t-shirt",
+            "title": "Shaka Wear Max Heavyweight Tee",
+            "collar": "The wide stretch rib gives as you pull it on. Tape supports the back neck and shoulder seams, and two rows of stitching secure the neckband.",
+            "sleeve": "A slight drop puts the shoulder seam farther down the arm. Two rows of stitching secure the folded sleeve hems.",
+            "fabric": "The 7.5 oz cotton in Black gives this tee the firm, substantial feel that suits its boxy cut.",
+            "link": "Shop the Shaka Wear Max Heavyweight Tee",
+            "color": "Black",
+            "payoff": "A firmer, boxier tee",
+            "collar_benefit": "A wider band with some spring",
+            "sleeve_benefit": "Roomier sleeves with a defined edge",
+            "fabric_benefit": "Cotton with a substantial feel"
+          }
+        },
+        "alternative_icon": {
+          "type": "fit_alternative",
+          "settings": {
+            "product": "district-dt106-perfect-weight-icon-tee",
+            "title": "Smooth cotton in a regular cut",
+            "label": "District DT106 Perfect Weight Icon Tee",
+            "color": "Jet Black",
+            "body": "Washed 5.6 oz combed cotton has a smooth face and sits between the lighter Next Level 3600 and the 6.1 oz Comfort Colors 1717. A 1×1 rib and back neck tape finish the collar."
+          }
+        },
+        "alternative_boxy": {
+          "type": "fit_alternative",
+          "settings": {
+            "product": "district-dt6066-women-s-heavyweight-boxy-very-important-tee",
+            "title": "A straighter boxy cut with a shorter hem",
+            "label": "District DT6066 Women’s Heavyweight Boxy Tee",
+            "color": "Black",
+            "body": "The dropped shoulder and modest crop change where the sleeve seam and hem land. At 6.5 oz, its combed cotton is close in weight to the 6.8 oz Next Level 7610."
+          }
+        },
+        "style_light": {
+          "type": "style",
+          "settings": {
+            "group": "tees",
+            "product": "next-level-apparel-nl3600-adult-cotton-tee",
+            "title": "Light enough to wear under a layer",
+            "label": "Next Level Cotton Tee",
+            "body": "Fine combed ring spun cotton gives the 4.3 oz jersey a smooth feel. The narrow ribbed neck fits easily under a crewneck.",
+            "color": "Black",
+            "link": "Shop Next Level Cotton Tee"
+          }
+        },
+        "style_washed": {
+          "type": "style",
+          "settings": {
+            "group": "tees",
+            "product": "comfort-colors-1717-heavyweight-ring-spun-tee",
+            "title": "Soft with a substantial feel",
+            "label": "Comfort Colors Heavyweight Tee",
+            "body": "The 6.1 oz ring spun cotton is garment dyed and soft washed for a broken in feel. A topstitched rib collar and shoulder tape finish the relaxed cut.",
+            "color": "Black",
+            "link": "Shop Comfort Colors Heavyweight Tee"
+          }
+        },
+        "style_shaped": {
+          "type": "style",
+          "settings": {
+            "group": "tees",
+            "product": "shaka-wear-shmhss-unisex-max-heavyweight-t-shirt",
+            "title": "A boxier tee with a firm feel",
+            "label": "Shaka Wear Max Heavyweight Tee",
+            "body": "The 7.5 oz cotton and slight drop at the shoulder give the tee its shape. A wide stretch rib frames the neckline and two rows of stitching secure the sleeve hems.",
+            "color": "Black",
+            "link": "Shop Shaka Wear Max Heavyweight Tee"
+          }
+        },
+        "style_boxy": {
+          "type": "style",
+          "settings": {
+            "group": "tees",
+            "product": "next-level-apparel-nl7610-women-s-heavyweight-boxy-tee",
+            "title": "A relaxed boxy cut with more body",
+            "label": "Next Level Women’s Heavyweight Boxy Tee",
+            "body": "The 6.8 oz combed ring spun cotton gives the boxy shape substance. A wide 1×1 rib and shoulder binding finish the neckline.",
+            "color": "Black",
+            "link": "Shop Next Level Women’s Heavyweight Boxy Tee"
+          }
+        },
+        "style_reflex": {
+          "type": "style",
+          "settings": {
+            "group": "sweatshirts",
+            "product": "american-apparel-rf496-unisex-reflex-fleece-crewneck-sweatshirt",
+            "title": "Light brushed fleece",
+            "label": "American Apparel ReFlex Crewneck",
+            "body": "A relaxed cotton blend fleece with a dropped shoulder and stretch rib trim. It’s an easy layer over a tee.",
+            "color": "Black",
+            "link": "Shop American Apparel ReFlex Crewneck"
+          }
+        },
+        "style_terry": {
+          "type": "style",
+          "settings": {
+            "group": "sweatshirts",
+            "product": "allmade-al4004-unisex-organic-french-terry-crewneck-sweatshirt",
+            "title": "Looped cotton French terry",
+            "label": "Allmade French Terry Crewneck",
+            "body": "A looped cotton interior and raglan sleeves. The seam runs from the neckline toward the underarm, away from the top of the shoulder.",
+            "color": "Deep Black",
+            "link": "Shop Allmade French Terry Crewneck"
+          }
+        },
+        "style_legend": {
+          "type": "style",
+          "settings": {
+            "group": "sweatshirts",
+            "product": "independent-trading-co-ind5000c-unisex-legend-premium-heavyweight-cross-grain-crewneck-sweatshirt",
+            "title": "Substantial brushed fleece",
+            "label": "Independent Trading Co. Legend Crewneck",
+            "body": "13.5 oz fleece per square yard, stretchy ribbed side panels and a stitched finish you can see up close. Choose it if you like the feel of a substantial sweatshirt.",
+            "color": "Black",
+            "link": "Shop Independent Trading Co. Legend Crewneck"
+          }
+        },
+        "style_soft": {
+          "type": "style",
+          "settings": {
+            "group": "caps",
+            "product": "valucap-vc300a-bio-washed-classic-dad-hat",
+            "title": "Soft and adjustable",
+            "label": "Valucap Classic Dad Hat",
+            "body": "A soft, low crown and a curved bill. Slide the buckle until the band feels comfortable.",
+            "color": "Black",
+            "link": "Shop Valucap Classic Dad Hat"
+          }
+        },
+        "style_flex": {
+          "type": "style",
+          "settings": {
+            "group": "caps",
+            "product": "flexfit-6277-cotton-blend-cap",
+            "title": "Structured with stretch",
+            "label": "Flexfit Cotton Blend Cap",
+            "body": "A firmer front, a slightly taller profile and a fitted band that stretches. Check the size guide against your head measurement.",
+            "color": "Black",
+            "link": "Shop Flexfit Cotton Blend Cap"
+          }
+        }
+      },
+      "block_order": [
+        "compare_lat",
+        "compare_lane",
+        "compare_shaka",
+        "alternative_icon",
+        "alternative_boxy",
+        "style_light",
+        "style_washed",
+        "style_shaped",
+        "style_boxy",
+        "style_reflex",
+        "style_terry",
+        "style_legend",
+        "style_soft",
+        "style_flex"
+      ]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
