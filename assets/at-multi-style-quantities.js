@@ -1318,7 +1318,6 @@ class MultiStyleQuantities extends HTMLElement {
   #renderSummary() {
     const { count, subtotal, savings } = this.#selectedSummary();
     if (this.#shipping) this.#shipping.dataset.pendingSubtotal = String(subtotal);
-    const countEl = this.querySelector('[data-at-msq-count]');
     const savingsEl = this.querySelector('[data-at-msq-savings]');
     if (savingsEl) {
       savingsEl.textContent = savings > 0 ? fill(this.#strings.you_save || 'You save [amount]', { amount: this.#money(savings) }) : '';
@@ -1334,7 +1333,6 @@ class MultiStyleQuantities extends HTMLElement {
     const subtotalEl = this.querySelector('[data-at-msq-subtotal]');
     const label = this.querySelector('[data-at-msq-add-label]');
     const button = this.#addButton;
-    if (countEl) countEl.textContent = plural(this.#strings, 'units', count);
     if (subtotalEl) subtotalEl.textContent = this.#money(subtotal);
     if (label) label.textContent = count ? plural(this.#strings, 'add_all', count) : this.#strings.add_empty;
     if (button) button.disabled = count === 0 || this.#guard.pending;
