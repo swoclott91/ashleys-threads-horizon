@@ -1027,8 +1027,6 @@ class MultiStyleQuantities extends HTMLElement {
       }
     }
     this.#preview.hidden = true;
-    const footer = this.querySelector('.at-msq__actions');
-    if (this.#shipping && footer && this.#shipping.parentElement !== footer) footer.prepend(this.#shipping);
   }
 
   /** Point the desktop photo panel at one colour of one style. Returns false when it can't. */
@@ -1065,7 +1063,6 @@ class MultiStyleQuantities extends HTMLElement {
     stock.textContent = text;
     stock.classList.toggle('is-deep', allDeep);
     panel.hidden = false;
-    if (this.#shipping && this.#shipping.parentElement !== panel) panel.append(this.#shipping);
 
     this.#body.querySelectorAll('tr.is-previewed').forEach((tr) => tr.classList.remove('is-previewed'));
     this.#body
