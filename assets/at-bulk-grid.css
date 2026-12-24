@@ -602,9 +602,67 @@
 }
 
 :is(.at-bulk-grid__summary, .at-msq__summary) > .at-bulk-grid__tier-badge {
+  --at-footer-seal-ink: var(--at-tier-member, #174532);
+  --at-footer-seal-cream: #fff0d7;
+  position: relative;
   grid-area: 1 / 1 / span 2 / 2;
   align-self: center;
+  display: grid;
+  place-items: center;
+  inline-size: 2.875rem;
+  block-size: 2.875rem;
+  border-radius: 50%;
+  background: var(--at-footer-seal-cream);
+  color: var(--at-footer-seal-ink);
+}
+
+:is(.at-bulk-grid__summary, .at-msq__summary) > .at-bulk-grid__tier-badge::after {
+  position: absolute;
+  inset: 0.25rem;
+  border: 1px dashed currentColor;
+  border-radius: 50%;
+  opacity: 0.85;
+  content: '';
+}
+
+:is(.at-bulk-grid__summary, .at-msq__summary) .at-bulk-grid__tier-monogram {
+  inline-size: 52%;
+}
+
+:is(.at-bulk-grid__summary, .at-msq__summary) .at-bulk-grid__tier-monogram svg {
   display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.at-bulk-grid__tier-wordmark {
+  display: none;
+}
+
+@media screen and (max-width: 479px) {
+  :is(.at-bulk-grid__summary, .at-msq__summary) > .at-bulk-grid__tier-badge {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    background: var(--at-footer-seal-ink);
+    color: var(--at-footer-seal-cream);
+  }
+
+  :is(.at-bulk-grid__summary, .at-msq__summary) > .at-bulk-grid__tier-badge::after {
+    inset: 0.1875rem;
+  }
+
+  :is(.at-bulk-grid__summary, .at-msq__summary) .at-bulk-grid__tier-monogram {
+    display: none;
+  }
+
+  .at-bulk-grid__tier-wordmark {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
 }
 
 .at-bulk-grid__shipping {
@@ -1378,11 +1436,6 @@
 
   .at-bulk-grid__summary-count {
     display: none;
-  }
-
-  :is(.at-bulk-grid__summary, .at-msq__summary) > .at-bulk-grid__tier-badge {
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
   }
 
   :is(.at-bulk-grid__summary, .at-msq__summary) {

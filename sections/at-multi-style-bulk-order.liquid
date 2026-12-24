@@ -469,8 +469,7 @@
               <div class="at-bulk-grid__actions at-msq__actions">
                 <p class="at-bulk-grid__cart-error at-msq__message" role="alert" data-at-msq-message></p>
                 <div class="at-msq__summary"{% if at_msq_tier != blank %} data-at-tier="{{ at_msq_tier }}"{% endif %}>
-                  {%- assign at_msq_badge_id = at_msq_heading_id | append: '-badge' -%}
-                  {% render 'at-bulk-tier-badge', tier: at_tier, badge_id: at_msq_badge_id %}
+                  {% render 'at-bulk-tier-badge', tier: at_tier, footer: true %}
                   <span class="at-msq__summary-label">{{ at_msq_subtotal_label }}</span>
                   <span class="at-msq__summary-values">
                     <s class="at-bulk-grid__summary-compare" data-at-msq-compare hidden>
