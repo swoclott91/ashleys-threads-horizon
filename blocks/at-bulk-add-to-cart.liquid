@@ -97,9 +97,8 @@
         {%- assign at_bulk_title = 'at_bulk_order.choose_quantities' | t -%}
         {% render 'at-bulk-grid-header', heading_id: at_bulk_dialog_heading_id, title: at_bulk_title, compact: true %}
         {%- capture at_bulk_tier -%}{%- render 'at-member-tier' -%}{%- endcapture -%}
-        {%- assign at_bulk_badge_id = at_bulk_dialog_heading_id | append: '-badge' -%}
         <template data-at-bulk-tier-badge>
-          {% render 'at-bulk-tier-badge', tier: at_bulk_tier, badge_id: at_bulk_badge_id %}
+          {% render 'at-bulk-tier-badge', tier: at_bulk_tier, footer: true %}
         </template>
         {% if settings.at_discount_progress_enabled %}
           {%- assign at_bulk_dp_section_id = section.id | append: '-' | append: block.id -%}
