@@ -602,8 +602,6 @@
 }
 
 :is(.at-bulk-grid__summary, .at-msq__summary) > .at-bulk-grid__tier-badge {
-  --at-footer-seal-ink: var(--at-tier-member, #174532);
-  --at-footer-seal-cream: #fff0d7;
   position: relative;
   grid-area: 1 / 1 / span 2 / 2;
   align-self: center;
@@ -612,8 +610,8 @@
   inline-size: 2.875rem;
   block-size: 2.875rem;
   border-radius: 50%;
-  background: var(--at-footer-seal-cream);
-  color: var(--at-footer-seal-ink);
+  background: var(--at-tier-member, #174532);
+  color: #fff0d7;
 }
 
 :is(.at-bulk-grid__summary, .at-msq__summary) > .at-bulk-grid__tier-badge::after {
@@ -643,8 +641,6 @@
   :is(.at-bulk-grid__summary, .at-msq__summary) > .at-bulk-grid__tier-badge {
     inline-size: 2.5rem;
     block-size: 2.5rem;
-    background: var(--at-footer-seal-ink);
-    color: var(--at-footer-seal-cream);
   }
 
   :is(.at-bulk-grid__summary, .at-msq__summary) > .at-bulk-grid__tier-badge::after {
