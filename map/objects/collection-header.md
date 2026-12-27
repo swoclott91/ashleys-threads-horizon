@@ -9,8 +9,8 @@
   - **Logo title:** brand pages only.
     - The logo comes from `collection.metafields.custom.brand` → brand metaobject → `title_logo`, a file prepared for this spot (trimmed, clear background). The brand's `logo` field is not used here.
     - The logo is the H1, with the collection title as its alt text. No title logo means the H1 is the text name. Never both.
-    - Sized by area: 5200px², at most 48px tall and 210px wide. The row is 48px tall with a logo or a name.
-  - **H1:** the collection title, always, so each page has exactly one. Archivo 700, 28px on desktop and 26px on phones. Lines are balanced, and hyphenated words ("T-Shirts") never break at the hyphen.
+    - Sized by area: 5200px², at most 48px tall and 210px wide. The row is 48px tall with a logo or a name, plus 4px above and below on phones.
+  - **H1:** exactly one per page. The collection title as text, or the logo title on brand pages that have one. Text is Archivo 700, 28px on desktop and 26px on phones. Lines are balanced, and hyphenated words ("T-Shirts") never break at the hyphen.
   - **Style count:** phones only. It comes from `collection.products_count`, so it follows active filters. The section re-reads itself on `shopify:collection:update` and `popstate`, the same as the quick filters.
   - **Description:** shown only when the collection has one, and never on brand pages, which keep their description section at the bottom.
 - **Desktop layout:** from 750px, when the page has the vertical filter sidebar and a quick-filter row, `#MainContent` becomes a 4-track grid: margin, 25% of the content width (the sidebar's 3 of 12 columns), 75%, margin.

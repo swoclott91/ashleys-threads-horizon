@@ -1,16 +1,30 @@
 # Build: brand logo as the title
 
-Spec: [spec.md](../../../01_spec/output/brand-logo-title/spec.md). Branch `claude/brand-logo-title`. In progress: waiting for the owner's review of the prepared logos.
+Spec: [spec.md](../../../01_spec/output/brand-logo-title/spec.md). Branch `claude/brand-logo-title`. Waiting for the owner's approval to merge.
 
-## Done
+## Changed
 
 - `sections/at-collection-header.liquid`: the title logo is the H1; without one, the text name. Area sizing with a 28px fallback.
-- 100 logos prepared and checked by eye on 2026-12-26. All are vectors or at least twice their displayed width.
+- [Collection header map](../../../../../map/objects/collection-header.md).
+- **Difference from the spec:** on phones the 48px title row has 4px above and below, because tall badges crowded the back link and the style count.
+
+## Shopify, done 2026-12-26 after the owner approved the logo sheet
+
+- Added the `title_logo` field (images only) to the Brand definition.
+- Uploaded 100 files named `<brand>-title-logo` (94 PNG, 6 SVG) and set the field on 100 brand records. No existing field was changed. The live theme does not read the new field until the merge.
 - CORE365 also comes from the owner's Figma file, because the store's file has a white fill.
-- Preview theme 193261273363, Red Kap at 1280: one H1, alt "Red Kap", 107×48, row 48px. This test read the old `logo` field because `title_logo` does not exist yet.
-- Theme Check on the section: one error, a missing snippet that exists in the repo but not in the partial copy checked.
+- To undo one brand, clear its Title logo; the page shows the text name.
 
-## Not done
+## Checked on preview theme 193261273363
 
-- The `title_logo` field, the 100 uploads and setting the field on each brand. Nothing in Shopify has changed.
-- The spec's works-when checks with the prepared logos.
+- All 104 brand pages: one H1 each. 100 show their own logo with the brand name as alt text. AllMade, CornerStone, Mercer+Mettle and Shaka Wear show text.
+- All 100 logos are vectors or at least twice their displayed width.
+- Phone 390: Port & Company 201x26, Red Kap 80x48, CornerStone text. No sideways scroll, and the quick filters start at the same height with a logo or a name.
+- Tablet 768: Bella + Canvas 145px wide, inside its column. Desktop 1280: Gildan 163x32.
+- Red Kap, Shirts filter on: 305 styles becomes 120, logo stays.
+- T-Shirts: same layout as the live theme at 390 and 1280.
+- Theme Check on the section: no errors.
+
+## After the merge
+
+- Compare the live file with the merge commit, and look at one logo page and one text page.

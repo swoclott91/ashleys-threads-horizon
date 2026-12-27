@@ -311,6 +311,12 @@
     .at-ch__title {
       font-size: 26px;
     }
+    /* Tall badges need air between the back link and the style count. */
+    .at-ch__title--logo,
+    .at-ch__title--brand {
+      box-sizing: content-box;
+      padding-block: 4px;
+    }
   }
 {% endstylesheet %}
 
