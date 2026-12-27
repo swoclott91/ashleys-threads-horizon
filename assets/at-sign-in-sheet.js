@@ -33,13 +33,13 @@ customElements.whenDefined('shopify-account').then(() => {
   }
 });
 
-async function openSheet(fallbackHref, anchor, drawer) {
+async function openSheet(fallbackHref, anchor, drawer, returnTo) {
   const mount = document.getElementById('at-sign-in-account');
   const template = document.getElementById('at-sign-in-account-template');
   if (!mount || !(template instanceof HTMLTemplateElement)) return false;
 
   const login = new URL(loginUrl || fallbackHref, window.location.href);
-  login.searchParams.set('return_to', window.location.pathname + window.location.search);
+  login.searchParams.set('return_to', returnTo);
 
   await customElements.whenDefined('shopify-account');
   // The native form reads sign-in-url when it initializes, so build a fresh one each time.
@@ -136,11 +136,25 @@ document.addEventListener('click', async (event) => {
     const cartDrawer = /** @type {import('@theme/theme-drawer').ThemeDrawer | null} */ (
       link.closest('theme-drawer#cart-drawer')
     );
-    const header = visibleHeaderAccount();
+    const joinParam = link.getAttribute('data-at-member-join-sign-in');
+    const destination = new URL(window.location.href);
+    if (joinParam) destination.searchParams.set(joinParam, '1');
+    const returnTo = destination.pathname + destination.search;
+
+    // A fresh account component gives the join flow its own return URL.
+    const header = joinParam ? null : visibleHeaderAccount();
     const opened =
       (header && (await showAccount(header, link, cartDrawer))) ||
-      (await openSheet(href, cartDrawer ? link : null, cartDrawer));
-    if (!opened) window.location.assign(href);
+      (await openSheet(href, cartDrawer ? link : null, cartDrawer, returnTo));
+    if (!opened) {
+      if (joinParam) {
+        const fallback = new URL(href, window.location.href);
+        fallback.searchParams.set('return_to', returnTo);
+        window.location.assign(fallback.href);
+      } else {
+        window.location.assign(href);
+      }
+    }
   } finally {
     opening = false;
   }
