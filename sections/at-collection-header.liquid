@@ -1,6 +1,7 @@
 {%- comment -%}
   AT CUSTOM: compact collection header (2026-12-22).
-  Breadcrumb, brand logo tile, H1 and (on phones) the style count, in one slim block. On desktop pages with the
+  Breadcrumb, H1 and (on phones) the style count, in one slim block. On brand pages with a prepared "Title logo" on
+  the brand record, the logo is the H1 (its alt text is the brand name); otherwise the H1 is text. On desktop pages with the
   filter sidebar and a quick-filter row, it shares the quick filters' row: the header takes the sidebar's column
   and the quick filters the grid's column (CSS grid on #MainContent, below). Elsewhere it spans the page.
   Spec: pipelines/theme-release/01_spec/output/collection-header/spec.md. Card: map/objects/collection-header.md.
@@ -16,7 +17,7 @@
   if is_brand
     assign brand = collection.metafields.custom.brand.value
     if brand != blank
-      assign logo = brand.logo.value
+      assign logo = brand.title_logo.value
     endif
   endif
 
@@ -59,20 +60,21 @@
     {%- endif -%}
 
     <div class="at-ch__row">
-      {%- if logo != blank -%}
-        <span class="at-ch__logo">
-          {{- logo | image_url: width: 300 | image_tag: alt: '', loading: 'eager', sizes: '132px', widths: '150, 300' -}}
-        </span>
-      {%- endif -%}
       <div class="at-ch__titles">
+        {%- if logo != blank -%}
+          <h1 class="at-ch__title at-ch__title--logo" style="--at-ch-ratio: {{ logo.aspect_ratio | default: 4 }};">
+            {{- logo | image_url: width: 640 | image_tag: alt: collection.title, class: 'at-ch__logo', loading: 'eager', sizes: '210px', widths: '210, 420, 640' -}}
+          </h1>
+        {%- else -%}
         {%- comment -%} Keep hyphenated words whole ("T-Shirts" never breaks as "T-" / "Shirts"). {%- endcomment -%}
-        <h1 class="at-ch__title">
+        <h1 class="at-ch__title{% if is_brand %} at-ch__title--brand{% endif %}">
           {%- assign words = collection.title | escape | split: ' ' -%}
           {%- for word in words -%}
             {%- if word contains '-' -%}<span class="at-ch__word">{{ word }}</span>{%- else -%}{{ word }}{%- endif -%}
             {%- unless forloop.last -%}{{ ' ' }}{%- endunless -%}
           {%- endfor -%}
         </h1>
+        {%- endif -%}
         <p class="at-ch__count" data-at-ch-count>
           {{- 'at_collection_header.count' | t: count: count -}}
         </p>
@@ -176,24 +178,31 @@
     gap: 12px;
     min-width: 0;
   }
-  .at-ch__logo {
-    display: inline-flex;
-    flex: none;
+  /* Brand pages: logo or name, the row is the same height, so the quick filters start at the same place. */
+  .at-ch__title--logo {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    height: 48px;
-    width: 132px;
-    padding: 5px 10px;
-    background: #fff;
-    border: 1px solid var(--at-ch-line);
-    border-radius: 8px;
+    min-height: 48px;
   }
-  .at-ch__logo img {
+  .at-ch__title--brand {
+    align-content: center;
+    min-height: 48px;
+  }
+  /* Sized by area, so wide wordmarks and compact badges carry the same weight: 5200px², at most 48px tall and
+     210px wide. Browsers without sqrt() show it 28px tall. */
+  .at-ch__logo {
     display: block;
-    width: 100%;
-    height: 100%;
+    width: calc(28px * var(--at-ch-ratio));
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: var(--at-ch-ratio);
     object-fit: contain;
+    object-position: left center;
+  }
+  @supports (width: calc(1px * sqrt(4))) {
+    .at-ch__logo {
+      width: min(210px, 48px * var(--at-ch-ratio), 1px * sqrt(5200 * var(--at-ch-ratio)));
+    }
   }
   .at-ch__titles {
     display: grid;
@@ -280,10 +289,6 @@
     #MainContent:has(> .at-collection-header-wrapper):has(.at-qf:not([hidden])):has(.facets-block-wrapper--vertical):has(.at-qf__chips) .at-ch__crumbs {
       min-height: 36px;
     }
-    /* Brand pages: the logo tile sits beside the title (as on phones) so the header is no taller than the tile row. */
-    #MainContent:has(> .at-collection-header-wrapper):has(.at-qf:not([hidden])):has(.facets-block-wrapper--vertical) .at-ch__logo {
-      width: 112px;
-    }
     #MainContent:has(> .at-collection-header-wrapper):has(.at-qf:not([hidden])):has(.facets-block-wrapper--vertical) .at-qf {
       display: block;
     }
@@ -303,13 +308,14 @@
       display: inline;
       margin-inline-end: 4px;
     }
-    .at-ch__logo {
-      height: 40px;
-      width: 92px;
-      padding: 4px 8px;
-    }
     .at-ch__title {
       font-size: 26px;
+    }
+    /* Tall badges need air between the back link and the style count. */
+    .at-ch__title--logo,
+    .at-ch__title--brand {
+      box-sizing: content-box;
+      padding-block: 4px;
     }
   }
 {% endstylesheet %}
