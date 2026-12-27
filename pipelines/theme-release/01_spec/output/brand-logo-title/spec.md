@@ -1,6 +1,8 @@
+approved
+
 # Spec - the brand logo as the page title
 
-Request: [request.md](request.md). Waiting for the owner's approval.
+Request: [request.md](request.md). Approved by the owner 2026-12-26 in the ICM thread ("Approve the spec").
 
 To be built on branch `claude/brand-logo-title`, cut from `dev`. Feature card: [collection-header](../../../../../map/objects/collection-header.md). This replaces the "Brand logo" and "Title" parts of the [collection header spec](../collection-header/spec.md) on brand pages only. No Horizon core files change.
 
