@@ -7,6 +7,7 @@
 
   @param {string} tier - member | pro | wholesale
   @param {object} [tier_thresholds] - shop.metafields.wagner.tier_thresholds.value
+  @param {number} shipping_threshold - Resolved free-shipping threshold in cents.
   @param {boolean} [sample] - Theme editor "Preview tier as" is on: use placeholder values where metafields are blank.
   @param {string} context - cart | bulk-modal
   @param {boolean} [drawer] - Use the cart drawer shipping styles.
@@ -20,22 +21,14 @@
   assign tt = tier_thresholds
   assign tier_cfg = tt[tier]
 
-  assign fs = tier_cfg.free_shipping
   assign rate = tier_cfg.reward_rate
   if sample and tt == blank
     case tier
       when 'member'
-        assign fs = '60.00'
         assign rate = '0.01'
       when 'pro'
-        assign fs = '50.00'
         assign rate = '0.02'
     endcase
-  endif
-
-  assign fs_cents = 0
-  if fs != blank
-    assign fs_cents = fs | times: 100 | round
   endif
   assign rate_num = 0
   if rate != blank
@@ -123,7 +116,7 @@
       {% if drawer %}data-cart-drawer{% endif %}
       data-section-uid="{{ uid | escape }}"
       data-subtotal="{{ subtotal }}"
-      data-free-shipping="{{ fs_cents }}"
+      data-free-shipping="{{ shipping_threshold }}"
       data-reward-rate="{{ rate_num }}"
       {%- if ship_valid %}
         data-ship-code="{{ ship_code | escape }}"
