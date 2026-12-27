@@ -19,10 +19,9 @@
     retired) and the Member invitation in the cart. Milestones come from
     `shop.metafields.wagner.tier_thresholds.guest.milestones` (amounts are strings in shop currency),
     falling back to the hard-coded list below.
-  - member / pro: free-shipping progress (`tier_thresholds.<tier>.free_shipping`) and Threads Cash earned
-    (`reward_rate`); Pro also sees this month's shipping code (`customer.wagner.ship_code`).
-  - wholesale: Net terms (`company_location.wagner.terms_status`, else `tier_thresholds.wholesale.terms`).
-  On the product page, signed-in tiers get nothing here: the price bar and pricing modal replace "Bulk savings".
+  - Member / Pro: free-shipping progress uses the tier threshold or the standard shipping threshold.
+    The cart also shows Threads Cash earned and, for Pro, the monthly shipping code when available.
+  - Wholesale: net terms in cart, with no progress strip on the product page.
 {%- enddoc -%}
 {%- liquid
   assign dp_customer_account_menu = customer_account_menu | default: 'customer-account-main-menu'
@@ -65,19 +64,28 @@
   endif
   assign at_tt = shop.metafields.wagner.tier_thresholds.value
 
-  comment
-    The bulk discount ladder (12–25%) is retired (docs/PRICING_AND_MEMBERSHIP_STRATEGY.md §9 in Wagner):
-    guests see free-shipping progress only. Membership pricing is the everyday saving.
-  endcomment
-  assign default_milestones_json = '[{"threshold":20000,"name":"Free shipping","benefitShort":"Free shipping","benefitLabel":"Free ship","kind":"shipping"}]'
-  assign milestones_json = default_milestones_json
   assign at_guest_ms = at_tt.guest.milestones
-  if at_guest_ms != blank and at_guest_ms.size > 0
-    assign milestones_json = ''
+  assign at_guest_shipping = at_guest_ms | where: 'kind', 'shipping' | first
+  assign shipping_threshold = at_tt[at_tier].free_shipping | times: 100 | round
+  if shipping_threshold <= 0
+    assign shipping_threshold = at_guest_shipping.threshold | times: 100 | round
+  endif
+  if shipping_threshold <= 0
+    assign shipping_threshold = settings.at_free_shipping_threshold | default: 200 | times: 100 | round
+  endif
+  if shipping_threshold <= 0
+    assign shipping_threshold = 20000
+  endif
+
+  assign dp_member_product = false
+  if dp_context == 'product'
+    if at_tier == 'member' or at_tier == 'pro'
+      assign dp_member_product = true
+    endif
   endif
 -%}
-{%- if milestones_json == '' -%}
-  {%- capture milestones_json -%}
+{%- capture milestones_json -%}
+  {%- if at_tier == 'guest' and at_guest_ms != blank and at_guest_ms.size > 0 -%}
     [
     {%- for ms in at_guest_ms -%}
       {%- assign ms_threshold = ms.threshold | times: 100 | round -%}
@@ -88,8 +96,11 @@
       {%- unless forloop.last -%},{%- endunless -%}
     {%- endfor -%}
     ]
-  {%- endcapture -%}
-{%- endif -%}
+  {%- else -%}
+    {%- assign shipping_label = 'at_discount_progress.bulk_savings_title' | t -%}
+    [{"threshold":{{ shipping_threshold }},"name":{{ shipping_label | json }},"benefitShort":{{ shipping_label | json }},"benefitLabel":{{ shipping_label | json }},"kind":"shipping"}]
+  {%- endif -%}
+{%- endcapture -%}
 {%- unless customer -%}
   {% render 'at-apply-button-styles',
     style_class: dp_login_style,
@@ -111,7 +122,7 @@
 ></script>
 
 {%- if settings.at_discount_progress_enabled and dp_layout != 'bulk_shipping' -%}
-  {%- if at_tier == 'guest' or dp_drawer -%}
+  {%- if at_tier == 'guest' or dp_drawer or dp_member_product -%}
     <template id="at-dp-truck-{{ dp_uid }}">
       <span class="svg-wrapper at-dp__icon at-dp__icon--truck" aria-hidden="true">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -123,14 +134,7 @@
 {%- endif -%}
 
 {%- if dp_layout == 'bulk_shipping' and at_tier != 'wholesale' -%}
-  {%- liquid
-    assign shipping_threshold = at_tt[at_tier].free_shipping | times: 100 | round
-    if shipping_threshold <= 0
-      assign guest_shipping = at_guest_ms | where: 'kind', 'shipping' | first
-      assign shipping_threshold = guest_shipping.threshold | default: 200 | times: 100 | round
-    endif
-    assign shipping_currency = cart.currency.iso_code | default: shop.currency
-  -%}
+  {%- assign shipping_currency = cart.currency.iso_code | default: shop.currency -%}
   {%- capture shipping_i18n -%}
     {"away":{{ 'at_member.cart.away_from_free_shipping' | t | json }},"unlocked":{{ 'at_member.cart.free_shipping_unlocked' | t | json }}}
   {%- endcapture -%}
@@ -151,7 +155,7 @@
       <span class="at-dp__cart-line-pending"></span>
     </div>
   </at-discount-progress-bar>
-{%- elsif at_tier == 'guest' -%}
+{%- elsif at_tier == 'guest' or dp_member_product -%}
   {%- if settings.at_discount_progress_enabled -%}
     <template id="at-dp-check-{{ dp_uid }}">
       <span class="svg-wrapper add-to-cart__added-icon at-dp__icon at-dp__icon--check" aria-hidden="true">
@@ -225,12 +229,11 @@
       {%- endunless -%}
     </p>
   {%- endif -%}
-{%- elsif dp_context == 'product' -%}
-  {%- comment -%} Signed-in tiers: the price bar + pricing modal replace "Bulk savings" on the product page. {%- endcomment -%}
-{%- else -%}
+{%- elsif dp_context != 'product' -%}
   {%- render 'at-member-cart-strip',
     tier: at_tier,
     tier_thresholds: at_tt,
+    shipping_threshold: shipping_threshold,
     sample: at_sample,
     context: dp_context,
     drawer: dp_drawer,
