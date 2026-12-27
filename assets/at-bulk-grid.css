@@ -614,6 +614,10 @@
   color: #fff0d7;
 }
 
+:is(.at-bulk-grid__summary, .at-msq__summary) > .at-bulk-grid__tier-badge--pro {
+  background: var(--at-tier-pro, #6c2639);
+}
+
 :is(.at-bulk-grid__summary, .at-msq__summary) > .at-bulk-grid__tier-badge::after {
   position: absolute;
   inset: 0.25rem;
