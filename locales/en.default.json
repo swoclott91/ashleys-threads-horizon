@@ -335,8 +335,7 @@
       "wholesale": "Saving {{ percent }}% at wholesale"
     },
     "bar": {
-      "guest_lead": "Member pricing",
-      "guest_join": "Join free",
+      "guest_join": "Join for free to get Member pricing",
       "guest_member_price": "Member price ",
       "member_next_rate": "Lower prices, {{ rate }} back in Threads Cash and up to $15 off shipping every month",
       "member_next": "Lower prices, Threads Cash and up to $15 off shipping every month",
@@ -354,7 +353,8 @@
     },
     "modal": {
       "title": "Your pricing",
-      "title_guest": "Member pricing",
+      "title_guest": "Join for free",
+      "sign_in_to_join": "Sign in or create an account",
       "lede_guest": "Become a Member for free and get better pricing on eligible blanks. No fees. No minimum orders.",
       "lede_member": "You're a Member. Here's what each level gets you.",
       "lede_pro": "You're a Pro member. Here's what each level gets you.",

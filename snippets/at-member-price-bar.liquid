@@ -11,8 +11,8 @@
   @param {string} uid - Unique id suffix (block id).
 
   Brands without MAP: when product `wagner.map_protected` is false and the selected variant has
-  `wagner.member_price`, guests see "Member price $X · Join free" instead (assets/at-member.js keeps
-  it in step with the selected variant).
+  `wagner.member_price`, the guest join dialog shows that price (assets/at-member.js keeps it in step
+  with the selected variant).
 
   Pro hold (Pro in the cart, not bought yet; snippets/at-pro-held.liquid): the line says the Pro prices
   depend on Pro staying in the cart and links to the cart, and the modal keeps "Your level" on Member.
@@ -100,7 +100,7 @@
 
   comment
     Brand without MAP: product `wagner.map_protected` is explicitly false. Then the bar may show the
-    selected variant's `wagner.member_price`. Missing = MAP-protected = "Members pay less", no number.
+    selected variant's `wagner.member_price`. Missing or protected flags keep the guest amount out of the dialog.
   endcomment
   assign at_show_member_number = false
   assign at_member_price_text = ''
@@ -119,6 +119,7 @@
   assign at_pro_url = settings.at_pro_product.url
   assign at_dialog_id = 'AtPricingModal-' | append: uid
   assign at_title_id = 'AtPricingModalTitle-' | append: uid
+  assign at_join_param = 'at_member_join'
 -%}
 {{ 'at-member.css' | asset_url | stylesheet_tag }}
 <script
@@ -139,48 +140,28 @@
 >
   {%- case at_tier -%}
     {%- when 'guest' -%}
-      {%- liquid
-        assign at_guest_seal_id = at_dialog_id | append: '-member-seal'
-        assign at_guest_join_label = 'at_member.bar.guest_join' | t
-      -%}
+      {%- assign at_guest_seal_id = at_dialog_id | append: '-member-seal' -%}
       {%- render 'at-bulk-tier-badge', tier: 'member', badge_id: at_guest_seal_id, size: 38 -%}
       <div class="at-mbar__guest-copy">
         <button
           type="button"
-          class="at-mbar__open button-unstyled"
+          class="at-mbar__link at-mbar__guest-join button-unstyled"
           data-at-pricing-open="{{ at_dialog_id }}"
           aria-haspopup="dialog"
           aria-controls="{{ at_dialog_id }}"
           aria-expanded="false"
         >
-          <span class="at-mbar__lead"{% if at_member_price_text != blank %} hidden{% endif %} data-at-member-lead>{{ 'at_member.bar.guest_lead' | t }}</span>
-          {%- if at_show_member_number -%}
-            <span class="at-mbar__lead at-mbar__lead--price"{% if at_member_price_text == blank %} hidden{% endif %} data-at-member-price-lead>
-              {{- 'at_member.bar.guest_member_price' | t -}}
-              <strong data-at-member-price>{{ at_member_price_text }}</strong>
-            </span>
-          {%- endif -%}
-          <span class="svg-wrapper at-mbar__details-icon" aria-hidden="true">
-            {{- 'icon-info.svg' | inline_asset_content -}}
-          </span>
+          {{- 'at_member.bar.guest_join' | t -}}
         </button>
-        <div class="at-mbar__guest-actions">
-          {%- render 'at-join-cta',
-            label: at_guest_join_label,
-            class: 'at-mbar__link button-unstyled',
-            wrapper_class: 'at-mbar__guest-join',
-            form_anchor: 'join-membership'
-          -%}
-          {%- unless customer -%}
-            <a
-              class="at-mbar__link at-mbar__guest-login"
-              href="{{ routes.account_login_url }}"
-              {% if shop.customer_accounts_enabled %}data-at-sign-in aria-haspopup="dialog"{% endif %}
-            >
-              {{- 'at_member.log_in' | t -}}
-            </a>
-          {%- endunless -%}
-        </div>
+        {%- unless customer -%}
+          <a
+            class="at-mbar__link at-mbar__guest-login"
+            href="{{ routes.storefront_login_url | default: routes.account_login_url }}"
+            {% if shop.customer_accounts_enabled %}data-at-sign-in aria-haspopup="dialog"{% endif %}
+          >
+            {{- 'at_member.log_in' | t -}}
+          </a>
+        {%- endunless -%}
       </div>
     {%- when 'member' -%}
       <button
@@ -244,6 +225,7 @@
   class="at-pmodal color-custom-popover"
   aria-labelledby="{{ at_title_id }}"
   data-at-pricing-dialog
+  data-at-member-join-return="{{ at_join_param }}"
 >
   <div class="at-pmodal__panel">
     <div class="at-pmodal__head">
@@ -278,11 +260,16 @@
       </li>
 
       <li class="at-pmodal__row{% if at_level == 'member' %} at-pmodal__row--current{% endif %}">
-        <span class="at-ring at-ring--member" aria-hidden="true">
-          {%- if at_level == 'member' -%}
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
-          {%- else -%}M{%- endif -%}
-        </span>
+        {%- if at_tier == 'guest' -%}
+          {%- assign at_dialog_seal_id = at_title_id | append: '-member-seal' -%}
+          {%- render 'at-bulk-tier-badge', tier: 'member', badge_id: at_dialog_seal_id, size: 40 -%}
+        {%- else -%}
+          <span class="at-ring at-ring--member" aria-hidden="true">
+            {%- if at_level == 'member' -%}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+            {%- else -%}M{%- endif -%}
+          </span>
+        {%- endif -%}
         <div class="at-pmodal__body">
           <div class="at-pmodal__row-head">
             <span class="at-pmodal__name">{{ 'at_member.tiers.member' | t }}</span>
@@ -297,6 +284,32 @@
             {%- if at_member_rate_pct != blank %} · {{ 'at_member.modal.threads_cash_rate' | t: rate: at_member_rate_pct }}{% endif -%}
             {%- if at_member_fs_money != blank %} · {{ 'at_member.modal.free_shipping_over' | t: amount: at_member_fs_money }}{% endif -%}
           </p>
+          {%- if at_show_member_number -%}
+            <p class="at-pmodal__member-price"{% if at_member_price_text == blank %} hidden{% endif %} data-at-member-price-lead>
+              {{- 'at_member.bar.guest_member_price' | t -}}
+              <strong data-at-member-price>{{ at_member_price_text }}</strong>
+            </p>
+          {%- endif -%}
+          {%- if at_tier == 'guest' -%}
+            <div class="at-pmodal__actions">
+              {%- if customer -%}
+                {%- assign at_join_label = 'at_member.cart.drawer_join_free' | t -%}
+                {%- render 'at-join-cta', class: 'button', label: at_join_label -%}
+              {%- elsif shop.customer_accounts_enabled -%}
+                <a
+                  class="button"
+                  href="{{ routes.storefront_login_url }}"
+                  data-at-sign-in
+                  data-at-member-join-sign-in="{{ at_join_param }}"
+                  aria-haspopup="dialog"
+                >
+                  {{- 'at_member.modal.sign_in_to_join' | t -}}
+                </a>
+              {%- else -%}
+                {%- render 'at-join-cta', class: 'button', form_anchor: 'join-membership' -%}
+              {%- endif -%}
+            </div>
+          {%- endif -%}
         </div>
       </li>
 
@@ -347,15 +360,6 @@
         </li>
       {%- endif -%}
     </ul>
-
-    {%- if at_tier == 'guest' -%}
-      <div class="at-pmodal__actions">
-        {%- render 'at-join-cta', class: 'button' -%}
-        {%- unless customer -%}
-          <a class="button button-secondary" href="{{ routes.account_login_url }}">{{ 'at_member.log_in' | t }}</a>
-        {%- endunless -%}
-      </div>
-    {%- endif -%}
 
     <div class="at-pmodal__foot">
       <p>{{ 'at_member.modal.footer_note' | t }}</p>
