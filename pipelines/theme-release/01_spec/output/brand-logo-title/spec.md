@@ -16,7 +16,7 @@ The logo files were measured on the live store on 2026-12-26, across the 104 bra
 | Large enough | 94 | Usable once trimmed; the empty margin around the artwork varies a lot |
 | Too small to be sharp | 8 | Port Authority (734 styles), Sport-Tek (431), Port & Company (170), District (145), CornerStone (104), Mercer+Mettle (81), Allmade (25), A4 (24). The artwork is 48 to 196 pixels wide |
 | All white | 1 | Ei Lo (4 styles). Its tile looks empty today |
-| No logo | 1 | Shaka Wear (83 styles), which also uses the default template |
+| Has a large logo, not shown | 1 | Shaka Wear (83 styles) uses the default template, which shows no logo |
 
 ## Change
 
@@ -87,4 +87,4 @@ On an unpublished preview theme:
 ## Not in this change
 
 - **The Brands page and product pages:** they don't use the new field.
-- **Shaka Wear, Unionwear, AWDIS, Glyder and Headsweats** use the default template, so they show the text name either way.
+- **Shaka Wear, Unionwear, AWDIS, Glyder and Headsweats** use the default template, so they show the text name either way. Shaka Wear has a large logo file on record, so it could join if the owner moves it to the brand template.
