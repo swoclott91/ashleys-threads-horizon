@@ -335,7 +335,8 @@
       "wholesale": "Saving {{ percent }}% at wholesale"
     },
     "bar": {
-      "guest_lead": "Better prices on eligible blanks",
+      "guest_lead": "Member pricing",
+      "guest_join": "Join free",
       "guest_member_price": "Member price ",
       "member_next_rate": "Lower prices, {{ rate }} back in Threads Cash and up to $15 off shipping every month",
       "member_next": "Lower prices, Threads Cash and up to $15 off shipping every month",

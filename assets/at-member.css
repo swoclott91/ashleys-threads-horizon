@@ -369,7 +369,7 @@
 }
 
 /* ---------- Tier line under the price (overrides the boxed bar above) ----------
-   One quiet line for signed-in tiers. Guest membership uses its own two-line layout below. */
+   An inline tier prompt that wraps when space is limited. */
 .at-mbar {
   margin-block-start: 0.375rem;
   padding: 0;
@@ -387,13 +387,20 @@
 }
 
 .at-mbar--guest {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
+  flex-wrap: nowrap;
   column-gap: 0.625rem;
 }
 
-.at-mbar__guest-copy {
+.at-mbar--guest > .at-bulk-grid__tier-badge {
+  flex: none;
+}
+
+.at-mbar__guest-copy,
+.at-mbar__guest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.75rem;
   min-inline-size: 0;
 }
 
@@ -413,7 +420,6 @@
 .at-mbar--guest .at-mbar__guest-login {
   justify-content: center;
   min-inline-size: 2.75rem;
-  min-block-size: 2.75rem;
   white-space: nowrap;
   font-weight: 400;
 }

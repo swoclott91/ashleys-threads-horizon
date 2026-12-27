@@ -141,16 +141,10 @@
     {%- when 'guest' -%}
       {%- liquid
         assign at_guest_seal_id = at_dialog_id | append: '-member-seal'
-        assign at_guest_join_label = 'at_member.cart.drawer_join_free' | t
+        assign at_guest_join_label = 'at_member.bar.guest_join' | t
       -%}
       {%- render 'at-bulk-tier-badge', tier: 'member', badge_id: at_guest_seal_id, size: 38 -%}
       <div class="at-mbar__guest-copy">
-        {%- render 'at-join-cta',
-          label: at_guest_join_label,
-          class: 'at-mbar__link button-unstyled',
-          wrapper_class: 'at-mbar__guest-join',
-          form_anchor: 'join-membership'
-        -%}
         <button
           type="button"
           class="at-mbar__open button-unstyled"
@@ -170,16 +164,24 @@
             {{- 'icon-info.svg' | inline_asset_content -}}
           </span>
         </button>
+        <div class="at-mbar__guest-actions">
+          {%- render 'at-join-cta',
+            label: at_guest_join_label,
+            class: 'at-mbar__link button-unstyled',
+            wrapper_class: 'at-mbar__guest-join',
+            form_anchor: 'join-membership'
+          -%}
+          {%- unless customer -%}
+            <a
+              class="at-mbar__link at-mbar__guest-login"
+              href="{{ routes.account_login_url }}"
+              {% if shop.customer_accounts_enabled %}data-at-sign-in aria-haspopup="dialog"{% endif %}
+            >
+              {{- 'at_member.log_in' | t -}}
+            </a>
+          {%- endunless -%}
+        </div>
       </div>
-      {%- unless customer -%}
-        <a
-          class="at-mbar__link at-mbar__guest-login"
-          href="{{ routes.account_login_url }}"
-          {% if shop.customer_accounts_enabled %}data-at-sign-in aria-haspopup="dialog"{% endif %}
-        >
-          {{- 'at_member.log_in' | t -}}
-        </a>
-      {%- endunless -%}
     {%- when 'member' -%}
       <button
         type="button"
