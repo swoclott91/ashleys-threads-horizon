@@ -1,8 +1,10 @@
 {%- doc -%}
   AT Menu category chrome — matched to an `at-categories` link by handle.
 
-  Provides icon + featured card settings for the Products mega panel.
-  Rendered output is unused; the parent reads `block.blocks` settings.
+  Draws the featured card for that category's menu panel, between marker comments.
+  The AT Menu block captures this output and snippets/at-menu-category-card.liquid picks
+  the card out by handle: Shopify does not let a parent block read its nested blocks' settings.
+  With no featured collection it draws no card, and the panel features the category itself.
 
   @example
   Added as a nested block under Header → AT Menu.
@@ -14,6 +16,11 @@
   {{ block.shopify_attributes }}
   data-cat-handle="{{ block.settings.category_handle | escape }}"
 ></div>
+{%- if block.settings.category_handle != blank and block.settings.featured_collection != blank -%}
+  <!--at-card:{{ block.settings.category_handle | escape }}-->
+  {%- render 'at-menu-featured-collection', featured_settings: block.settings, is_active: true -%}
+  <!--/at-card-->
+{%- endif -%}
 
 {% schema %}
 {
@@ -24,7 +31,7 @@
       "type": "text",
       "id": "category_handle",
       "label": "Category handle",
-      "info": "Must match the category link handle in the categories menu (e.g. t-shirts)."
+      "info": "Must match the category link handle in the categories menu (e.g. t-shirts). The handle comes from the link title."
     },
     {
       "type": "text",
@@ -40,13 +47,14 @@
     {
       "type": "collection",
       "id": "featured_collection",
-      "label": "Featured collection"
+      "label": "Featured collection",
+      "info": "Leave blank to feature the category itself."
     },
     {
       "type": "image_picker",
       "id": "featured_image",
       "label": "Featured image",
-      "info": "Preferred. Falls back to the featured collection image."
+      "info": "Used with a featured collection. Falls back to that collection's image."
     },
     {
       "type": "text",

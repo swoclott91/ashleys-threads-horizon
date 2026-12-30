@@ -155,22 +155,50 @@
               "settings": {
                 "category_handle": "t-shirts",
                 "icon": "shirt",
-                "featured_collection": "",
+                "featured_collection": "garment-dyed-t-shirts",
+                "featured_image": "shopify://shop_images/PC099_PC26_Port_CoGuide_1.png",
                 "featured_eyebrow": "Featured Collection",
                 "featured_title": "",
-                "featured_cta_label": "Shop"
+                "featured_cta_label": "Shop garment-dyed"
               },
               "blocks": {}
             },
             "cat-sweatshirts": {
               "type": "_at-menu-category",
               "settings": {
-                "category_handle": "sweatshirts-hoodies",
+                "category_handle": "sweatshirts",
                 "icon": "shirt",
-                "featured_collection": "",
+                "featured_collection": "crewneck-sweatshirts",
+                "featured_image": "shopify://shop_images/DT6704_Cherrywood_Model_Lifestyle_FA26.jpg",
                 "featured_eyebrow": "Featured Collection",
                 "featured_title": "",
-                "featured_cta_label": "Shop"
+                "featured_cta_label": "Shop crewnecks"
+              },
+              "blocks": {}
+            },
+            "cat-hats": {
+              "type": "_at-menu-category",
+              "settings": {
+                "category_handle": "hats",
+                "icon": "",
+                "featured_collection": "trucker-hats",
+                "featured_image": "shopify://shop_images/CCST0_Crimson_Model_Lifestyle_FA26.jpg",
+                "featured_eyebrow": "Featured Collection",
+                "featured_title": "",
+                "featured_cta_label": "Shop truckers"
+              },
+              "blocks": {}
+            },
+            "cat-polos": {
+              "type": "_at-menu-category",
+              "settings": {
+                "category_handle": "polos",
+                "icon": "shirt",
+                "featured_collection": "performance-polos",
+                "featured_image": "shopify://shop_images/437W_White_Model_Lifestyle_FA26.jpg",
+                "featured_eyebrow": "Featured Collection",
+                "featured_title": "",
+                "featured_cta_label": "Shop polos"
               },
               "blocks": {}
             },
@@ -179,10 +207,76 @@
               "settings": {
                 "category_handle": "tank-tops",
                 "icon": "shirt",
-                "featured_collection": "",
+                "featured_collection": "racerback-tank-tops",
+                "featured_image": "shopify://shop_images/BC8800_athleticheather_model_front_062018_ae1c0247-e753-4009-8e8d-edc7c4455302.jpg",
                 "featured_eyebrow": "Featured Collection",
                 "featured_title": "",
-                "featured_cta_label": "Shop"
+                "featured_cta_label": "Shop racerbacks"
+              },
+              "blocks": {}
+            },
+            "cat-activewear": {
+              "type": "_at-menu-category",
+              "settings": {
+                "category_handle": "activewear",
+                "icon": "shirt",
+                "featured_collection": "performance-t-shirts",
+                "featured_image": "shopify://shop_images/LST484-LST485-LST475-LST350LS_Q226_WF_MRF_Lifestyle_Model.jpg",
+                "featured_eyebrow": "Featured Collection",
+                "featured_title": "",
+                "featured_cta_label": "Shop performance tees"
+              },
+              "blocks": {}
+            },
+            "cat-sweaters-cardigans": {
+              "type": "_at-menu-category",
+              "settings": {
+                "category_handle": "sweaters-cardigans",
+                "icon": "shirt",
+                "featured_collection": "cardigans",
+                "featured_image": "shopify://shop_images/LK825_aegeanblue_model_front_a536476d-bddd-4ff4-b8e1-0eb14001a144.jpg",
+                "featured_eyebrow": "Featured Collection",
+                "featured_title": "",
+                "featured_cta_label": "Shop cardigans"
+              },
+              "blocks": {}
+            },
+            "cat-shirts": {
+              "type": "_at-menu-category",
+              "settings": {
+                "category_handle": "shirts",
+                "icon": "shirt",
+                "featured_collection": "staff-polos-and-shirts",
+                "featured_image": "shopify://shop_images/W100_burgundy_model_front_072017_6ff4af18-d5ed-4090-80ef-3cc9f6beace4.jpg",
+                "featured_eyebrow": "Featured Collection",
+                "featured_title": "",
+                "featured_cta_label": "Shop staff apparel"
+              },
+              "blocks": {}
+            },
+            "cat-outerwear": {
+              "type": "_at-menu-category",
+              "settings": {
+                "category_handle": "outerwear",
+                "icon": "shirt",
+                "featured_collection": "jackets",
+                "featured_image": "shopify://shop_images/F180_IronGreyBlack_Model_Lifestyle_FA26.jpg",
+                "featured_eyebrow": "Featured Collection",
+                "featured_title": "",
+                "featured_cta_label": "Shop jackets"
+              },
+              "blocks": {}
+            },
+            "cat-bags": {
+              "type": "_at-menu-category",
+              "settings": {
+                "category_handle": "bags",
+                "icon": "",
+                "featured_collection": "tote-bags",
+                "featured_image": "shopify://shop_images/B300_Natural_Flat_2010_955ada29-d2bb-4d85-a867-8593afa55630.jpg",
+                "featured_eyebrow": "Featured Collection",
+                "featured_title": "",
+                "featured_cta_label": "Shop totes"
               },
               "blocks": {}
             }
@@ -190,7 +284,14 @@
           "block_order": [
             "cat-t-shirts",
             "cat-sweatshirts",
-            "cat-tank-tops"
+            "cat-hats",
+            "cat-polos",
+            "cat-tank-tops",
+            "cat-activewear",
+            "cat-sweaters-cardigans",
+            "cat-shirts",
+            "cat-outerwear",
+            "cat-bags"
           ]
         }
       },

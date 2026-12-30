@@ -41,6 +41,12 @@
   endfor
 -%}
 
+{%- comment -%}
+  Each category block draws its own featured card. Capture them here, then every panel
+  picks its card by handle (snippets/at-menu-category-card.liquid). A parent block cannot
+  read nested block settings: `block.blocks` items have no settings and type `@theme`.
+{%- endcomment -%}
+{%- capture category_cards -%}{% content_for 'blocks' %}{%- endcapture -%}
 {% case variant %}
 
   {%- comment -%} ══════════════════════════════════════════════════
@@ -88,7 +94,7 @@
               brands_linklist: brands_ll,
               brands_handle: brands_handle,
               featured_brands_linklist: featured_brands_ll,
-              category_blocks: block.blocks,
+              category_cards: category_cards,
               highlight_handle: highlight_handle,
               mobile_drawer_label: block_settings.at_mobile_drawer_label,
               block_settings: block_settings
@@ -139,9 +145,12 @@
     built-in _header-menu block.
   ══════════════════════════════════════════════════════════════════ {%- endcomment -%}
   {% else %}
-    {%- comment -%} Nested category chrome blocks — desktop only (this block is rendered 3×). {%- endcomment -%}
+    {%- comment -%} Category blocks without their cards, so the theme editor can select them. Desktop only (this block is rendered 3×). {%- endcomment -%}
     <div class="at-menu-category-blocks" hidden>
-      {% content_for 'blocks' %}
+      {%- assign category_block_parts = category_cards | split: '<!--at-card:' -%}
+      {%- for part in category_block_parts -%}
+        {{- part | split: '<!--/at-card-->' | last -}}
+      {%- endfor -%}
     </div>
 
     {% liquid
@@ -228,7 +237,8 @@
                 panel_link: panel_link,
                 categories_linklist: cats_ll,
                 brands_handle: brands_handle,
-                section: block
+                section: block,
+                category_cards: category_cards
               -%}
 
             {%- elsif is_category_panel -%}
@@ -236,7 +246,7 @@
               {%- render 'at-menu-products-category-panel',
                 panel_link: link,
                 cat_link: matched_cat_link,
-                section: block
+                category_cards: category_cards
               -%}
 
             {%- elsif link.links != blank -%}

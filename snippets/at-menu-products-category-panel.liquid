@@ -8,22 +8,15 @@
 
   @param {object} panel_link - Top-level nav link (trigger label + panel id).
   @param {object} cat_link - Matching category from at-categories.
-  @param {object} section - AT Menu block (nested `_at-menu-category` chrome).
+  @param {string} [category_cards] - Captured output of the `_at-menu-category` blocks.
 {%- enddoc -%}
 
 {%- liquid
   assign panel_id = 'at-products-panel-' | append: panel_link.handle
-  assign menu_block = section
-
-  assign featured_settings = blank
-
-  for chrome in menu_block.blocks
-    if chrome.type == '_at-menu-category' and chrome.settings.category_handle == cat_link.handle
-      assign featured_settings = chrome.settings
-      break
-    endif
-  endfor
 -%}
+{%- capture featured_card -%}
+  {%- render 'at-menu-category-card', category_cards: category_cards, handle: cat_link.handle -%}
+{%- endcapture -%}
 
 <at-brands-panel
   class="at-brands-panel at-brands-panel--products at-brands-panel--category"
@@ -59,7 +52,7 @@
         {%- render 'at-menu-products-category-body',
           cat_link: cat_link,
           is_active: true,
-          featured_settings: featured_settings,
+          featured_card: featured_card,
           class_prefix: 'at-products'
         -%}
       </div>

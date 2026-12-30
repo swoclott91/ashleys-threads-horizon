@@ -7,7 +7,7 @@
 
   @param {object} cat_link - Category link from at-categories.
   @param {boolean} [is_active] - Whether this category is currently visible.
-  @param {object} [featured_settings] - Category block settings for the optional recommendation.
+  @param {string} [featured_card] - Card drawn by the category block. Blank features the category itself.
   @param {string} [class_prefix] - BEM prefix (default at-products).
 {%- enddoc -%}
 
@@ -84,5 +84,9 @@
     </div>
   {%- endif -%}
 
-  {%- render 'at-menu-featured-collection', cat_link: cat_link, featured_settings: featured_settings, is_active: is_active, class_prefix: class_prefix -%}
+  {%- if featured_card != blank -%}
+    {{- featured_card -}}
+  {%- else -%}
+    {%- render 'at-menu-featured-collection', cat_link: cat_link, is_active: is_active, class_prefix: class_prefix -%}
+  {%- endif -%}
 </div>

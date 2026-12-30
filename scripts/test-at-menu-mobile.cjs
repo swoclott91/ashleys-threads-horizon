@@ -18,7 +18,8 @@ for (const name of ['doc', 'schema', 'stylesheet']) {
     render() { return ''; }
   });
 }
-engine.registerTag('content_for', { parse() {}, render() { return ''; } });
+// Shopify gives a parent block no settings for its nested blocks, so the fixture only exposes them through content_for.
+engine.registerTag('content_for', { parse() {}, render() { return engine.renderFile('_at-menu-category', {block: featured}); } });
 engine.registerFilter('asset_url', name => `/assets/${name}`);
 engine.registerFilter('inline_asset_content', name => read(`assets/${name}`));
 engine.registerFilter('image_url', image => image.src);
@@ -50,7 +51,7 @@ const fixtureCSS = `:root {${tokens}
 .fixture-outside {height:1800px} .fixture-tall .fixture-row {height:92px}`;
 
 async function main() {
-  const markup = await engine.renderFile('_at-menu', {variant:'mobile', block:{id:'test-menu',settings,blocks:[featured]}, linklists});
+  const markup = await engine.renderFile('_at-menu', {variant:'mobile', block:{id:'test-menu',settings,blocks:[{type:'@theme'}]}, linklists});
   const data = await engine.renderFile('at-menu-data', {section:{settings:{}},linklists});
   const css = read('assets/base.css') + stylesheet('blocks/_at-menu.liquid') + fixtureCSS;
   const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>${css}</style>
@@ -112,7 +113,7 @@ async function main() {
       if(process.env.SCREENSHOT_DIR && scenario.width===390) await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,'at-menu-category.png')});
       assert.equal(await page.locator('.at-panel__views > [data-view="cat-t-shirts"]').count(),1,'lazy category mounts below toolbar');
       assert.equal(await view('cat-t-shirts').locator('.at-products__featured-card').getAttribute('href'), featured.settings.featured_collection.url);
-      assert.equal(await view('cat-t-shirts').locator('.at-products__browse').getAttribute('href'), category.url);
+      assert.equal(await view('cat-t-shirts').locator('.at-panel__view-all').getAttribute('href'), category.url);
       for (const selector of ['.at-products__columns','.at-products__featured']) {
         const padding = await view('cat-t-shirts').locator(selector).evaluate(el=>getComputedStyle(el).paddingInlineStart);
         assert.equal(padding,gutter,'category content uses the page gutter');
