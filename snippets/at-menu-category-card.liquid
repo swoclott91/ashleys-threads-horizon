@@ -1,0 +1,18 @@
+{%- doc -%}
+  Picks one category's featured card out of the AT Menu's captured category blocks.
+  Outputs nothing when that category has no card.
+
+  @param {string} category_cards - Captured output of the `_at-menu-category` blocks.
+  @param {string} handle - Category link handle.
+
+  @example
+  {% render 'at-menu-category-card', category_cards: category_cards, handle: cat_link.handle %}
+{%- enddoc -%}
+
+{%- liquid
+  assign card_start = '<!--at-card:' | append: handle | append: '-->'
+  if category_cards contains card_start
+    assign card = category_cards | split: card_start | last | split: '<!--/at-card-->' | first
+    echo card
+  endif
+-%}

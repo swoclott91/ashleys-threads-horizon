@@ -7,7 +7,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 
 const themeRoot = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(themeRoot, file), 'utf8');
-const liquid = new Liquid({ root: ['snippets', 'sections'].map(dir => path.join(themeRoot, dir)), extname: '.liquid' });
+const liquid = new Liquid({ root: ['snippets', 'sections', 'blocks'].map(dir => path.join(themeRoot, dir)), extname: '.liquid' });
 for (const name of ['doc', 'schema', 'stylesheet']) {
   liquid.registerTag(name, {
     parse(token, tokens) { while (tokens.shift()?.name !== 'end' + name && tokens.length) {} },
@@ -62,12 +62,13 @@ const link = (title, url, links = []) => ({title, url, handle: title.toLowerCase
 
 async function main() {
   const ts = link('T-Shirts', '/collections/t-shirts', ['Style','Fit','Collar','Material','Weight'].map(name => link(name, '#', [link('Core', '/collections/core'),link('Performance', '/collections/performance')])));
-  const shirt = await liquid.renderFile('at-menu-products-category-panel', { panel_link: ts, cat_link: ts, section: { blocks: [{
-    type: '_at-menu-category',
+  const shirt = await liquid.renderFile('at-menu-products-category-panel', { panel_link: ts, cat_link: ts, category_cards: await liquid.renderFile('_at-menu-category', { block: {
     settings: { category_handle: 't-shirts', featured_collection: {title:'Heavyweight tees',url:'/collections/heavyweight'} }
-  }] } });
+  } }) });
+  assert(shirt.includes('href="/collections/heavyweight"'), 'the chosen collection is featured');
+  assert(!shirt.includes('at-card'), 'card markers stay out of the panel');
   const fallback = await liquid.renderFile('at-menu-products-category-body', {cat_link: ts});
-  assert(fallback.includes('Shop all T-Shirts'));
+  assert(fallback.includes('View all T-Shirts'));
   assert(!fallback.includes('featured-card'));
   const label = title => '<a class="at-menu__nav-link" href="#">' + title + '</a>';
   const sweatshirts = link('Sweatshirts', '/collections/sweatshirts', [link('Hoodies','/collections/hoodies')]);
@@ -211,16 +212,16 @@ async function main() {
       if (width === 1440) {
         const navBounds = await page.locator('.at-menu__nav').boundingBox();
         const panel = page.locator('#at-products-panel-t-shirts');
-        await page.getByRole('button', {name:'T-Shirts'}).hover();
+        await page.locator('.at-menu__nav').getByRole('link', {name:'T-Shirts', exact:true}).hover();
         await panel.waitFor({state:'visible'});
         const panelBounds = await panel.boundingBox();
         assert.equal(await panel.evaluate(el => getComputedStyle(el).backgroundColor), cssRgb(dropdownBackground));
-        assert.equal(await page.getByRole('button', {name:'T-Shirts'}).evaluate(el => getComputedStyle(el).color), cssRgb(darkNav ? bottomText : themeSettings.color_palette.color5));
+        assert.equal(await page.locator('.at-menu__nav').getByRole('link', {name:'T-Shirts', exact:true}).evaluate(el => getComputedStyle(el).color), cssRgb(darkNav ? bottomText : themeSettings.color_palette.color5));
         assert(closeEnough(panelBounds.y,navBounds.y+navBounds.height), 'panel starts at category row seam');
         assert(panelBounds.height < 260, 'compact dropdown height was ' + panelBounds.height);
         assert(await panel.getByRole('link', {name:'Core'}).first().isVisible());
         assert.equal(await panel.locator('.at-products__featured-card').getAttribute('href'), '/collections/heavyweight');
-        await page.getByRole('button', {name:'Sweatshirts'}).click();
+        await page.locator('.at-menu__nav').getByRole('link', {name:'Sweatshirts', exact:true}).hover();
         await page.getByRole('link', {name:'Hoodies'}).waitFor({state:'visible'});
         assert(!await panel.isVisible(), 'only one category is open');
         const defaultCard = page.locator('#at-products-panel-sweatshirts .at-products__featured-card');
