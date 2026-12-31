@@ -6,6 +6,7 @@
   - `tile` blocks, each with a collection, an icon and a label
 
   An instance renders only on its department collection and on its tiles' collections, so every department shares the default template without showing on another department's pages or anywhere else. Departments today: T-Shirts, Sweatshirts, Hats, Polos, Tank Tops, Sweaters & Cardigans, Outerwear, Bags and Activewear.
+  - **Spring Sports** (`spring-sports-apparel`): four sport tiles in the default template show on the sport pages; six in its own [guide template](../../templates/collection.spring-sports-apparel.json) show at the top of the guide. Coaches and Fans stay out of the default template so the row doesn't appear on Performance Polos or the fan tee collection. The `sport_*` art lives in [icon.liquid](../../snippets/icon.liquid).
 - **Audience chips** (Unisex, Women's, Kids, Men's):
   - Built from the collection's Search & Discovery filters `target-gender` and `age-group`, matched by label.
   - Unisex, Women's and Men's add the Adults age value. Kids takes every kids, teens, toddler, baby and month or year age value.

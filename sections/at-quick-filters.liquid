@@ -430,7 +430,8 @@
   }
   @media screen and (min-width: 750px) {
     /* Start in line with the product grid: the vertical filter sidebar takes 3 of the page's 12 columns. */
-    body:has(.facets-block-wrapper--vertical) .at-qf__inner {
+    /* Buying guides show the row at the top, far from the sidebar, so it isn't indented there. */
+    body:has(.facets-block-wrapper--vertical):not(:has(.at-guide-target)) .at-qf__inner {
       margin-inline-start: 25%;
     }
   }
@@ -753,6 +754,11 @@
             { "value": "workwear", "label": "Workwear" },
             { "value": "apron", "label": "Apron" },
             { "value": "blanket", "label": "Blanket or towel" },
+            { "value": "sport_baseball", "label": "Sport: baseball" },
+            { "value": "sport_soccer", "label": "Sport: soccer" },
+            { "value": "sport_track", "label": "Sport: track and field" },
+            { "value": "sport_lacrosse", "label": "Sport: lacrosse" },
+            { "value": "sport_fans", "label": "Sport: fans" },
             { "value": "none", "label": "No icon yet (placeholder)" }
           ],
           "default": "tee-short-sleeve"
@@ -832,6 +838,11 @@
             { "value": "workwear", "label": "Workwear" },
             { "value": "apron", "label": "Apron" },
             { "value": "blanket", "label": "Blanket or towel" },
+            { "value": "sport_baseball", "label": "Sport: baseball" },
+            { "value": "sport_soccer", "label": "Sport: soccer" },
+            { "value": "sport_track", "label": "Sport: track and field" },
+            { "value": "sport_lacrosse", "label": "Sport: lacrosse" },
+            { "value": "sport_fans", "label": "Sport: fans" },
             { "value": "none", "label": "No icon yet (placeholder)" }
           ],
           "default": "tee-short-sleeve"
