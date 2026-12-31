@@ -68,6 +68,24 @@
           },
           "blocks": {}
         },
+        "custom_dtf_transfers": {
+          "type": "_at-home-transfers",
+          "name": "Custom DTF transfers",
+          "static": true,
+          "settings": {
+            "heading": "Custom DTF transfers",
+            "description": "Upload your artwork and get ready-to-press transfers for your blanks.",
+            "link_label": "Create your transfers",
+            "link": "shopify://products/custom-dtf-transfers",
+            "link_style": "text",
+            "show_image": true,
+            "image_alt": "Printed transfer film beside a blank T-shirt on a heat press platen",
+            "background_color": "",
+            "text_color": "",
+            "padding": "standard"
+          },
+          "blocks": {}
+        },
         "pro": {
           "type": "group",
           "name": "Save More with Pro",
@@ -154,19 +172,6 @@
             "title",
             "estimate"
           ]
-        },
-        "custom_dtf_transfers": {
-          "type": "_at-home-transfers",
-          "name": "Custom DTF transfers",
-          "static": true,
-          "settings": {
-            "heading": "Custom DTF transfers",
-            "description": "Upload your artwork and get ready-to-press transfers for your blanks.",
-            "link": "shopify://products/custom-dtf-transfers",
-            "link_label": "Create your transfers",
-            "image_alt": "Printed transfer film beside a blank T-shirt on a heat press platen"
-          },
-          "blocks": {}
         },
         "membership": {
           "type": "group",
@@ -660,7 +665,7 @@
             "border_opacity": 100,
             "border_color": "",
             "border_radius": 0,
-            "link": "",
+            "link": "shopify://collections/t-shirts",
             "open_in_new_tab": false,
             "placeholder": "",
             "padding-block-start": 12,
@@ -759,7 +764,7 @@
             "border_opacity": 100,
             "border_color": "",
             "border_radius": 0,
-            "link": "",
+            "link": "shopify://collections/sweatshirts-hoodies",
             "open_in_new_tab": false,
             "placeholder": "",
             "padding-block-start": 12,
