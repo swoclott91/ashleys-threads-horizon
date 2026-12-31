@@ -47,12 +47,36 @@
         "sport_5": {
           "type": "tile",
           "settings": {
+            "collection": "golf-apparel",
+            "icon": "sport_golf",
+            "label": "Golf"
+          }
+        },
+        "sport_6": {
+          "type": "tile",
+          "settings": {
+            "collection": "running-apparel",
+            "icon": "sport_running",
+            "label": "Running"
+          }
+        },
+        "sport_7": {
+          "type": "tile",
+          "settings": {
+            "collection": "basketball-apparel",
+            "icon": "sport_basketball",
+            "label": "Basketball"
+          }
+        },
+        "sport_8": {
+          "type": "tile",
+          "settings": {
             "collection": "performance-polos",
             "icon": "sweat-quarter-zip",
             "label": "Coaches"
           }
         },
-        "sport_6": {
+        "sport_9": {
           "type": "tile",
           "settings": {
             "collection": "soft-spiritwear-tees",
@@ -67,7 +91,10 @@
         "sport_3",
         "sport_4",
         "sport_5",
-        "sport_6"
+        "sport_6",
+        "sport_7",
+        "sport_8",
+        "sport_9"
       ],
       "settings": {
         "parent_collection": "spring-sports-apparel",

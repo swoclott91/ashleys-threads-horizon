@@ -43,13 +43,40 @@
             "icon": "sport_lacrosse",
             "label": "Lacrosse"
           }
+        },
+        "sport_5": {
+          "type": "tile",
+          "settings": {
+            "collection": "golf-apparel",
+            "icon": "sport_golf",
+            "label": "Golf"
+          }
+        },
+        "sport_6": {
+          "type": "tile",
+          "settings": {
+            "collection": "running-apparel",
+            "icon": "sport_running",
+            "label": "Running"
+          }
+        },
+        "sport_7": {
+          "type": "tile",
+          "settings": {
+            "collection": "basketball-apparel",
+            "icon": "sport_basketball",
+            "label": "Basketball"
+          }
         }
       },
       "block_order": [
         "sport_1",
         "sport_2",
         "sport_3",
-        "sport_4"
+        "sport_4",
+        "sport_5",
+        "sport_6",
+        "sport_7"
       ],
       "settings": {
         "parent_collection": "spring-sports-apparel",
