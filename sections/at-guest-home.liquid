@@ -362,9 +362,11 @@
   .at-guest-home__seasonal .group-block__media-wrapper::after {
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgb(250 225 200 / .92), rgb(250 225 200 / .65) 48%, transparent 85%);
+    background: linear-gradient(180deg, rgb(250 225 200 / .92), rgb(250 225 200 / .6) 34%, transparent 58%);
     content: '';
   }
+  /* The tile's copy sits over the empty top of the photo, so keep that part in the crop. */
+  .at-guest-home__seasonal .background-image-container img { object-position: 50% 18%; }
   .at-guest-home__seasonal h2 {
     max-width: 12ch;
     margin-block: 0;
@@ -450,7 +452,7 @@
 
     .at-guest-home__grid:has(> .at-guest-home__sets) .at-guest-home__seasonal { min-height: 156px; }
     .at-guest-home__grid:has(> .at-guest-home__sets) .at-guest-home__seasonal .background-image-container img {
-      object-position: 70% 42%;
+      object-position: 50% 10%;
     }
   }
 

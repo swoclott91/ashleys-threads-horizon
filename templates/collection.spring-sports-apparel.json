@@ -196,16 +196,22 @@
                     "label": "Shop spring sports apparel by sport",
                     "label_1": "Baseball & softball",
                     "link_1": "#baseball-softball",
+                    "icon_1": "sport_baseball",
                     "label_2": "Soccer",
                     "link_2": "#soccer",
+                    "icon_2": "sport_soccer",
                     "label_3": "Track & field",
                     "link_3": "#track-field",
+                    "icon_3": "sport_track",
                     "label_4": "Lacrosse",
                     "link_4": "#lacrosse",
+                    "icon_4": "sport_lacrosse",
                     "label_5": "Coaches, golf & tennis",
                     "link_5": "#coaches-golf-tennis",
+                    "icon_5": "quarter_zip",
                     "label_6": "Fans & families",
-                    "link_6": "#fans-families"
+                    "link_6": "#fans-families",
+                    "icon_6": "sport_fans"
                   },
                   "blocks": {}
                 },
@@ -239,7 +245,7 @@
             "studio_image": {
               "type": "image",
               "settings": {
-                "image": "shopify://shop_images/ashleys-spring-sports-jersey.jpg",
+                "image": "shopify://shop_images/ashleys-spring-sports-team.jpg",
                 "link": "",
                 "image_ratio": "adapt",
                 "width": "custom",
@@ -1678,7 +1684,7 @@
                     "icon": {
                       "type": "icon",
                       "settings": {
-                        "icon": "shirt",
+                        "icon": "sport_baseball",
                         "width": 24,
                         "link_collection": "",
                         "link": "",
@@ -2696,7 +2702,7 @@
                     "icon": {
                       "type": "icon",
                       "settings": {
-                        "icon": "shirt",
+                        "icon": "sport_soccer",
                         "width": 24,
                         "link_collection": "",
                         "link": "",
@@ -3714,7 +3720,7 @@
                     "icon": {
                       "type": "icon",
                       "settings": {
-                        "icon": "shirt",
+                        "icon": "sport_track",
                         "width": 24,
                         "link_collection": "",
                         "link": "",
@@ -4732,7 +4738,7 @@
                     "icon": {
                       "type": "icon",
                       "settings": {
-                        "icon": "shirt",
+                        "icon": "sport_lacrosse",
                         "width": 24,
                         "link_collection": "",
                         "link": "",
@@ -5750,7 +5756,7 @@
                     "icon": {
                       "type": "icon",
                       "settings": {
-                        "icon": "shirt",
+                        "icon": "quarter_zip",
                         "width": 24,
                         "link_collection": "",
                         "link": "",
@@ -6768,7 +6774,7 @@
                     "icon": {
                       "type": "icon",
                       "settings": {
-                        "icon": "shirt",
+                        "icon": "sport_fans",
                         "width": 24,
                         "link_collection": "",
                         "link": "",

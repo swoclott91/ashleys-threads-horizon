@@ -13,6 +13,8 @@
     assign icon_viewbox = '0 0 20 20'
     if icon == 'fast_truck'
       assign icon_viewbox = '0 0 45 35'
+    elsif icon contains 'sport_' or icon == 'quarter_zip'
+      assign icon_viewbox = '0 0 64 64'
     endif
   -%}
   <svg
