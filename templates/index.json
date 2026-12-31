@@ -826,7 +826,7 @@
         },
         "seasonal": {
           "type": "group",
-          "name": "Holiday fleece",
+          "name": "Spring sports",
           "static": true,
           "settings": {
             "content_direction": "column",
@@ -848,7 +848,7 @@
             "background_media": "image",
             "background_color": "",
             "video_position": "cover",
-            "background_image": "shopify://shop_images/ashleys-holiday-fleece-hero.png",
+            "background_image": "shopify://shop_images/ashleys-spring-sports-jersey.jpg",
             "background_image_position": "cover",
             "custom_mobile_media": false,
             "background_media_mobile": "image",
@@ -863,7 +863,7 @@
             "border_opacity": 100,
             "border_color": "",
             "border_radius": 0,
-            "link": "",
+            "link": "shopify://collections/best-blank-apparel-for-sports-teams",
             "open_in_new_tab": false,
             "placeholder": "",
             "padding-block-start": 22,
@@ -876,7 +876,7 @@
               "type": "text",
               "name": "Seasonal label",
               "settings": {
-                "text": "<p>THE HOLIDAY EDIT</p>",
+                "text": "<p>SPRING SPORTS</p>",
                 "width": "100%",
                 "max_width": "none",
                 "alignment": "left",
@@ -902,7 +902,7 @@
               "type": "text",
               "name": "Seasonal heading",
               "settings": {
-                "text": "<h2>Made for cozy season.</h2>",
+                "text": "<h2>Get the team ready.</h2>",
                 "width": "100%",
                 "max_width": "none",
                 "alignment": "left",
@@ -928,8 +928,8 @@
               "type": "button",
               "name": "Seasonal link",
               "settings": {
-                "label": "Shop holiday fleece",
-                "link": "shopify://collections/sweatshirts-hoodies",
+                "label": "Shop team apparel",
+                "link": "shopify://collections/best-blank-apparel-for-sports-teams",
                 "open_in_new_tab": false,
                 "style_class": "button-unstyled",
                 "custom_button_background": "#103823",
