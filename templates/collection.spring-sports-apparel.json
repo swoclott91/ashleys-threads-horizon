@@ -9,6 +9,78 @@
  */
 {
   "sections": {
+    "at_quick_filters_sports": {
+      "type": "at-quick-filters",
+      "blocks": {
+        "sport_1": {
+          "type": "tile",
+          "settings": {
+            "collection": "baseball-softball-apparel",
+            "icon": "sport_baseball",
+            "label": "Baseball & Softball"
+          }
+        },
+        "sport_2": {
+          "type": "tile",
+          "settings": {
+            "collection": "soccer-apparel",
+            "icon": "sport_soccer",
+            "label": "Soccer"
+          }
+        },
+        "sport_3": {
+          "type": "tile",
+          "settings": {
+            "collection": "track-field-apparel",
+            "icon": "sport_track",
+            "label": "Track & Field"
+          }
+        },
+        "sport_4": {
+          "type": "tile",
+          "settings": {
+            "collection": "lacrosse-apparel",
+            "icon": "sport_lacrosse",
+            "label": "Lacrosse"
+          }
+        },
+        "sport_5": {
+          "type": "tile",
+          "settings": {
+            "collection": "performance-polos",
+            "icon": "sweat-quarter-zip",
+            "label": "Coaches"
+          }
+        },
+        "sport_6": {
+          "type": "tile",
+          "settings": {
+            "collection": "soft-spiritwear-tees",
+            "icon": "sport_fans",
+            "label": "Fans & Families"
+          }
+        }
+      },
+      "block_order": [
+        "sport_1",
+        "sport_2",
+        "sport_3",
+        "sport_4",
+        "sport_5",
+        "sport_6"
+      ],
+      "settings": {
+        "parent_collection": "spring-sports-apparel",
+        "all_label": "all spring sports",
+        "show_audience": false,
+        "hidden_chips": "",
+        "male_nudge": "",
+        "male_nudge_link": "Shop Unisex →",
+        "tile_style": "icon",
+        "nav_label": "Shop by sport",
+        "section_width": "page-width"
+      }
+    },
     "at_breadcrumbs": {
       "type": "at-breadcrumbs",
       "settings": {
@@ -190,31 +262,6 @@
                   },
                   "blocks": {}
                 },
-                "path_navigation": {
-                  "type": "at-guide-navigation",
-                  "settings": {
-                    "label": "Shop spring sports apparel by sport",
-                    "label_1": "Baseball & softball",
-                    "link_1": "#baseball-softball",
-                    "icon_1": "sport_baseball",
-                    "label_2": "Soccer",
-                    "link_2": "#soccer",
-                    "icon_2": "sport_soccer",
-                    "label_3": "Track & field",
-                    "link_3": "#track-field",
-                    "icon_3": "sport_track",
-                    "label_4": "Lacrosse",
-                    "link_4": "#lacrosse",
-                    "icon_4": "sport_lacrosse",
-                    "label_5": "Coaches, golf & tennis",
-                    "link_5": "#coaches-golf-tennis",
-                    "icon_5": "quarter_zip",
-                    "label_6": "Fans & families",
-                    "link_6": "#fans-families",
-                    "icon_6": "sport_fans"
-                  },
-                  "blocks": {}
-                },
                 "shop_all": {
                   "type": "button",
                   "settings": {
@@ -238,7 +285,6 @@
                 "eyebrow",
                 "title",
                 "description",
-                "path_navigation",
                 "shop_all"
               ]
             },
@@ -7904,6 +7950,7 @@
   },
   "order": [
     "at_breadcrumbs",
+    "at_quick_filters_sports",
     "intro",
     "baseball_softball",
     "soccer",

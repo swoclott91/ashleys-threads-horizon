@@ -6,15 +6,13 @@
       {% liquid
         assign label_key = 'label_' | append: forloop.index
         assign link_key = 'link_' | append: forloop.index
-        assign icon_key = 'icon_' | append: forloop.index
-        assign link_icon = block.settings[icon_key] | default: icon
         assign label = block.settings[label_key]
         assign link = block.settings[link_key]
       %}
       {% if label != blank and link != blank %}
         <li>
           <a href="{{ link | escape }}">
-            {% render 'icon-or-image', icon: link_icon, width: 18, class_name: 'at-guide-navigation__icon' %}
+            {% render 'icon-or-image', icon: icon, width: 18, class_name: 'at-guide-navigation__icon' %}
             <span>{{ label | escape }}</span>
           </a>
         </li>
@@ -634,22 +632,16 @@
     { "type": "text", "id": "label", "label": "Navigation label", "default": "Shop by priority" },
     { "type": "text", "id": "label_1", "label": "First link label" },
     { "type": "url", "id": "link_1", "label": "First link destination" },
-    { "type": "select", "id": "icon_1", "label": "First link icon", "options": [{ "value": "price_tag", "label": "t:options.price_tag" }, { "value": "cotton_ring_spun", "label": "t:options.cotton_ring_spun" }, { "value": "ruler", "label": "t:options.ruler" }, { "value": "shirt", "label": "t:options.shirt" }, { "value": "pants", "label": "t:options.pants" }, { "value": "map_pin", "label": "t:options.map_pin" }, { "value": "sport_baseball", "label": "t:options.sport_baseball" }, { "value": "sport_soccer", "label": "t:options.sport_soccer" }, { "value": "sport_track", "label": "t:options.sport_track" }, { "value": "sport_lacrosse", "label": "t:options.sport_lacrosse" }, { "value": "sport_fans", "label": "t:options.sport_fans" }, { "value": "quarter_zip", "label": "t:options.quarter_zip" }], "default": "price_tag" },
     { "type": "text", "id": "label_2", "label": "Second link label" },
     { "type": "url", "id": "link_2", "label": "Second link destination" },
-    { "type": "select", "id": "icon_2", "label": "Second link icon", "options": [{ "value": "price_tag", "label": "t:options.price_tag" }, { "value": "cotton_ring_spun", "label": "t:options.cotton_ring_spun" }, { "value": "ruler", "label": "t:options.ruler" }, { "value": "shirt", "label": "t:options.shirt" }, { "value": "pants", "label": "t:options.pants" }, { "value": "map_pin", "label": "t:options.map_pin" }, { "value": "sport_baseball", "label": "t:options.sport_baseball" }, { "value": "sport_soccer", "label": "t:options.sport_soccer" }, { "value": "sport_track", "label": "t:options.sport_track" }, { "value": "sport_lacrosse", "label": "t:options.sport_lacrosse" }, { "value": "sport_fans", "label": "t:options.sport_fans" }, { "value": "quarter_zip", "label": "t:options.quarter_zip" }], "default": "cotton_ring_spun" },
     { "type": "text", "id": "label_3", "label": "Third link label" },
     { "type": "url", "id": "link_3", "label": "Third link destination" },
-    { "type": "select", "id": "icon_3", "label": "Third link icon", "options": [{ "value": "price_tag", "label": "t:options.price_tag" }, { "value": "cotton_ring_spun", "label": "t:options.cotton_ring_spun" }, { "value": "ruler", "label": "t:options.ruler" }, { "value": "shirt", "label": "t:options.shirt" }, { "value": "pants", "label": "t:options.pants" }, { "value": "map_pin", "label": "t:options.map_pin" }, { "value": "sport_baseball", "label": "t:options.sport_baseball" }, { "value": "sport_soccer", "label": "t:options.sport_soccer" }, { "value": "sport_track", "label": "t:options.sport_track" }, { "value": "sport_lacrosse", "label": "t:options.sport_lacrosse" }, { "value": "sport_fans", "label": "t:options.sport_fans" }, { "value": "quarter_zip", "label": "t:options.quarter_zip" }], "default": "ruler" },
     { "type": "text", "id": "label_4", "label": "Fourth link label" },
     { "type": "url", "id": "link_4", "label": "Fourth link destination" },
-    { "type": "select", "id": "icon_4", "label": "Fourth link icon", "options": [{ "value": "price_tag", "label": "t:options.price_tag" }, { "value": "cotton_ring_spun", "label": "t:options.cotton_ring_spun" }, { "value": "ruler", "label": "t:options.ruler" }, { "value": "shirt", "label": "t:options.shirt" }, { "value": "pants", "label": "t:options.pants" }, { "value": "map_pin", "label": "t:options.map_pin" }, { "value": "sport_baseball", "label": "t:options.sport_baseball" }, { "value": "sport_soccer", "label": "t:options.sport_soccer" }, { "value": "sport_track", "label": "t:options.sport_track" }, { "value": "sport_lacrosse", "label": "t:options.sport_lacrosse" }, { "value": "sport_fans", "label": "t:options.sport_fans" }, { "value": "quarter_zip", "label": "t:options.quarter_zip" }], "default": "shirt" },
     { "type": "text", "id": "label_5", "label": "Fifth link label" },
     { "type": "url", "id": "link_5", "label": "Fifth link destination" },
-    { "type": "select", "id": "icon_5", "label": "Fifth link icon", "options": [{ "value": "price_tag", "label": "t:options.price_tag" }, { "value": "cotton_ring_spun", "label": "t:options.cotton_ring_spun" }, { "value": "ruler", "label": "t:options.ruler" }, { "value": "shirt", "label": "t:options.shirt" }, { "value": "pants", "label": "t:options.pants" }, { "value": "map_pin", "label": "t:options.map_pin" }, { "value": "sport_baseball", "label": "t:options.sport_baseball" }, { "value": "sport_soccer", "label": "t:options.sport_soccer" }, { "value": "sport_track", "label": "t:options.sport_track" }, { "value": "sport_lacrosse", "label": "t:options.sport_lacrosse" }, { "value": "sport_fans", "label": "t:options.sport_fans" }, { "value": "quarter_zip", "label": "t:options.quarter_zip" }], "default": "pants" },
     { "type": "text", "id": "label_6", "label": "Sixth link label" },
-    { "type": "url", "id": "link_6", "label": "Sixth link destination" },
-    { "type": "select", "id": "icon_6", "label": "Sixth link icon", "options": [{ "value": "price_tag", "label": "t:options.price_tag" }, { "value": "cotton_ring_spun", "label": "t:options.cotton_ring_spun" }, { "value": "ruler", "label": "t:options.ruler" }, { "value": "shirt", "label": "t:options.shirt" }, { "value": "pants", "label": "t:options.pants" }, { "value": "map_pin", "label": "t:options.map_pin" }, { "value": "sport_baseball", "label": "t:options.sport_baseball" }, { "value": "sport_soccer", "label": "t:options.sport_soccer" }, { "value": "sport_track", "label": "t:options.sport_track" }, { "value": "sport_lacrosse", "label": "t:options.sport_lacrosse" }, { "value": "sport_fans", "label": "t:options.sport_fans" }, { "value": "quarter_zip", "label": "t:options.quarter_zip" }], "default": "map_pin" }
+    { "type": "url", "id": "link_6", "label": "Sixth link destination" }
   ],
   "presets": [{ "name": "Buying guide navigation" }]
 }

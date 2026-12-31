@@ -9,6 +9,60 @@
  */
 {
   "sections": {
+    "at_quick_filters_sports": {
+      "type": "at-quick-filters",
+      "blocks": {
+        "sport_1": {
+          "type": "tile",
+          "settings": {
+            "collection": "baseball-softball-apparel",
+            "icon": "sport_baseball",
+            "label": "Baseball & Softball"
+          }
+        },
+        "sport_2": {
+          "type": "tile",
+          "settings": {
+            "collection": "soccer-apparel",
+            "icon": "sport_soccer",
+            "label": "Soccer"
+          }
+        },
+        "sport_3": {
+          "type": "tile",
+          "settings": {
+            "collection": "track-field-apparel",
+            "icon": "sport_track",
+            "label": "Track & Field"
+          }
+        },
+        "sport_4": {
+          "type": "tile",
+          "settings": {
+            "collection": "lacrosse-apparel",
+            "icon": "sport_lacrosse",
+            "label": "Lacrosse"
+          }
+        }
+      },
+      "block_order": [
+        "sport_1",
+        "sport_2",
+        "sport_3",
+        "sport_4"
+      ],
+      "settings": {
+        "parent_collection": "spring-sports-apparel",
+        "all_label": "all spring sports",
+        "show_audience": true,
+        "hidden_chips": "",
+        "male_nudge": "",
+        "male_nudge_link": "Shop Unisex →",
+        "tile_style": "icon",
+        "nav_label": "Shop by sport",
+        "section_width": "page-width"
+      }
+    },
     "at_collection_header": {
       "type": "at-collection-header",
       "settings": {
@@ -771,6 +825,7 @@
     "at_quick_filters_outerwear",
     "at_quick_filters_bags",
     "at_quick_filters_activewear",
+    "at_quick_filters_sports",
     "main"
   ]
 }
