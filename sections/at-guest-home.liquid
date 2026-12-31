@@ -270,6 +270,10 @@
     outline-offset: 2px;
   }
 
+  /* Let clicks on a tile's photo reach the tile's link underneath. */
+  .at-guest-home__transfers-media,
+  .at-guest-home__sets-media { pointer-events: none; }
+
   .at-guest-home__transfers {
     background: var(--at-transfers-background, var(--at-member-cream));
     color: var(--at-transfers-color, var(--at-guest-ink));
