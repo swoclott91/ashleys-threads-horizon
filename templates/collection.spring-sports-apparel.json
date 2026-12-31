@@ -2778,8 +2778,8 @@
             "shop_path": {
               "type": "button",
               "settings": {
-                "label": "Shop team jerseys",
-                "link": "shopify://collections/activewear-jerseys",
+                "label": "Shop soccer apparel",
+                "link": "shopify://collections/soccer-apparel",
                 "open_in_new_tab": false,
                 "style_class": "button-custom",
                 "custom_button_background": "rgba(0,0,0,0)",
@@ -3796,8 +3796,8 @@
             "shop_path": {
               "type": "button",
               "settings": {
-                "label": "Shop team warmups",
-                "link": "shopify://collections/team-warmup-apparel",
+                "label": "Shop track & field",
+                "link": "shopify://collections/track-field-apparel",
                 "open_in_new_tab": false,
                 "style_class": "button-custom",
                 "custom_button_background": "rgba(0,0,0,0)",
@@ -4814,8 +4814,8 @@
             "shop_path": {
               "type": "button",
               "settings": {
-                "label": "Shop athletic shorts",
-                "link": "shopify://collections/activewear-shorts",
+                "label": "Shop lacrosse apparel",
+                "link": "shopify://collections/lacrosse-apparel",
                 "open_in_new_tab": false,
                 "style_class": "button-custom",
                 "custom_button_background": "rgba(0,0,0,0)",
