@@ -509,33 +509,61 @@
   margin-block-start: -0.75rem !important;
 }
 
+/* Side by side with a hairline between, or stacked with one above each. */
+.at-team-picks__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  border-block-start: 1px solid var(--line);
+}
+
 .at-team-pick {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
-  gap: 2.5rem;
-  padding-block-start: 1.5rem;
-  border-block-start: 1px solid var(--line);
-  scroll-margin-block-start: 6rem;
+  align-content: start;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 1.75rem 2rem 0.5rem;
+  text-align: center;
+  scroll-margin-block-start: 8rem;
+}
+
+.at-team-pick + .at-team-pick {
+  border-inline-start: 1px solid var(--line);
 }
 
 .at-team-pick:focus {
   outline: none;
 }
 
+.at-team-pick__title {
+  margin: 0;
+  color: inherit;
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+.at-team-pick__specs {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.at-team-pick__why {
+  max-width: 26rem;
+  text-wrap: balance;
+}
+
 /* Real garment photo in the team color, with a line from each label to its spot. The supplier's
    garment photos share one pose per style, so --x and --y (percent of the photo) fit every color. */
 .at-team-pick__diagram {
-  --photo: 54%;
-  --side: 23%;
-
   position: relative;
+  width: 100%;
+  max-width: 34rem;
+  margin-block: 0.75rem 0.25rem;
   container-type: inline-size;
 }
 
 .at-team-pick__garment {
   display: block;
-  width: var(--photo);
+  width: 54%;
   margin-inline: auto;
 }
 
@@ -550,44 +578,41 @@
 
 .at-team-pick__features {
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
+/* From the outer edge (23% beside the photo) to the dot on it (54% wide). */
 .at-team-pick__feature {
   position: absolute;
   inset-block-start: calc(var(--y) * 1%);
   inset-inline-start: 0;
-  width: calc(var(--side) + var(--x) * 0.54%);
-  transform: translateY(-0.75rem);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: calc(23% + var(--x) * 0.54%);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: start;
+  white-space: nowrap;
+  transform: translateY(-50%);
 }
 
 .at-team-pick__feature--right {
   inset-inline: auto 0;
-  width: calc(var(--side) + (100 - var(--x)) * 0.54%);
+  flex-direction: row-reverse;
+  width: calc(23% + (100 - var(--x)) * 0.54%);
   text-align: end;
 }
 
-.at-team-pick__feature dt {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 600;
-  line-height: 1.5rem;
-  white-space: nowrap;
-}
-
-.at-team-pick__feature--right dt {
-  flex-direction: row-reverse;
-}
-
-.at-team-pick__feature dt::after {
+.at-team-pick__feature::after {
   flex: 1;
   height: 1.5px;
   background: rgb(var(--at-bulk-gold-rgb, 187 152 124));
   content: '';
 }
 
-.at-team-pick__feature dt::before {
+.at-team-pick__feature::before {
   position: absolute;
   inset-inline-end: -0.3125rem;
   width: 0.625rem;
@@ -598,91 +623,20 @@
   content: '';
 }
 
-.at-team-pick__feature--right dt::before {
+.at-team-pick__feature--right::before {
   inset-inline: -0.3125rem auto;
 }
 
-.at-team-pick__feature dd {
-  max-width: 8rem;
-  margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
-
-.at-team-pick__feature--right dd {
-  margin-inline-start: auto;
-}
-
-/* Small: labels only, on two lines. The explanations stay for screen readers. */
 @container (max-width: 30rem) {
   .at-team-pick__feature {
-    transform: translateY(-50%);
-  }
-
-  .at-team-pick__feature dt {
     gap: 0.25rem;
     font-size: 0.875rem;
-    line-height: 1.25;
     white-space: normal;
   }
 
-  .at-team-pick__feature dt > span {
+  .at-team-pick__feature > span {
     max-width: 4.75rem;
   }
-
-  .at-team-pick__feature dd {
-    position: absolute;
-    overflow: hidden;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-  }
-}
-
-.at-team-pick__worn {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.at-team-pick__worn span {
-  overflow: hidden;
-  width: 7.5rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-}
-
-.at-team-pick__worn img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  object-position: top;
-}
-
-.at-team-pick__text {
-  display: grid;
-  gap: 0.75rem;
-  justify-items: start;
-}
-
-.at-team-pick__title {
-  margin: 0;
-  color: inherit;
-  font-size: 1.375rem;
-  line-height: 1.25;
-}
-
-.at-team-pick__specs {
-  margin-block-start: -0.5rem !important;
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.at-team-pick__tip {
-  padding-inline-start: 0.75rem;
-  border-inline-start: 2px solid var(--line-strong);
-  font-size: 0.9375rem;
 }
 
 .at-team-pick__link {
@@ -691,8 +645,17 @@
 }
 
 @media screen and (max-width: 989px) {
-  .at-team-pick {
+  .at-team-picks__list {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
+  }
+
+  .at-team-pick {
+    padding-inline: 0;
+  }
+
+  .at-team-pick + .at-team-pick {
+    margin-block-start: 1rem;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--line);
   }
 }

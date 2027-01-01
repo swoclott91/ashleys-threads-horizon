@@ -35,11 +35,9 @@
           "settings": {
             "product": "sport-tek-st650-micropique-sport-wick-polo",
             "title": "Sport-Tek Micropique Polo",
-            "second_color": "White",
             "specs": "3.8 oz, 100% polyester",
-            "why": "A light polo with the collar many courses ask for. Order it in your team color and in white, and players have a fresh shirt for the next round.",
-            "features": "Tag free neck: Nothing to scratch at the collar. @ left 46 16\nWicks moisture: Helps players stay dry on warm days. @ left 35 42\nResists snags: Helps guard against pulls from bags and zippers. @ right 62 60\nSide vents: Room to move through the swing. @ right 73 88",
-            "tip": "Decorating tip: this is 100% polyester, so take extra care when screen printing."
+            "why": "A light, collared shirt for warm rounds.",
+            "features": "Tag free neck @ left 46 16\nWicks moisture @ left 35 42\nResists snags @ right 62 60\nSide vents @ right 73 88"
           }
         },
         "pick_zip": {
@@ -47,11 +45,9 @@
           "settings": {
             "product": "sport-tek-st850-sport-wick-stretch-1-4-zip-pullover",
             "title": "Sport-Tek Stretch Quarter Zip",
-            "second_color": "",
             "specs": "6.8 oz, 90% polyester, 10% spandex",
-            "why": "The layer for early tee times and breezy back nines. It goes on over the polo and gives the team a polished look from the range to the awards table.",
-            "features": "Chin guard: Keeps the zipper off the skin. @ left 47 9\nStretch knit: Moves with the swing. @ left 42 60\nRaglan sleeves: No seam across the top of the shoulder. @ right 72 17\nSoft brushed inside: Comfortable on cool mornings. @ right 62 74",
-            "tip": ""
+            "why": "The layer for early tee times and breezy back nines.",
+            "features": "Chin guard @ left 47 9\nStretch knit @ left 42 60\nRaglan sleeves @ right 72 17\nSoft brushed inside @ right 62 74"
           }
         }
       },
@@ -74,7 +70,7 @@
         "roster_help": "Copy both columns from your spreadsheet, or type one player per line. Names stay on this page.",
         "each_label": "Each player gets",
         "picks_heading": "Why we chose these",
-        "picks_intro": "Our choices for outfitting a golf team: a light polo for warm rounds and a soft layer for cool ones. Both come in all seven team colors.",
+        "picks_intro": "",
         "banner_asset": "at-golf-team-banner.webp",
         "banner_alt": "Three golfers walking a course in a green polo, a white polo and a green quarter zip"
       }

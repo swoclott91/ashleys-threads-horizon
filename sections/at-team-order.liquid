@@ -283,6 +283,7 @@
         </p>
       </div>
       {%- if s.picks_intro != blank -%}<p class="at-team-picks__intro">{{ s.picks_intro | escape }}</p>{%- endif -%}
+      <div class="at-team-picks__list">
       {%- for block in picks -%}
         {%- liquid
           assign product = block.settings.product
@@ -290,10 +291,12 @@
             continue
           endif
           assign title = block.settings.title | default: product.title
-          assign second = block.settings.second_color | strip
           assign features = block.settings.features | newline_to_br | split: '<br />'
         -%}
         <article class="at-team-pick" id="{{ uid }}-pick-{{ block.id }}" tabindex="-1" {{ block.shopify_attributes }}>
+          <h3 class="at-team-pick__title">{{ title | escape }}</h3>
+          {%- if block.settings.specs != blank -%}<p class="at-team-pick__specs">{{ block.settings.specs | escape }}</p>{%- endif -%}
+          {%- if block.settings.why != blank -%}<p class="at-team-pick__why">{{ block.settings.why | escape }}</p>{%- endif -%}
           <div class="at-team-pick__diagram">
             {%- for color in team_colors -%}
               {%- assign color_name = color | strip -%}
@@ -302,47 +305,23 @@
                 {%- render 'at-bundle-component-image', component: nil, component_product: product, width: 400, sizes: '(min-width: 990px) 300px, 54vw', prefer_garment: true, set_color: color_name, alt: photo_alt -%}
               </span>
             {%- endfor -%}
-            <dl class="at-team-pick__features">
+            <ul class="at-team-pick__features" role="list">
               {%- for feature in features -%}
                 {%- liquid
                   assign halves = feature | strip | split: ' @ '
-                  assign parts = halves[0] | split: ': '
                   assign place = halves[1] | split: ' '
-                  if parts.size != 2 or place.size != 3
+                  if place.size != 3
                     continue
                   endif
                 -%}
-                <div class="at-team-pick__feature at-team-pick__feature--{% if place[0] == 'right' %}right{% else %}left{% endif %}" style="--x: {{ place[1] | times: 1 }}; --y: {{ place[2] | times: 1 }}">
-                  <dt><span>{{ parts[0] | escape }}</span></dt>
-                  <dd>{{ parts[1] | escape }}</dd>
-                </div>
+                <li class="at-team-pick__feature{% if place[0] == 'right' %} at-team-pick__feature--right{% endif %}" style="--x: {{ place[1] | times: 1 }}; --y: {{ place[2] | times: 1 }}"><span>{{ halves[0] | escape }}</span></li>
               {%- endfor -%}
-            </dl>
+            </ul>
           </div>
-          <div class="at-team-pick__text">
-            <h3 class="at-team-pick__title">{{ title | escape }}</h3>
-            {%- if block.settings.specs != blank -%}<p class="at-team-pick__specs">{{ block.settings.specs | escape }}</p>{%- endif -%}
-            {%- if block.settings.why != blank -%}<p>{{ block.settings.why | escape }}</p>{%- endif -%}
-            {%- if block.settings.tip != blank -%}<p class="at-team-pick__tip">{{ block.settings.tip | escape }}</p>{%- endif -%}
-            <div class="at-team-pick__worn">
-              {%- for color in team_colors -%}
-                {%- assign color_name = color | strip -%}
-                {%- assign photo_alt = title | append: ' worn in ' | append: color_name -%}
-                <span data-photo="{{ color_name | escape }}" {% unless forloop.first %}hidden{% endunless %}>
-                  {%- render 'at-bundle-component-image', component: nil, component_product: product, width: 200, sizes: '150px', set_color: color_name, alt: photo_alt -%}
-                </span>
-              {%- endfor -%}
-              {%- if second != blank -%}
-                {%- assign photo_alt = title | append: ' worn in ' | append: second -%}
-                <span>
-                  {%- render 'at-bundle-component-image', component: nil, component_product: product, width: 200, sizes: '150px', set_color: second, alt: photo_alt -%}
-                </span>
-              {%- endif -%}
-            </div>
-            <a class="at-team-order__link at-team-pick__link" href="{{ product.url }}" data-product-link="{{ product.id }}">Size chart and full details<span class="visually-hidden"> for {{ title | escape }}</span></a>
-          </div>
+          <a class="at-team-order__link at-team-pick__link" href="{{ product.url }}" data-product-link="{{ product.id }}">Size chart and details<span class="visually-hidden"> for {{ title | escape }}</span></a>
         </article>
       {%- endfor -%}
+      </div>
     </div>
   {%- endif -%}
 </at-team-order>
@@ -387,11 +366,9 @@
       "settings": [
         { "type": "product", "id": "product", "label": "Product" },
         { "type": "text", "id": "title", "label": "Name" },
-        { "type": "text", "id": "second_color", "label": "Second photo color", "info": "Optional. Worn photo beside the team color." },
         { "type": "text", "id": "specs", "label": "Fabric line" },
-        { "type": "textarea", "id": "why", "label": "Why we chose it" },
-        { "type": "textarea", "id": "features", "label": "Features", "info": "One per line, as Name: what it does @ side across down. Side is left or right; across and down are the dot, as percentages of the photo. Example: Side vents: Room to move @ right 73 88" },
-        { "type": "text", "id": "tip", "label": "Decorating tip" }
+        { "type": "text", "id": "why", "label": "Why we chose it" },
+        { "type": "textarea", "id": "features", "label": "Features", "info": "One per line, as Name @ side across down. Side is left or right; across and down place the dot, as percentages of the photo. Example: Side vents @ right 73 88" }
       ]
     }
   ],
