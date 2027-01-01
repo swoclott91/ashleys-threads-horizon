@@ -1,0 +1,33 @@
+{%- comment -%}
+  AT CUSTOM: Show a product photo in the configured color, with an optional editor override.
+{%- endcomment -%}
+{%- liquid
+  assign selected_photo = photo
+  if selected_photo == blank and color != blank
+    for variant in item.variants
+      if variant.options contains color and variant.featured_media.preview_image != blank
+        assign selected_photo = variant.featured_media.preview_image
+        break
+      endif
+    endfor
+  endif
+  assign selected_photo = selected_photo | default: item.featured_image
+  assign alt_text = selected_photo.alt | default: label
+  if photo == blank and label != blank
+    assign alt_text = label
+  endif
+  assign photo_class = 'at-essentials__image'
+  assign photo_sizes = '(min-width: 1250px) 400px, (min-width: 750px) 32vw, 93vw'
+  if comparison
+    assign photo_class = photo_class | append: ' at-essentials__image--comparison'
+  endif
+-%}
+{%- if selected_photo != blank -%}
+  <div class="at-essentials__media{% if comparison %} at-essentials__media--comparison{% endif %}">
+    {{
+      selected_photo
+      | image_url: width: 840
+      | image_tag: widths: '280, 420, 560, 700, 840', sizes: photo_sizes, class: photo_class, alt: alt_text, loading: 'lazy'
+    }}
+  </div>
+{%- endif -%}
