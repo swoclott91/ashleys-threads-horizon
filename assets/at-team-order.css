@@ -454,6 +454,18 @@
   margin-block-start: 2rem;
 }
 
+.at-team-picks__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 1rem;
+}
+
+.at-team-picks__badge {
+  --badge-font-family: var(--font-body--family);
+  --badge-font-size: 0.875rem;
+}
+
 .at-team-picks__heading {
   margin: 0;
   color: inherit;
@@ -507,13 +519,6 @@
   padding: 1rem;
   object-fit: contain;
   object-position: center;
-}
-
-.at-team-order .at-team-pick__badge {
-  --badge-font-family: var(--font-body--family);
-  --badge-font-size: 0.875rem;
-
-  margin-block-end: 0.25rem;
 }
 
 .at-team-pick__text {

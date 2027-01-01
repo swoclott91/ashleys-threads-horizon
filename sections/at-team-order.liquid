@@ -8,7 +8,7 @@
   "Fill from a roster" is optional: it reads pasted names and sizes and fills the same grid
   (assets/at-team-roster-core.js). Names never leave the page.
 
-  "Pick" blocks explain the choices under the form, with the Ashley's Choice badge and photos in
+  "Pick" blocks explain the choices under the form, under one Ashley's Choice badge, with photos in
   the chosen team color. Each piece's Details link jumps to the pick for the same product.
 
   One "Piece" block per row. "Color" is either the team color or a fixed one (a white polo). Color and
@@ -262,7 +262,13 @@
 
   {%- if picks.size > 0 -%}
     <div class="at-team-picks">
-      <h2 class="at-team-picks__heading">{{ s.picks_heading | escape }}</h2>
+      <div class="at-team-picks__top">
+        <h2 class="at-team-picks__heading">{{ s.picks_heading | escape }}</h2>
+        <p class="at-team-picks__badge product-badges__badge product-badges__badge--rectangle product-badges__badge--featured">
+          <span class="product-badges__monogram" aria-hidden="true">{{ 'at-monogram.svg' | inline_asset_content }}</span>
+          <span>Ashley’s Choice</span>
+        </p>
+      </div>
       {%- if s.picks_intro != blank -%}<p class="at-team-picks__intro">{{ s.picks_intro | escape }}</p>{%- endif -%}
       {%- for block in picks -%}
         {%- liquid
@@ -298,10 +304,6 @@
             {%- endif -%}
           </div>
           <div class="at-team-pick__text">
-            <p class="at-team-pick__badge product-badges__badge product-badges__badge--rectangle product-badges__badge--featured">
-              <span class="product-badges__monogram" aria-hidden="true">{{ 'at-monogram.svg' | inline_asset_content }}</span>
-              <span>Ashley’s Choice</span>
-            </p>
             <h3 class="at-team-pick__title">{{ title | escape }}</h3>
             {%- if block.settings.specs != blank -%}<p class="at-team-pick__specs">{{ block.settings.specs | escape }}</p>{%- endif -%}
             {%- if block.settings.why != blank -%}<p>{{ block.settings.why | escape }}</p>{%- endif -%}
