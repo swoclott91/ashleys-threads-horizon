@@ -8,7 +8,10 @@
   "Fill from a roster" is optional: it reads pasted names and sizes and fills the same grid
   (assets/at-team-roster-core.js). Names never leave the page.
 
-  One block per piece. "Color" is either the team color or a fixed one (a white polo). Color and
+  "Pick" blocks explain the choices under the form, with the Ashley's Choice badge and photos in
+  the chosen team color. Each piece's Details link jumps to the pick for the same product.
+
+  One "Piece" block per row. "Color" is either the team color or a fixed one (a white polo). Color and
   Size are the options named exactly that; other products are skipped.
 {%- endcomment -%}
 {%- liquid
@@ -17,8 +20,10 @@
   assign team_colors = s.colors | split: ','
   assign sizes = s.sizes | split: ','
   assign first_color = team_colors.first | strip
+  assign pieces = section.blocks | where: 'type', 'piece'
+  assign picks = section.blocks | where: 'type', 'pick'
   assign swatch_values = nil
-  for block in section.blocks
+  for block in pieces
     if block.settings.fixed_color == blank and block.settings.product != blank
       assign swatch_values = block.settings.product.options_by_name['Color'].values
       break
@@ -37,7 +42,7 @@
       "sizes": [{% for size in sizes %}{{ size | strip | json }}{% unless forloop.last %},{% endunless %}{% endfor %}],
       "pieces": {
         {%- assign first_piece = true -%}
-        {%- for block in section.blocks -%}
+        {%- for block in pieces -%}
           {%- liquid
             assign product = block.settings.product
             if product == blank
@@ -150,7 +155,7 @@
     <ul class="at-team-order__unclear" role="list" data-roster-unclear hidden></ul>
     <fieldset class="at-team-order__each">
       <legend>{{ s.each_label | escape }}</legend>
-      {%- for block in section.blocks -%}
+      {%- for block in pieces -%}
         {%- if block.settings.product != blank -%}
           <label>
             <input type="number" inputmode="numeric" min="0" max="9" value="{{ block.settings.per_player }}" autocomplete="off" data-each="{{ block.id }}">
@@ -172,7 +177,7 @@
       {%- for size in sizes -%}<span>{{ size | strip | escape }}</span>{%- endfor -%}
       <span></span>
     </div>
-    {%- for block in section.blocks -%}
+    {%- for block in pieces -%}
       {%- liquid
         assign product = block.settings.product
         if product == blank
@@ -185,7 +190,7 @@
         assign title = block.settings.title | default: product.title
         assign piece_id = uid | append: '-' | append: block.id
       -%}
-      <div class="at-team-order__piece" role="group" aria-labelledby="{{ piece_id }}" data-piece="{{ block.id }}" {{ block.shopify_attributes }}>
+      <div class="at-team-order__piece" role="group" aria-labelledby="{{ piece_id }}" data-piece="{{ block.id }}" data-product="{{ product.id }}" {{ block.shopify_attributes }}>
         <div class="at-team-order__about">
           <div class="at-team-order__photo">
             {%- if fixed != blank -%}
@@ -202,7 +207,23 @@
           <div>
             <p class="at-team-order__name" id="{{ piece_id }}">{{ title | escape }}</p>
             <p class="at-team-order__meta"><span data-piece-color>{{ fixed | default: first_color | escape }}</span> <span data-piece-price></span></p>
-            <a class="at-team-order__details" href="{{ product.url }}" data-piece-link>Details<span class="visually-hidden"> for {{ title | escape }}</span></a>
+            {%- liquid
+              assign pick = nil
+              for candidate in picks
+                if candidate.settings.product.id == product.id
+                  assign pick = candidate
+                  break
+                endif
+              endfor
+            -%}
+            <a
+              class="at-team-order__details"
+              {% if pick != blank %}
+                href="#{{ uid }}-pick-{{ pick.id }}"
+              {% else %}
+                href="{{ product.url }}" data-product-link="{{ product.id }}"
+              {% endif %}
+            >Details<span class="visually-hidden"> for {{ title | escape }}</span></a>
           </div>
         </div>
         {%- for size in sizes -%}
@@ -238,6 +259,69 @@
     </p>
     <button type="button" class="button at-team-order__add" data-add>Add to cart</button>
   </div>
+
+  {%- if picks.size > 0 -%}
+    <div class="at-team-picks">
+      <h2 class="at-team-picks__heading">{{ s.picks_heading | escape }}</h2>
+      {%- if s.picks_intro != blank -%}<p class="at-team-picks__intro">{{ s.picks_intro | escape }}</p>{%- endif -%}
+      {%- for block in picks -%}
+        {%- liquid
+          assign product = block.settings.product
+          if product == blank
+            continue
+          endif
+          assign title = block.settings.title | default: product.title
+          assign second = block.settings.second_color | strip
+          assign features = block.settings.features | newline_to_br | split: '<br />'
+        -%}
+        <article class="at-team-pick" id="{{ uid }}-pick-{{ block.id }}" tabindex="-1" {{ block.shopify_attributes }}>
+          <div class="at-team-pick__photos">
+            {%- for color in team_colors -%}
+              {%- liquid
+                assign color_name = color | strip
+                assign photo_alt = title | append: ' in ' | append: color_name
+              -%}
+              <span data-photo="{{ color_name | escape }}" {% unless forloop.first %}hidden{% endunless %}>
+                {%- render 'at-bundle-component-image', component: nil, component_product: product, width: 400, sizes: '(min-width: 990px) 300px, 46vw', set_color: color_name, alt: photo_alt -%}
+              </span>
+              {%- if second == blank -%}
+                <span class="at-team-pick__flat" data-photo="{{ color_name | escape }}" {% unless forloop.first %}hidden{% endunless %}>
+                  {%- render 'at-bundle-component-image', component: nil, component_product: product, width: 400, sizes: '(min-width: 990px) 300px, 46vw', prefer_garment: true, set_color: color_name, alt: '' -%}
+                </span>
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if second != blank -%}
+              {%- assign photo_alt = title | append: ' in ' | append: second -%}
+              <span>
+                {%- render 'at-bundle-component-image', component: nil, component_product: product, width: 400, sizes: '(min-width: 990px) 300px, 46vw', set_color: second, alt: photo_alt -%}
+              </span>
+            {%- endif -%}
+          </div>
+          <div class="at-team-pick__text">
+            <p class="at-team-pick__badge product-badges__badge product-badges__badge--rectangle product-badges__badge--featured">
+              <span class="product-badges__monogram" aria-hidden="true">{{ 'at-monogram.svg' | inline_asset_content }}</span>
+              <span>Ashley’s Choice</span>
+            </p>
+            <h3 class="at-team-pick__title">{{ title | escape }}</h3>
+            {%- if block.settings.specs != blank -%}<p class="at-team-pick__specs">{{ block.settings.specs | escape }}</p>{%- endif -%}
+            {%- if block.settings.why != blank -%}<p>{{ block.settings.why | escape }}</p>{%- endif -%}
+            {%- if features.size > 0 -%}
+              <dl class="at-team-pick__features">
+                {%- for feature in features -%}
+                  {%- assign parts = feature | strip | split: ': ' -%}
+                  {%- if parts.size == 2 -%}
+                    <div><dt>{{ parts[0] | escape }}</dt><dd>{{ parts[1] | escape }}</dd></div>
+                  {%- endif -%}
+                {%- endfor -%}
+              </dl>
+            {%- endif -%}
+            {%- if block.settings.tip != blank -%}<p class="at-team-pick__tip">{{ block.settings.tip | escape }}</p>{%- endif -%}
+            <a class="at-team-order__link at-team-pick__link" href="{{ product.url }}" data-product-link="{{ product.id }}">Size chart and full details<span class="visually-hidden"> for {{ title | escape }}</span></a>
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
 </at-team-order>
 
 {% schema %}
@@ -255,7 +339,10 @@
     { "type": "text", "id": "roster_button", "label": "Button", "default": "Have a roster? Fill from a list" },
     { "type": "text", "id": "roster_heading", "label": "Heading", "default": "Paste names and sizes" },
     { "type": "textarea", "id": "roster_help", "label": "Help", "default": "Copy both columns from your spreadsheet, or type one player per line. Names stay on this page." },
-    { "type": "text", "id": "each_label", "label": "Pieces label", "default": "Each player gets" }
+    { "type": "text", "id": "each_label", "label": "Pieces label", "default": "Each player gets" },
+    { "type": "header", "content": "Picks" },
+    { "type": "text", "id": "picks_heading", "label": "Heading", "default": "Why we chose these" },
+    { "type": "textarea", "id": "picks_intro", "label": "Intro" }
   ],
   "blocks": [
     {
@@ -267,9 +354,22 @@
         { "type": "text", "id": "fixed_color", "label": "Fixed color", "info": "Blank: the team color." },
         { "type": "range", "id": "per_player", "label": "Suggested per player", "min": 0, "max": 5, "step": 1, "default": 1 }
       ]
+    },
+    {
+      "type": "pick",
+      "name": "Pick explained",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "text", "id": "title", "label": "Name" },
+        { "type": "text", "id": "second_color", "label": "Second photo color", "info": "Blank: the garment alone, in the team color." },
+        { "type": "text", "id": "specs", "label": "Fabric line" },
+        { "type": "textarea", "id": "why", "label": "Why we chose it" },
+        { "type": "textarea", "id": "features", "label": "Features", "info": "One per line, as Name: what it does." },
+        { "type": "text", "id": "tip", "label": "Decorating tip" }
+      ]
     }
   ],
-  "max_blocks": 8,
+  "max_blocks": 16,
   "presets": [{ "name": "AT Team order" }]
 }
 {% endschema %}

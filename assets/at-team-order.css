@@ -446,3 +446,127 @@
     display: none;
   }
 }
+
+/* Why we chose these: one row per garment, photos beside the facts. */
+.at-team-picks {
+  display: grid;
+  gap: 1.5rem;
+  margin-block-start: 2rem;
+}
+
+.at-team-picks__heading {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+  line-height: 1.2;
+}
+
+.at-team-picks__intro {
+  max-width: 42rem;
+  margin-block-start: -0.75rem !important;
+}
+
+.at-team-pick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 2.5rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--line);
+  scroll-margin-block-start: 6rem;
+}
+
+.at-team-pick:focus {
+  outline: none;
+}
+
+.at-team-pick__photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.at-team-pick__photos span[data-photo],
+.at-team-pick__photos > span:last-child {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.at-team-pick__photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: top;
+}
+
+.at-team-pick__flat img {
+  padding: 1rem;
+  object-fit: contain;
+  object-position: center;
+}
+
+.at-team-order .at-team-pick__badge {
+  --badge-font-family: var(--font-body--family);
+  --badge-font-size: 0.875rem;
+
+  margin-block-end: 0.25rem;
+}
+
+.at-team-pick__text {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.at-team-pick__title {
+  margin: 0;
+  color: inherit;
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+.at-team-pick__specs {
+  margin-block-start: -0.5rem !important;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.at-team-pick__features {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem 1.5rem;
+  width: 100%;
+  margin: 0.25rem 0;
+}
+
+.at-team-pick__features dt {
+  font-weight: 600;
+}
+
+.at-team-pick__features dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.at-team-pick__tip {
+  padding-inline-start: 0.75rem;
+  border-inline-start: 2px solid var(--line-strong);
+  font-size: 0.9375rem;
+}
+
+.at-team-pick__link {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media screen and (max-width: 989px) {
+  .at-team-pick {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+}

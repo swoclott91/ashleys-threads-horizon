@@ -29,9 +29,39 @@
             "fixed_color": "",
             "per_player": 1
           }
+        },
+        "pick_polo": {
+          "type": "pick",
+          "settings": {
+            "product": "sport-tek-st650-micropique-sport-wick-polo",
+            "title": "Sport-Tek Micropique Polo",
+            "second_color": "White",
+            "specs": "3.8 oz, 100% polyester",
+            "why": "A light polo with the collar many courses ask for. Order it in your team color and in white, and players have a fresh shirt for the next round.",
+            "features": "Wicks moisture: Helps players stay dry on warm days.\nResists snags: Helps guard against pulls from bags and zippers.\nSide vents: A little more room to move through the swing.\nTag free neck: Nothing to scratch, and a clean spot for your own label.",
+            "tip": "Decorating tip: this is 100% polyester, so take extra care when screen printing."
+          }
+        },
+        "pick_zip": {
+          "type": "pick",
+          "settings": {
+            "product": "sport-tek-st850-sport-wick-stretch-1-4-zip-pullover",
+            "title": "Sport-Tek Stretch Quarter Zip",
+            "second_color": "",
+            "specs": "6.8 oz, 90% polyester, 10% spandex",
+            "why": "The layer for early tee times and breezy back nines. It goes on over the polo and gives the team a polished look from the range to the awards table.",
+            "features": "Stretch knit: Moves with the swing instead of pulling against it.\nSoft brushed inside: Comfortable on cool mornings.\nRaglan sleeves: No seam across the top of the shoulder.\nChin guard: Keeps the zipper off the skin when it is zipped up.",
+            "tip": ""
+          }
         }
       },
-      "block_order": ["team_polo", "white_polo", "quarter_zip"],
+      "block_order": [
+        "team_polo",
+        "white_polo",
+        "quarter_zip",
+        "pick_polo",
+        "pick_zip"
+      ],
       "settings": {
         "heading": "Golf team order",
         "intro": "Blank polos and quarter zips for high school and adult teams, ready to decorate. Choose the pieces you need and add every size at once. Men's sizes.",
@@ -42,10 +72,13 @@
         "roster_button": "Have a roster? Fill from a list",
         "roster_heading": "Paste names and sizes",
         "roster_help": "Copy both columns from your spreadsheet, or type one player per line. Names stay on this page.",
-        "each_label": "Each player gets"
+        "each_label": "Each player gets",
+        "picks_heading": "Why we chose these",
+        "picks_intro": "Our choices for outfitting a golf team: a light polo for warm rounds and a soft layer for cool ones. Both come in all seven team colors."
       }
     }
   },
-  "order": ["team_order"]
+  "order": [
+    "team_order"
+  ]
 }
-

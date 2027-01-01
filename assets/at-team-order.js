@@ -139,9 +139,13 @@ class AtTeamOrder extends HTMLElement {
       element.querySelector('[data-piece-color]').textContent = pieceColor;
       element.querySelector('[data-piece-price]').textContent = Number.isFinite(base) ? `${this.#money(base)} each` : 'not available';
       element.querySelector('[data-piece-total]').textContent = pieceCount ? `${pieceCount} for ${this.#money(pieceTotal)}` : '';
-      const link = element.querySelector('[data-piece-link]');
+      // Product page links open on the team color.
       const first = cells.map(({ size }) => this.#variant(id, size)).find(Boolean);
-      if (first) link.search = `?variant=${first.id}`;
+      if (first && !piece.fixedColor) {
+        for (const link of this.querySelectorAll(`[data-product-link="${element.dataset.product}"]`)) {
+          link.search = `?variant=${first.id}`;
+        }
+      }
       count += pieceCount;
       total += pieceTotal;
     }
