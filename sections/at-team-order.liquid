@@ -1,0 +1,275 @@
+{%- comment -%}
+  Ashley's Threads team order: one color, a few chosen pieces, every size in one grid.
+
+  For the person ordering for a team (coach, athletic director, parent). They pick the team color
+  once, type how many of each size, and add it all at once. Pieces are normal products at normal
+  prices, so any mix is fine and nothing is required.
+
+  "Fill from a roster" is optional: it reads pasted names and sizes and fills the same grid
+  (assets/at-team-roster-core.js). Names never leave the page.
+
+  One block per piece. "Color" is either the team color or a fixed one (a white polo). Color and
+  Size are the options named exactly that; other products are skipped.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign uid = 'AtTeamOrder-' | append: section.id
+  assign team_colors = s.colors | split: ','
+  assign sizes = s.sizes | split: ','
+  assign first_color = team_colors.first | strip
+  assign swatch_values = nil
+  for block in section.blocks
+    if block.settings.fixed_color == blank and block.settings.product != blank
+      assign swatch_values = block.settings.product.options_by_name['Color'].values
+      break
+    endif
+  endfor
+-%}
+{{ 'at-team-order.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'at-team-order.js' | asset_url }}" type="module"></script>
+
+<at-team-order id="{{ uid }}" class="at-team-order" style="--at-team-sizes: {{ sizes.size }}">
+  {%- capture escaped_lt -%}\u003c{%- endcapture -%}
+  {%- capture config -%}
+    {
+      "currency": {{ cart.currency.iso_code | json }},
+      "moneyFormat": {{ shop.money_format | json }},
+      "sizes": [{% for size in sizes %}{{ size | strip | json }}{% unless forloop.last %},{% endunless %}{% endfor %}],
+      "pieces": {
+        {%- assign first_piece = true -%}
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign product = block.settings.product
+            if product == blank
+              continue
+            endif
+            assign fixed = block.settings.fixed_color | strip
+            unless product.options[0] == 'Color' and product.options[1] == 'Size' and product.options.size == 2
+              continue
+            endunless
+          -%}
+          {%- unless first_piece -%},{%- endunless -%}{%- assign first_piece = false -%}
+          {{ block.id | json }}: {
+            "title": {{ block.settings.title | default: product.title | json }},
+            "fixedColor": {% if fixed != blank %}{{ fixed | json }}{% else %}null{% endif %},
+            "variants": [
+              {%- assign first_variant = true -%}
+              {%- for variant in product.variants -%}
+                {%- liquid
+                  assign wanted = false
+                  if fixed != blank
+                    if variant.option1 == fixed
+                      assign wanted = true
+                    endif
+                  else
+                    for color in team_colors
+                      assign color_name = color | strip
+                      if color_name == variant.option1
+                        assign wanted = true
+                        break
+                      endif
+                    endfor
+                  endif
+                  assign limited = false
+                  if variant.inventory_management != blank and variant.inventory_policy == 'deny'
+                    assign limited = true
+                  endif
+                -%}
+                {%- if wanted -%}
+                  {%- unless first_variant -%},{%- endunless -%}{%- assign first_variant = false -%}
+                  {"id":{{ variant.id | append: '' | json }},"color":{{ variant.option1 | json }},"size":{{ variant.option2 | json }},"price":{{ variant.price }},"available":{{ variant.available }},"stock":{% if limited %}{{ variant.inventory_quantity }}{% else %}null{% endif %}}
+                {%- endif -%}
+              {%- endfor -%}
+            ]
+          }
+        {%- endfor -%}
+      }
+    }
+  {%- endcapture -%}
+  <script type="application/json" data-config>{{ config | replace: '<', escaped_lt }}</script>
+
+  <header class="at-team-order__header">
+    <h1 class="at-team-order__title">{{ s.heading | escape }}</h1>
+    {%- if s.intro != blank -%}<p class="at-team-order__intro">{{ s.intro | escape }}</p>{%- endif -%}
+  </header>
+
+  <fieldset class="at-team-order__colors">
+    <legend class="at-team-order__label">{{ s.color_label | escape }} <span data-color-name>{{ first_color | escape }}</span></legend>
+    <div class="at-team-order__swatches">
+      {%- for color in team_colors -%}
+        {%- assign color_name = color | strip -%}
+        {%- assign swatch = nil -%}
+        {%- for value in swatch_values -%}
+          {%- if value.name == color_name -%}{%- assign swatch = value.swatch -%}{%- break -%}{%- endif -%}
+        {%- endfor -%}
+        <label class="at-team-order__swatch" title="{{ color_name | escape }}">
+          <input
+            type="radio"
+            name="{{ uid }}-color"
+            value="{{ color_name | escape }}"
+            aria-label="{{ color_name | escape }}"
+            autocomplete="off"
+            {% if forloop.first %}checked{% endif %}
+          >
+          {% render 'swatch', swatch: swatch, mode: 'unscaled' %}
+        </label>
+      {%- endfor -%}
+    </div>
+  </fieldset>
+
+  <div class="at-team-order__bar">
+    <p class="at-team-order__label" id="{{ uid }}-grid">{{ s.grid_label | escape }}</p>
+    <button
+      type="button"
+      class="at-team-order__link"
+      aria-expanded="false"
+      aria-controls="{{ uid }}-roster"
+      data-roster-toggle
+    >
+      {{- s.roster_button | escape -}}
+    </button>
+  </div>
+
+  <div class="at-team-order__roster" id="{{ uid }}-roster" data-roster hidden>
+    <label class="at-team-order__label" for="{{ uid }}-list">{{ s.roster_heading | escape }}</label>
+    <p id="{{ uid }}-help">{{ s.roster_help | escape }}</p>
+    <textarea
+      id="{{ uid }}-list"
+      class="at-team-order__list"
+      rows="6"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      data-clarity-mask="true"
+      data-hj-suppress
+      aria-describedby="{{ uid }}-help"
+      placeholder="Jordan Lee&#9;M&#10;Sam Rivera&#9;L&#10;Alex Kim&#9;XL"
+      data-roster-input
+    ></textarea>
+    <p role="status" class="at-team-order__status" data-roster-status></p>
+    <ul class="at-team-order__unclear" role="list" data-roster-unclear hidden></ul>
+    <fieldset class="at-team-order__each">
+      <legend>{{ s.each_label | escape }}</legend>
+      {%- for block in section.blocks -%}
+        {%- if block.settings.product != blank -%}
+          <label>
+            <input type="number" inputmode="numeric" min="0" max="9" value="{{ block.settings.per_player }}" autocomplete="off" data-each="{{ block.id }}">
+            {{ block.settings.title | default: block.settings.product.title | escape }}
+          </label>
+        {%- endif -%}
+      {%- endfor -%}
+    </fieldset>
+    <div class="at-team-order__roster-actions">
+      <button type="button" class="button button-secondary" data-roster-fill>Fill in the sizes</button>
+      <button type="button" class="at-team-order__link" data-roster-cancel>Cancel</button>
+    </div>
+    <p role="alert" class="at-team-order__error" data-roster-error></p>
+  </div>
+
+  <div class="at-team-order__grid" role="group" aria-labelledby="{{ uid }}-grid">
+    <div class="at-team-order__sizes" aria-hidden="true">
+      <span></span>
+      {%- for size in sizes -%}<span>{{ size | strip | escape }}</span>{%- endfor -%}
+      <span></span>
+    </div>
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign product = block.settings.product
+        if product == blank
+          continue
+        endif
+        unless product.options[0] == 'Color' and product.options[1] == 'Size' and product.options.size == 2
+          continue
+        endunless
+        assign fixed = block.settings.fixed_color | strip
+        assign title = block.settings.title | default: product.title
+        assign piece_id = uid | append: '-' | append: block.id
+      -%}
+      <div class="at-team-order__piece" role="group" aria-labelledby="{{ piece_id }}" data-piece="{{ block.id }}" {{ block.shopify_attributes }}>
+        <div class="at-team-order__about">
+          <div class="at-team-order__photo">
+            {%- if fixed != blank -%}
+              {% render 'at-bundle-component-image', component: nil, component_product: product, width: 120, sizes: '96px', prefer_garment: true, set_color: fixed, alt: '' %}
+            {%- else -%}
+              {%- for color in team_colors -%}
+                {%- assign color_name = color | strip -%}
+                <span data-photo="{{ color_name | escape }}" {% unless forloop.first %}hidden{% endunless %}>
+                  {%- render 'at-bundle-component-image', component: nil, component_product: product, width: 120, sizes: '96px', prefer_garment: true, set_color: color_name, alt: '' -%}
+                </span>
+              {%- endfor -%}
+            {%- endif -%}
+          </div>
+          <div>
+            <p class="at-team-order__name" id="{{ piece_id }}">{{ title | escape }}</p>
+            <p class="at-team-order__meta"><span data-piece-color>{{ fixed | default: first_color | escape }}</span> <span data-piece-price></span></p>
+            <a class="at-team-order__details" href="{{ product.url }}" data-piece-link>Details<span class="visually-hidden"> for {{ title | escape }}</span></a>
+          </div>
+        </div>
+        {%- for size in sizes -%}
+          {%- assign size_name = size | strip -%}
+          <div class="at-team-order__cell" data-cell="{{ size_name | escape }}">
+            <label for="{{ piece_id }}-{{ forloop.index }}"><span class="visually-hidden">{{ title | escape }}, size </span>{{ size_name | escape }}</label>
+            <input
+              id="{{ piece_id }}-{{ forloop.index }}"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              max="999"
+              step="1"
+              placeholder="0"
+              autocomplete="off"
+              aria-describedby="{{ piece_id }}-{{ forloop.index }}-note"
+            >
+            <span class="at-team-order__note" id="{{ piece_id }}-{{ forloop.index }}-note" data-note></span>
+          </div>
+        {%- endfor -%}
+        <p class="at-team-order__subtotal" data-piece-total></p>
+      </div>
+    {%- endfor -%}
+  </div>
+
+  <button type="button" class="at-team-order__link at-team-order__copy" data-copy hidden></button>
+
+  <div class="at-team-order__footer">
+    <p role="status" class="at-team-order__status at-team-order__message" data-message></p>
+    <p role="status" class="at-team-order__summary">
+      <span data-count>0 pieces</span>
+      <strong data-total></strong>
+    </p>
+    <button type="button" class="button at-team-order__add" data-add>Add to cart</button>
+  </div>
+</at-team-order>
+
+{% schema %}
+{
+  "name": "AT Team order",
+  "class": "section-wrapper",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Team order" },
+    { "type": "textarea", "id": "intro", "label": "Intro" },
+    { "type": "text", "id": "colors", "label": "Team colors", "info": "Exact color names, separated by commas." },
+    { "type": "text", "id": "sizes", "label": "Sizes", "default": "XS,S,M,L,XL,2XL,3XL,4XL", "info": "Exact size names, separated by commas." },
+    { "type": "text", "id": "color_label", "label": "Color label", "default": "Team color" },
+    { "type": "text", "id": "grid_label", "label": "Grid label", "default": "How many of each size?" },
+    { "type": "header", "content": "Roster" },
+    { "type": "text", "id": "roster_button", "label": "Button", "default": "Have a roster? Fill from a list" },
+    { "type": "text", "id": "roster_heading", "label": "Heading", "default": "Paste names and sizes" },
+    { "type": "textarea", "id": "roster_help", "label": "Help", "default": "Copy both columns from your spreadsheet, or type one player per line. Names stay on this page." },
+    { "type": "text", "id": "each_label", "label": "Pieces label", "default": "Each player gets" }
+  ],
+  "blocks": [
+    {
+      "type": "piece",
+      "name": "Piece",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "text", "id": "title", "label": "Name" },
+        { "type": "text", "id": "fixed_color", "label": "Fixed color", "info": "Blank: the team color." },
+        { "type": "range", "id": "per_player", "label": "Suggested per player", "min": 0, "max": 5, "step": 1, "default": 1 }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [{ "name": "AT Team order" }]
+}
+{% endschema %}

@@ -1,0 +1,348 @@
+/**
+ * Team order page (sections/at-team-order.liquid): one color, a few pieces, every size in a grid.
+ * The grid is the order. The optional roster only fills it in. Names stay in the page: only
+ * variant IDs and quantities are sent, and only the numbers are kept for the visit.
+ */
+import { formatMoney } from '@theme/money-formatting';
+import { CartLinesUpdateEvent } from '@shopify/events';
+import { postBulkCartItems } from '@theme/at-bulk-transport';
+import { parseRoster, countSizes } from '@theme/at-team-roster-core';
+
+const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+const whole = (input) => Math.min(999, Math.max(0, Math.floor(Number(input.value)) || 0));
+
+class AtTeamOrder extends HTMLElement {
+  #controller = null;
+  #adding = false;
+  #roster = { kind: 'players', rows: [] };
+  #picks = new Map();
+  #cells = [];
+  #order = { items: [], pieces: 0, problems: [] };
+
+  connectedCallback() {
+    this.#controller?.abort();
+    this.#controller = new AbortController();
+    const { signal } = this.#controller;
+    const on = (target, type, handler) => target.addEventListener(type, handler, { signal });
+    this.config = JSON.parse(this.querySelector('[data-config]').textContent);
+    this.#cells = [...this.querySelectorAll('[data-cell]')].map((cell) => ({
+      size: cell.dataset.cell,
+      piece: cell.closest('[data-piece]').dataset.piece,
+      input: cell.querySelector('input'),
+      note: cell.querySelector('[data-note]'),
+      cell,
+    }));
+    for (const { input } of this.#cells) on(input, 'input', () => this.#changed());
+    for (const radio of this.#radios) on(radio, 'change', () => this.#changed());
+    on(this.#part('copy'), 'click', () => this.#copySizes());
+    on(this.#part('add'), 'click', () => this.#submit());
+    on(this.#part('roster-toggle'), 'click', () => this.#openRoster(this.#part('roster').hidden));
+    on(this.#part('roster-cancel'), 'click', () => this.#openRoster(false));
+    on(this.#part('roster-input'), 'input', () => this.#readRoster());
+    on(this.#part('roster-fill'), 'click', () => this.#fill());
+    on(this.#part('roster-unclear'), 'change', ({ target }) => {
+      if (target.value) this.#picks.set(target.dataset.rowKey, target.value);
+      else this.#picks.delete(target.dataset.rowKey);
+      this.#rosterStatus();
+    });
+    this.#restore();
+    this.#update();
+  }
+
+  disconnectedCallback() {
+    this.#controller?.abort();
+  }
+
+  get #radios() {
+    return [...this.querySelectorAll('.at-team-order__swatch input')];
+  }
+
+  get #color() {
+    return this.#radios.find((radio) => radio.checked)?.value ?? this.#radios[0]?.value;
+  }
+
+  #part(name) {
+    return this.querySelector(`[data-${name}]`);
+  }
+
+  #money(cents) {
+    return formatMoney(cents, this.config.moneyFormat, this.config.currency);
+  }
+
+  #variant(piece, size) {
+    const { fixedColor, variants } = this.config.pieces[piece];
+    const color = fixedColor ?? this.#color;
+    return variants.find((variant) => variant.color === color && variant.size === size);
+  }
+
+  #changed() {
+    this.#say('');
+    this.#update();
+    this.#save();
+  }
+
+  #update() {
+    const color = this.#color;
+    this.#part('color-name').textContent = color;
+    for (const photo of this.querySelectorAll('[data-photo]')) photo.hidden = photo.dataset.photo !== color;
+
+    const items = new Map();
+    const problems = [];
+    const filled = new Set();
+    let count = 0;
+    let total = 0;
+    for (const element of this.querySelectorAll('[data-piece]')) {
+      const id = element.dataset.piece;
+      const piece = this.config.pieces[id];
+      const cells = this.#cells.filter((cell) => cell.piece === id);
+      const pieceColor = piece.fixedColor ?? color;
+      const prices = cells.map(({ size }) => this.#variant(id, size)?.price).filter(Number.isFinite);
+      const base = Math.min(...prices);
+      let pieceCount = 0;
+      let pieceTotal = 0;
+      for (const { size, input, note, cell } of cells) {
+        const variant = this.#variant(id, size);
+        const quantity = whole(input);
+        const stock = variant?.stock ?? Infinity;
+        const sellable = Boolean(variant?.available);
+        let text = '';
+        let wrong = false;
+        if (!sellable) {
+          text = variant ? 'Sold out' : 'Not made';
+          wrong = quantity > 0;
+        } else if (quantity > stock) {
+          text = `${stock} left`;
+          wrong = true;
+        } else if (stock < 25) text = `${stock} left`;
+        else if (variant.price !== base) text = this.#money(variant.price);
+        if (wrong) {
+          const name = piece.fixedColor ? piece.title : `${pieceColor} ${piece.title.toLowerCase()}`;
+          problems.push({
+            input,
+            text: !variant ? `${name} isn't made in ${size}`
+              : sellable ? `${name} has only ${stock} left in ${size}` : `${name} is sold out in ${size}`,
+          });
+        }
+        // A box with a number in it stays open, so the coach can clear it.
+        input.disabled = !sellable && quantity === 0;
+        input.setAttribute('aria-invalid', String(wrong));
+        cell.classList.toggle('at-team-order__cell--wrong', wrong);
+        cell.classList.toggle('at-team-order__cell--filled', quantity > 0);
+        note.textContent = text;
+        if (!quantity) continue;
+        filled.add(id);
+        if (!sellable) continue;
+        pieceCount += quantity;
+        pieceTotal += quantity * variant.price;
+        items.set(variant.id, (items.get(variant.id) ?? 0) + quantity);
+      }
+      element.querySelector('[data-piece-color]').textContent = pieceColor;
+      element.querySelector('[data-piece-price]').textContent = Number.isFinite(base) ? `${this.#money(base)} each` : 'not available';
+      element.querySelector('[data-piece-total]').textContent = pieceCount ? `${pieceCount} for ${this.#money(pieceTotal)}` : '';
+      const link = element.querySelector('[data-piece-link]');
+      const first = cells.map(({ size }) => this.#variant(id, size)).find(Boolean);
+      if (first) link.search = `?variant=${first.id}`;
+      count += pieceCount;
+      total += pieceTotal;
+    }
+    this.#order = { items: [...items].map(([id, quantity]) => ({ id, quantity })), count, problems };
+    this.#part('count').textContent = plural(count, 'piece');
+    this.#part('total').textContent = this.#money(total);
+    this.#label();
+
+    // One piece filled in: offer its sizes for the others.
+    const copy = this.#part('copy');
+    const [only] = filled;
+    copy.hidden = filled.size !== 1 || Object.keys(this.config.pieces).length < 2;
+    if (!copy.hidden) {
+      copy.dataset.from = only;
+      copy.textContent = 'Use the same sizes for every piece';
+    }
+  }
+
+  #label() {
+    this.#part('add').textContent = this.#adding ? 'Adding to cart'
+      : this.#order.count ? `Add ${plural(this.#order.count, 'piece')} to cart` : 'Add to cart';
+  }
+
+  #say(text, isError = false) {
+    const message = this.#part('message');
+    message.textContent = text;
+    message.classList.toggle('at-team-order__error', isError);
+  }
+
+  #copySizes() {
+    const { from } = this.#part('copy').dataset;
+    const source = this.#cells.filter(({ piece }) => piece === from);
+    for (const { piece, size, input } of this.#cells) {
+      if (piece !== from) input.value = source.find((cell) => cell.size === size).input.value;
+    }
+    const last = this.#cells.find(({ piece }) => piece !== from).input;
+    this.#changed();
+    this.#say('Sizes copied to every piece.');
+    last.focus();
+  }
+
+  /* The numbers and color last for the visit, so looking at a product doesn't lose them. */
+  get #key() {
+    return `at-team-order:${window.location.pathname}`;
+  }
+
+  #save() {
+    const quantities = Object.fromEntries(this.#cells.filter(({ input }) => whole(input))
+      .map(({ piece, size, input }) => [`${piece}|${size}`, whole(input)]));
+    try {
+      sessionStorage.setItem(this.#key, JSON.stringify({ color: this.#color, quantities }));
+    } catch { /* Storage is off: the page still works. */ }
+  }
+
+  #restore() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(this.#key));
+      if (!saved) return;
+      const radio = this.#radios.find(({ value }) => value === saved.color);
+      if (radio) radio.checked = true;
+      for (const { piece, size, input } of this.#cells) input.value = saved.quantities[`${piece}|${size}`] ?? '';
+    } catch { /* Nothing usable was saved. */ }
+  }
+
+  #openRoster(open) {
+    this.#part('roster').hidden = !open;
+    this.#part('roster-toggle').setAttribute('aria-expanded', String(open));
+    this.#part('roster-error').textContent = '';
+    (open ? this.#part('roster-input') : this.#part('roster-toggle')).focus();
+  }
+
+  #readRoster() {
+    this.#roster = parseRoster(this.#part('roster-input').value, this.config.sizes);
+    const unclear = this.#roster.rows.filter(({ size }) => !size);
+    const keys = new Set(unclear.map(({ key }) => key));
+    for (const key of this.#picks.keys()) if (!keys.has(key)) this.#picks.delete(key);
+    const list = this.#part('roster-unclear');
+    list.hidden = !unclear.length;
+    list.replaceChildren(...unclear.map((row, index) => {
+      const item = document.createElement('li');
+      const label = document.createElement('label');
+      const note = document.createElement('small');
+      const select = document.createElement('select');
+      select.id = `${this.id}-pick-${index}`;
+      select.dataset.rowKey = row.key;
+      for (const size of ['', ...this.config.sizes]) select.add(new Option(size || 'Pick a size', size));
+      select.value = this.#picks.get(row.key) ?? '';
+      label.htmlFor = select.id;
+      label.textContent = row.name;
+      note.textContent = row.raw ? `Your list says "${row.raw}"` : 'No size found';
+      label.append(note);
+      item.append(label, select);
+      return item;
+    }));
+    this.#rosterStatus();
+  }
+
+  #rosterStatus() {
+    const { kind, rows } = this.#roster;
+    const { unresolved } = countSizes(rows, this.#picks, {}, this.config.sizes);
+    this.#part('roster-error').textContent = '';
+    this.#part('roster-status').textContent = !rows.length ? ''
+      : kind === 'totals' ? 'We read your list as totals for each size.'
+      : unresolved ? `${rows.length - unresolved} of ${plural(rows.length, 'player')} matched. Pick a size for the rest.`
+      : `${plural(rows.length, 'player')} found, all with a size.`;
+  }
+
+  #fill() {
+    const error = this.#part('roster-error');
+    const { kind, rows } = this.#roster;
+    const { counts, unresolved } = countSizes(rows, this.#picks, {}, this.config.sizes);
+    const each = new Map([...this.querySelectorAll('[data-each]')]
+      .map((input) => [input.dataset.each, Math.min(9, whole(input))]));
+    if (!rows.length) {
+      error.textContent = 'Paste your list first.';
+      this.#part('roster-input').focus();
+      return;
+    }
+    if (unresolved) {
+      error.textContent = `Pick a size for ${plural(unresolved, 'player')} first.`;
+      [...this.#part('roster-unclear').querySelectorAll('select')].find(({ value }) => !value)?.focus();
+      return;
+    }
+    if (![...each.values()].some(Boolean)) {
+      error.textContent = 'Choose at least one piece for each player.';
+      this.querySelector('[data-each]').focus();
+      return;
+    }
+    for (const { piece, size, input } of this.#cells) input.value = counts[size] * (each.get(piece) ?? 0) || '';
+    this.#openRoster(false);
+    this.#changed();
+    const players = rows.reduce((sum, { quantity }) => sum + quantity, 0);
+    const done = kind === 'totals' ? 'Sizes filled in.' : `Sizes filled in for ${plural(players, 'player')}.`;
+    if (this.#order.problems.length) this.#say(`${done} ${this.#problemText()}`, true);
+    else this.#say(`${done} Change any box you like.`);
+  }
+
+  #problemText() {
+    return `${this.#order.problems.map(({ text }) => `${text}.`).join(' ')} Change or clear ${this.#order.problems.length === 1 ? 'that box' : 'those boxes'}.`;
+  }
+
+  async #submit() {
+    if (this.#adding) return;
+    const { items, count, problems } = this.#order;
+    if (problems.length) {
+      this.#say(this.#problemText(), true);
+      problems[0].input.focus();
+      return;
+    }
+    if (!count) {
+      this.#say('Enter how many you need in at least one size.', true);
+      this.#cells.find(({ input }) => !input.disabled)?.input.focus();
+      return;
+    }
+
+    const button = this.#part('add');
+    this.#adding = true;
+    this.#say('');
+    this.#label();
+    button.setAttribute('aria-busy', 'true');
+    for (const { input } of this.#cells) input.readOnly = true;
+    const cartEvent = CartLinesUpdateEvent.createPromise();
+    cartEvent.promise.catch(() => {});
+    button.dispatchEvent(new CartLinesUpdateEvent({
+      action: 'add',
+      context: 'product',
+      lines: items.map(({ id, quantity }) => ({ merchandiseId: id, quantity })),
+      promise: cartEvent.promise,
+    }));
+    let failure = null;
+    try {
+      const sectionIds = [...document.querySelectorAll('cart-items-component')]
+        .map((element) => element.dataset.sectionId).filter(Boolean);
+      const result = await postBulkCartItems(items, { sectionIds });
+      if (!result.ok) throw result.error;
+      const cartCount = (Number(document.querySelector('cart-icon')?.currentCartCount) || 0) + count;
+      cartEvent.resolve({
+        cart: CartLinesUpdateEvent.createCartFromAjaxResponse({
+          token: '',
+          item_count: cartCount,
+          total_price: 0,
+          currency: window.Shopify?.currency?.active || this.config.currency,
+          items: result.items,
+          discount_codes: [],
+        }),
+        detail: { source: 'at-team-order', sourceId: this.id, itemCount: cartCount, sections: result.sections },
+      });
+    } catch (error) {
+      cartEvent.reject(error);
+      failure = typeof error?.description === 'string'
+        ? error.description : 'We couldn\'t add your order. Please try again.';
+    }
+    this.#adding = false;
+    button.removeAttribute('aria-busy');
+    for (const { input } of this.#cells) {
+      input.readOnly = false;
+      if (!failure) input.value = '';
+    }
+    this.#changed();
+    this.#say(failure ?? `${plural(count, 'piece')} added to your cart.`, Boolean(failure));
+  }
+}
+
+if (!customElements.get('at-team-order')) customElements.define('at-team-order', AtTeamOrder);

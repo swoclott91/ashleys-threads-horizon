@@ -1,0 +1,51 @@
+{
+  "sections": {
+    "team_order": {
+      "type": "at-team-order",
+      "blocks": {
+        "team_polo": {
+          "type": "piece",
+          "settings": {
+            "product": "sport-tek-st650-micropique-sport-wick-polo",
+            "title": "Team polo",
+            "fixed_color": "",
+            "per_player": 1
+          }
+        },
+        "white_polo": {
+          "type": "piece",
+          "settings": {
+            "product": "sport-tek-st650-micropique-sport-wick-polo",
+            "title": "White polo",
+            "fixed_color": "White",
+            "per_player": 1
+          }
+        },
+        "quarter_zip": {
+          "type": "piece",
+          "settings": {
+            "product": "sport-tek-st850-sport-wick-stretch-1-4-zip-pullover",
+            "title": "Quarter zip",
+            "fixed_color": "",
+            "per_player": 1
+          }
+        }
+      },
+      "block_order": ["team_polo", "white_polo", "quarter_zip"],
+      "settings": {
+        "heading": "Golf team order",
+        "intro": "Blank polos and quarter zips for high school and adult teams, ready to decorate. Choose the pieces you need and add every size at once. Men's sizes.",
+        "colors": "Black,True Navy,True Royal,Forest Green,Deep Red,True Red,Purple",
+        "sizes": "XS,S,M,L,XL,2XL,3XL,4XL",
+        "color_label": "Team color",
+        "grid_label": "How many of each size?",
+        "roster_button": "Have a roster? Fill from a list",
+        "roster_heading": "Paste names and sizes",
+        "roster_help": "Copy both columns from your spreadsheet, or type one player per line. Names stay on this page.",
+        "each_label": "Each player gets"
+      }
+    }
+  },
+  "order": ["team_order"]
+}
+

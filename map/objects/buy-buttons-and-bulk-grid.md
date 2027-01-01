@@ -15,6 +15,7 @@ Moved unchanged from the old Cursor rule. Re-verify a claim against the code bef
 |---|---|
 | `blocks/at-buy-buttons.liquid` | Buy buttons **container**. Nested reorderable blocks via `{% content_for 'blocks' %}`: **`at-bulk-add-to-cart`**, **`_at-buy-buttons-form`** (quantity / ATC / accelerated), **`at-discount-progress`**. **`discount_progress_gap`** sets margin above the discount bar. Pickup availability stays on the parent. |
 | `blocks/at-bulk-add-to-cart.liquid` | Bulk Add to Cart trigger + dialog (bulk grid). Button **style** mirrors the theme button block (`button` / `button-secondary` / `button-unstyled` / `button-custom` + custom colors). Label + modal/drawer behavior. Scripts (`dialog.js`, `at-bulk-grid.js`) and CSS load here. |
+| `sections/at-team-order.liquid` | Team order page: pieces by sizes in one grid, optional roster fill ([team order](../../docs/team-order.md)). Shares `at-bulk-transport.js`. |
 | `blocks/_at-buy-buttons-form.liquid` | Private form row: quantity, add-to-cart, accelerated-checkout (static children). Always sets `data-at-bulk-form` + bulk line-items hidden input for the AT bulk grid. Stacking + gift card settings live here. |
 | `blocks/at-popup-link.liquid` | Standalone popup/link block. Also supports bulk grid inside the popup. May be deprecated in favour of `at-buy-buttons` bulk popup once migrated. |
 | `blocks/at-variant-picker.liquid` | Variant picker that publishes bulk grid config (`script[data-at-bulk-grid-config]`) for `at-bulk-grid.js` to read. |

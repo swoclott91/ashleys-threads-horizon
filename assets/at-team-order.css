@@ -1,0 +1,448 @@
+/* Team order page (sections/at-team-order.liquid). Boxes match the bulk form (at-bulk-grid.css). */
+.at-team-order {
+  --ink: #2c2c2c;
+  --accent: #243e34;
+  --error: #a32d2d;
+  --line: rgb(var(--at-bulk-gold-rgb, 187 152 124) / 0.5);
+  --line-strong: rgb(var(--at-bulk-gold-rgb, 187 152 124) / 0.65);
+
+  display: grid;
+  gap: 1.25rem;
+  width: min(100% - 2 * var(--page-margin, 1rem), 76rem);
+  margin-inline: auto;
+  padding-block: 1.5rem 3rem;
+  color: var(--ink);
+}
+
+.at-team-order [hidden] {
+  display: none;
+}
+
+.at-team-order p {
+  margin: 0;
+}
+
+.at-team-order fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.at-team-order__title {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  line-height: 1.15;
+}
+
+.at-team-order__intro {
+  max-width: 42rem;
+  margin-block-start: 0.5rem;
+}
+
+.at-team-order__label {
+  padding: 0;
+  font-family: var(--font-heading--family);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.at-team-order__label [data-color-name] {
+  margin-inline-start: 0.375rem;
+  font-family: var(--font-body--family);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.at-team-order__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.625rem;
+}
+
+.at-team-order__swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.at-team-order__swatch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.at-team-order__swatch .swatch {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+}
+
+.at-team-order__swatch:has(:checked) {
+  border-color: var(--ink);
+}
+
+.at-team-order__swatch:has(:focus-visible),
+.at-team-order :is(input, textarea, select, button, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.at-team-order__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.at-team-order__link {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.at-team-order__copy {
+  justify-self: start;
+}
+
+/* Grid */
+.at-team-order__grid {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.at-team-order__sizes,
+.at-team-order__piece {
+  display: grid;
+  grid-template-columns: minmax(13rem, 1.6fr) repeat(var(--at-team-sizes), minmax(3.25rem, 1fr)) minmax(6.5rem, 0.8fr);
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+
+.at-team-order__sizes {
+  padding-block: 0.625rem;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: #f6f1e7;
+  font-weight: 600;
+  text-align: center;
+}
+
+.at-team-order__piece {
+  border-block-start: 1px solid var(--line);
+}
+
+.at-team-order__about {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.at-team-order__photo {
+  flex: none;
+  width: 5.5rem;
+}
+
+.at-team-order__photo img {
+  display: block;
+  width: 100%;
+  height: 6rem;
+  object-fit: contain;
+}
+
+.at-team-order__name {
+  font-weight: 600;
+}
+
+.at-team-order__meta,
+.at-team-order__details {
+  font-size: 0.875rem;
+}
+
+.at-team-order__meta span {
+  display: block;
+}
+
+.at-team-order__details {
+  color: inherit;
+}
+
+.at-team-order__cell {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
+.at-team-order__cell label {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.at-team-order :is(.at-team-order__cell input, .at-team-order__each input, .at-team-order__list, select) {
+  border: var(--style-border-width-inputs, 1px) solid var(--line-strong);
+  border-radius: var(--style-border-radius-inputs, 0);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.at-team-order__cell input,
+.at-team-order__each input {
+  width: 100%;
+  max-width: 4rem;
+  min-height: 2.75rem;
+  padding: var(--padding-2xs, 0.25rem) var(--padding-xs, 0.5rem);
+  text-align: center;
+  touch-action: manipulation;
+}
+
+.at-team-order__cell input:disabled {
+  background: #f3f1ee;
+  cursor: not-allowed;
+}
+
+.at-team-order__cell--filled input {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.at-team-order__cell--wrong input {
+  border-color: var(--error);
+  box-shadow: 0 0 0 1px var(--error);
+  color: var(--error);
+}
+
+/* Under the box without moving it, so every box in a row lines up. */
+.at-team-order__note {
+  position: absolute;
+  inset-block-start: calc(100% + 0.125rem);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.at-team-order__cell--wrong .at-team-order__note {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.at-team-order__subtotal {
+  text-align: end;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Roster */
+.at-team-order__roster {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fffdf8;
+}
+
+.at-team-order .at-team-order__list {
+  width: 100%;
+  padding: 0.75rem;
+  line-height: 1.5;
+  tab-size: 12;
+  resize: vertical;
+}
+
+.at-team-order__list::placeholder {
+  color: #6b6b6b;
+}
+
+.at-team-order__unclear {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.at-team-order__unclear li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.at-team-order__unclear label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.at-team-order__unclear small {
+  display: block;
+  font-size: 0.875rem;
+}
+
+.at-team-order__unclear select {
+  flex: none;
+  min-height: 2.75rem;
+  padding-inline: 0.625rem;
+}
+
+.at-team-order__each {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.at-team-order__each legend {
+  margin-block-end: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.at-team-order__each label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.at-team-order__each input {
+  width: 3.5rem;
+}
+
+.at-team-order__roster-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.at-team-order__status {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.at-team-order .at-team-order__error {
+  font-weight: 600;
+  color: var(--error);
+}
+
+.at-team-order :is(.at-team-order__status, .at-team-order__error):empty {
+  display: none;
+}
+
+/* Footer: total and button stay in reach. */
+.at-team-order__footer {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.at-team-order__message {
+  flex: 0 0 100%;
+}
+
+.at-team-order__summary {
+  display: grid;
+}
+
+.at-team-order__summary strong {
+  font-size: 1.25rem;
+}
+
+.at-team-order__add {
+  min-width: min(20rem, 55vw);
+  min-height: 3rem;
+}
+
+.at-team-order__add[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+/* Narrow: each piece is a card with its own size labels, four to a row. */
+@media screen and (max-width: 989px) {
+  .at-team-order__sizes {
+    display: none;
+  }
+
+  .at-team-order__piece {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem 0.5rem;
+    padding: 0.875rem;
+  }
+
+  .at-team-order__piece:nth-child(2) {
+    border-block-start: 0;
+  }
+
+  .at-team-order__about,
+  .at-team-order__subtotal {
+    grid-column: 1 / -1;
+  }
+
+  .at-team-order__photo {
+    width: 4.5rem;
+  }
+
+  .at-team-order__photo img {
+    height: 5rem;
+  }
+
+  .at-team-order__cell {
+    align-content: start;
+    gap: 0.125rem;
+  }
+
+  .at-team-order__cell label {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    font-weight: 600;
+  }
+
+  .at-team-order__cell input {
+    max-width: none;
+  }
+
+  .at-team-order__note {
+    position: static;
+    min-height: 0.9rem;
+  }
+
+  .at-team-order__subtotal:empty {
+    display: none;
+  }
+}
