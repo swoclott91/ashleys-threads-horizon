@@ -2,6 +2,8 @@
   Ashley's Threads bundles: image for one included garment style.
 
   Order of preference:
+  0. With set_color: the same lookup as steps 2 and 3 for that color, ahead of the override, so
+     the photo follows the color chosen for the whole set (team sets). No match: step 1.
   1. The bundle_component presentation entry's image override (for consistent,
      garment-focused merchandising photography).
   2. With prefer_garment: the garment-only (flat lay) photo of the first included color, from
@@ -19,17 +21,27 @@
   @param {string} [class] - Class for the img element
   @param {string} [alt] - Alt text. Default: the product title
   @param {boolean} [prefer_garment] - Prefer the garment-only photo (step 2). Default: false
+  @param {string} [set_color] - The set's chosen color, when a set option picks this garment's color
 
   @example
   {% render 'at-bundle-component-image', component: component, item: item, component_product: p, width: 120, sizes: '60px' %}
 {%- enddoc -%}
 {%- liquid
   assign image = item.image.value
+  if set_color != blank
+    assign image = nil
+  endif
   if image == blank
     assign first_fixed = component.fixed.first.options.first
-    if first_fixed
-      for value in component_product.options_by_name[first_fixed.name].values
-        if value.name == first_fixed.value
+    assign color_option = first_fixed.name
+    assign color_value = first_fixed.value
+    if set_color != blank
+      assign color_option = 'Color'
+      assign color_value = set_color
+    endif
+    if color_value != blank
+      for value in component_product.options_by_name[color_option].values
+        if value.name == color_value
           if prefer_garment
             assign gallery = value.variant.metafields.custom.variant_gallery_images.value
             assign flat = nil
@@ -61,6 +73,9 @@
         endif
       endfor
     endif
+  endif
+  if image == blank and set_color != blank
+    assign image = item.image.value
   endif
   if image == blank
     assign image = component_product.featured_image
