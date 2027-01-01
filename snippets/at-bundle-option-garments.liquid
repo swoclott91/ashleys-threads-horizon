@@ -28,6 +28,8 @@
     render 'at-bundle-order', product: product
   endcapture
   assign ordered_ids = ordered_ids | strip | split: ','
+  # Team sets: one color chosen for the whole set. Its thumbnails follow that color.
+  assign chosen_color = product.options_by_name['Color'].selected_value
 -%}
 <span
   class="at-bundle-garments"
@@ -77,6 +79,10 @@
             endcapture
             assign photos = photos | strip
           endif
+          assign set_color = ''
+          if component.selected_by contains 'Color'
+            assign set_color = chosen_color
+          endif
           assign photo_title = item.display_title.value | default: component.title
           assign prefer_garment_images = true
           if prefer_garment == false
@@ -100,7 +106,8 @@
               sizes: '(min-width: 750px) 72px, 56px',
               alt: '',
               class: 'at-bundle-garments__image',
-              prefer_garment: prefer_garment_images
+              prefer_garment: prefer_garment_images,
+              set_color: set_color
             -%}
           </button>
         {%- else -%}
@@ -113,7 +120,8 @@
               sizes: '(min-width: 750px) 72px, 56px',
               alt: '',
               class: 'at-bundle-garments__image',
-              prefer_garment: prefer_garment_images
+              prefer_garment: prefer_garment_images,
+              set_color: set_color
             -%}
           </span>
         {%- endif -%}

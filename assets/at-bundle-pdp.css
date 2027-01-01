@@ -357,6 +357,15 @@ body:not(:has(#at-bundle-fit)) .at-bundle-config__size-guide,
   .variant-option--at-bundle.variant-option--equal-width-buttons:has(> label:nth-of-type(6)) .variant-option__button-label__text {
     font-size: var(--font-size--sm, 0.875rem);
   }
+
+  /* Color names (team sets) are longer than sizes: three columns, and long names may wrap. */
+  .at-bundle-option--color .variant-option--at-bundle.variant-option--equal-width-buttons:has(> label:nth-of-type(6)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .at-bundle-option--color .variant-option--at-bundle.variant-option--equal-width-buttons:has(> label:nth-of-type(6)) .variant-option__button-label__text {
+    white-space: normal;
+  }
 }
 
 /* ------------------------------------------------------------------

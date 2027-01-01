@@ -277,7 +277,7 @@
               assign at_group = true
             endif
           -%}
-          {%- if at_group -%}<div class="at-bundle-option">{%- endif -%}
+          {%- if at_group -%}<div class="at-bundle-option{% if product_option.name == 'Color' %} at-bundle-option--color{% endif %}">{%- endif -%}
           <fieldset
             class="variant-option variant-option--buttons{% if variant_style == 'swatch' %} variant-option--swatches{% else %} variant-option--{{ settings.variant_button_width }}{% endif %}{% if at_group %} variant-option--at-bundle{% endif %}"
             data-fieldset-index="{{ fieldset_index }}"
@@ -451,11 +451,14 @@
             {% endif %}
           </fieldset>
           {%- if at_group -%}
-            {%- render 'at-bundle-option-note',
-              product: product_resource,
-              product_ids: at_option_ids,
-              text: block_settings.at_bundle_option_note
-            -%}
+            {%- comment -%} The note is about sizes, so a set's Color option skips it. {%- endcomment -%}
+            {%- unless product_option.name == 'Color' -%}
+              {%- render 'at-bundle-option-note',
+                product: product_resource,
+                product_ids: at_option_ids,
+                text: block_settings.at_bundle_option_note
+              -%}
+            {%- endunless -%}
             </div>
           {%- endif -%}
           {%- assign fieldset_index = fieldset_index | plus: 1 -%}

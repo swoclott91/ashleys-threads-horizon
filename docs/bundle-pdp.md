@@ -96,6 +96,25 @@ Section order on `product.bundles.json`: product, "What's included" (showcase), 
 guide, maker membership price bar, feature badges and the algorithmic "related"
 recommendations (heading "More curated sets"; disabled until there are enough sets).
 
+## Team sets (`product.team-set`)
+
+For sets a whole team buys in one color: two options, Color then Size, and the same size for every
+piece. Use theme template `team-set` instead of `bundles`. It is a copy of `product.bundles.json`
+with these differences; carry other changes to the bundle template over by hand.
+
+- "Order team sizes" (`at-bulk-add-to-cart`) leads: the bulk grid, colors down and sizes across,
+  adds set variants to the cart like any product. "Add one set for [price]" is second.
+- Accelerated checkout and the bundle purchase bar are off. On phones the bulk button's own pinned
+  copy (`assets/at-bulk-dock.js`) takes the bar's place.
+
+Two picker behaviours apply to any set with an option named exactly "Color" (no other set had one on
+2027-01-01): the shared size note is skipped under Color, and garment thumbnails follow the chosen
+color (`set_color` in `at-bundle-component-image`), ahead of the garment entry's own image. Each
+garment's color name must match the set's color name; otherwise the entry's image shows. Pieces in a
+fixed second color (the white polo) are not pictured, because `bundle.contents` records only what is
+the same in every variant. "What's included" keeps the entry images. On phones six or more colors sit
+in three columns instead of four, so "Forest Green" fits.
+
 ## Assortment fixes (H1, O1, A3, B2)
 
 - "What's included" fits its desktop columns to the number of styles: never more columns than cards, and one fewer than the setting when that leaves fewer gaps in the last row (6 styles: 3 + 3). A single style (a same-style multipack such as The Heavyweight Six) gets one wide card with the photo beside the text, and all its features on phones.
