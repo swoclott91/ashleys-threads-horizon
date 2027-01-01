@@ -478,7 +478,7 @@
   }
 }
 
-/* Why we chose these: one row per garment, photos beside the facts. */
+/* Why we chose these: the badge as an eyebrow, then one unit per garment. */
 .at-team-picks {
   display: grid;
   gap: 1.5rem;
@@ -486,10 +486,9 @@
 }
 
 .at-team-picks__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.625rem 1rem;
+  display: grid;
+  justify-items: start;
+  gap: 0.625rem;
 }
 
 .at-team-picks__badge {

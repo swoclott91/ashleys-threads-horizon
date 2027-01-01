@@ -107,7 +107,7 @@
     {%- if s.banner_image != blank -%}
       {{ s.banner_image | image_url: width: 1400 | image_tag: widths: '500, 800, 1100, 1400', sizes: '(min-width: 990px) 720px, 100vw', loading: 'eager', fetchpriority: 'high', class: 'at-team-order__banner', alt: s.banner_alt }}
     {%- elsif s.banner_asset != blank -%}
-      <img class="at-team-order__banner" src="{{ s.banner_asset | asset_url }}" alt="{{ s.banner_alt | escape }}" width="1100" height="515" loading="eager" fetchpriority="high">
+      <img class="at-team-order__banner" src="{{ s.banner_asset | asset_url }}" alt="{{ s.banner_alt | escape }}" width="1300" height="608" loading="eager" fetchpriority="high">
     {%- endif -%}
   </header>
 
@@ -276,11 +276,11 @@
   {%- if picks.size > 0 -%}
     <div class="at-team-picks">
       <div class="at-team-picks__top">
-        <h2 class="at-team-picks__heading">{{ s.picks_heading | escape }}</h2>
         <p class="at-team-picks__badge product-badges__badge product-badges__badge--rectangle product-badges__badge--featured">
           <span class="product-badges__monogram" aria-hidden="true">{{ 'at-monogram.svg' | inline_asset_content }}</span>
           <span>Ashley’s Choice</span>
         </p>
+        <h2 class="at-team-picks__heading">{{ s.picks_heading | escape }}</h2>
       </div>
       {%- if s.picks_intro != blank -%}<p class="at-team-picks__intro">{{ s.picks_intro | escape }}</p>{%- endif -%}
       <div class="at-team-picks__list">
