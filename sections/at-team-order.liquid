@@ -93,9 +93,22 @@
   {%- endcapture -%}
   <script type="application/json" data-config>{{ config | replace: '<', escaped_lt }}</script>
 
-  <header class="at-team-order__header">
-    <h1 class="at-team-order__title">{{ s.heading | escape }}</h1>
-    {%- if s.intro != blank -%}<p class="at-team-order__intro">{{ s.intro | escape }}</p>{%- endif -%}
+  {%- liquid
+    assign has_banner = false
+    if s.banner_image != blank or s.banner_asset != blank
+      assign has_banner = true
+    endif
+  -%}
+  <header class="at-team-order__header{% if has_banner %} at-team-order__header--banner{% endif %}">
+    <div class="at-team-order__headline">
+      <h1 class="at-team-order__title">{{ s.heading | escape }}</h1>
+      {%- if s.intro != blank -%}<p class="at-team-order__intro">{{ s.intro | escape }}</p>{%- endif -%}
+    </div>
+    {%- if s.banner_image != blank -%}
+      {{ s.banner_image | image_url: width: 1400 | image_tag: widths: '500, 800, 1100, 1400', sizes: '(min-width: 990px) 720px, 100vw', loading: 'eager', fetchpriority: 'high', class: 'at-team-order__banner', alt: s.banner_alt }}
+    {%- elsif s.banner_asset != blank -%}
+      <img class="at-team-order__banner" src="{{ s.banner_asset | asset_url }}" alt="{{ s.banner_alt | escape }}" width="1100" height="515" loading="eager" fetchpriority="high">
+    {%- endif -%}
   </header>
 
   <fieldset class="at-team-order__colors">
@@ -333,6 +346,9 @@
   "settings": [
     { "type": "text", "id": "heading", "label": "Heading", "default": "Team order" },
     { "type": "textarea", "id": "intro", "label": "Intro" },
+    { "type": "image_picker", "id": "banner_image", "label": "Banner photo" },
+    { "type": "text", "id": "banner_asset", "label": "Banner theme file", "info": "Used when no photo is chosen above." },
+    { "type": "text", "id": "banner_alt", "label": "Banner description" },
     { "type": "text", "id": "colors", "label": "Team colors", "info": "Exact color names, separated by commas." },
     { "type": "text", "id": "sizes", "label": "Sizes", "default": "XS,S,M,L,XL,2XL,3XL,4XL", "info": "Exact size names, separated by commas." },
     { "type": "text", "id": "color_label", "label": "Color label", "default": "Team color" },

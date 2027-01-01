@@ -74,7 +74,9 @@
         "roster_help": "Copy both columns from your spreadsheet, or type one player per line. Names stay on this page.",
         "each_label": "Each player gets",
         "picks_heading": "Why we chose these",
-        "picks_intro": "Our choices for outfitting a golf team: a light polo for warm rounds and a soft layer for cool ones. Both come in all seven team colors."
+        "picks_intro": "Our choices for outfitting a golf team: a light polo for warm rounds and a soft layer for cool ones. Both come in all seven team colors.",
+        "banner_asset": "at-golf-team-banner.webp",
+        "banner_alt": "Three golfers walking a course in a green polo, a white polo and a green quarter zip"
       }
     }
   },

@@ -4,6 +4,7 @@ One page where a coach or team admin picks the team color once, types how many o
 
 - **Section:** `sections/at-team-order.liquid`, one block per piece. Needs products whose options are exactly `Color`, then `Size`; others are skipped. `fixed_color` blank means the team color.
 - **Template:** `templates/page.golf-team.json`. Another sport is another template with other products and colors, no new code.
+- **Banner:** optional photo beside the heading. `banner_image` (Shopify Files) wins over `banner_asset` (a theme file). Keep it near 2.1:1 so the form stays close to the top.
 - **Picks:** "Pick explained" blocks sit under the form, with one Ashley's Choice badge beside the heading for all of them (same markup as `snippets/product-card-badge.liquid`). Each has a fabric line, one reason, and features written one per line as `Name: what it does`. Photos follow the team color; the second photo is a fixed color, or the garment alone when blank. Details in the grid jumps to the pick for the same product.
 - **The grid is the order.** The roster panel (`assets/at-team-roster-core.js`) only fills the grid in, replacing what was there, and asks about any size it can't read.
 - **Privacy:** names never leave the page. Only variant IDs and quantities are posted. `sessionStorage` keeps the color and numbers for the visit, never the roster.
