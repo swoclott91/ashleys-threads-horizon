@@ -6,6 +6,8 @@
 import { formatMoney } from '@theme/money-formatting';
 import { CartLinesUpdateEvent } from '@shopify/events';
 import { postBulkCartItems } from '@theme/at-bulk-transport';
+import { stockState, stockNoteHtml, stockSummary, stockLegendHtml, DEEP_STOCK_LABEL } from '@theme/at-bulk-display';
+import { favoritesReady } from '@theme/at-favorite-colors';
 import { parseRoster, countSizes } from '@theme/at-team-roster-core';
 
 const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
@@ -45,6 +47,7 @@ class AtTeamOrder extends HTMLElement {
       else this.#picks.delete(target.dataset.rowKey);
       this.#rosterStatus();
     });
+    this.#part('legend').innerHTML = stockLegendHtml();
     this.#restore();
     this.#update();
   }
@@ -106,6 +109,7 @@ class AtTeamOrder extends HTMLElement {
     const filled = new Set();
     let count = 0;
     let total = 0;
+    let regular = 0;
     for (const element of this.querySelectorAll('[data-piece]')) {
       const id = element.dataset.piece;
       const piece = this.config.pieces[id];
@@ -116,21 +120,15 @@ class AtTeamOrder extends HTMLElement {
       const base = Math.min(...prices);
       let pieceCount = 0;
       let pieceTotal = 0;
+      const stockBySize = [];
       for (const { size, input, note, cell } of cells) {
         const variant = this.#variant(id, size);
         const quantity = whole(input);
         const stock = variant?.stock ?? Infinity;
         const sellable = Boolean(variant?.available);
-        let text = '';
-        let wrong = false;
-        if (!sellable) {
-          text = variant ? 'Sold out' : 'Not made';
-          wrong = quantity > 0;
-        } else if (quantity > stock) {
-          text = `${stock} left`;
-          wrong = true;
-        } else if (stock < 25) text = `${stock} left`;
-        else if (variant.price !== base) text = this.#money(variant.price);
+        const wrong = quantity > (sellable ? stock : 0);
+        const state = stockState({ available: sellable, quantity: variant?.stock, policy: stock === Infinity ? null : 'deny' });
+        stockBySize.push(variant ? { size, state } : null);
         if (wrong) {
           const name = piece.fixedColor ? piece.title : `${pieceColor} ${piece.title.toLowerCase()}`;
           const inSize = piece.oneSize ? '' : ` in ${size}`;
@@ -145,16 +143,28 @@ class AtTeamOrder extends HTMLElement {
         input.setAttribute('aria-invalid', String(wrong));
         cell.classList.toggle('at-team-order__cell--wrong', wrong);
         cell.classList.toggle('at-team-order__cell--filled', quantity > 0);
-        note.textContent = text;
+        note.replaceChildren();
+        if (sellable && variant.price !== base) note.append(this.#money(variant.price));
+        if (sellable) note.insertAdjacentHTML('beforeend', stockNoteHtml(state));
+        else note.insertAdjacentHTML('beforeend', `<span class="at-bulk-grid__availability at-bulk-grid__availability--out">${variant ? 'Sold out' : 'Not made'}</span>`);
+        if (state.kind === 'deep') note.insertAdjacentHTML('beforeend', `<span class="visually-hidden">${DEEP_STOCK_LABEL}</span>`);
         if (!quantity) continue;
         filled.add(id);
         if (!sellable) continue;
         pieceCount += quantity;
         pieceTotal += quantity * variant.price;
+        regular += quantity * Math.max(variant.price, variant.compareAt);
         items.set(variant.id, (items.get(variant.id) ?? 0) + quantity);
       }
       element.querySelector('[data-piece-color]').textContent = swapped ? `${pieceColor} (no ${color})` : pieceColor;
       element.querySelector('[data-piece-price]').textContent = Number.isFinite(base) ? `${this.#money(base)} each` : 'not available';
+      const compareAt = cells.map(({ size }) => this.#variant(id, size)).find((variant) => variant?.price === base)?.compareAt ?? 0;
+      const compare = element.querySelector('[data-piece-compare]');
+      compare.hidden = !(compareAt > base);
+      compare.textContent = compare.hidden ? '' : this.#money(compareAt);
+      const { text: stockText, allDeep } = stockSummary(stockBySize);
+      element.querySelector('[data-piece-stock]').textContent = !allDeep ? '' : piece.oneSize ? DEEP_STOCK_LABEL : stockText;
+      this.#follow(element, piece, pieceColor);
       element.querySelector('[data-piece-total]').textContent = pieceCount ? `${pieceCount} for ${this.#money(pieceTotal)}` : '';
       // Product page links open on the team color.
       const first = cells.map(({ size }) => this.#variant(id, size)).find(Boolean);
@@ -169,6 +179,13 @@ class AtTeamOrder extends HTMLElement {
     this.#order = { items: [...items].map(([id, quantity]) => ({ id, quantity })), count, problems };
     this.#part('count').textContent = plural(count, 'piece');
     this.#part('total').textContent = this.#money(total);
+    const savings = regular - total;
+    this.#part('regular').hidden = savings <= 0;
+    this.#part('regular').textContent = savings > 0 ? this.#money(regular) : '';
+    this.#part('savings').hidden = savings <= 0;
+    this.#part('savings').textContent = savings > 0 ? this.config.savings.replace('[amount]', () => this.#money(savings)) : '';
+    const shipping = this.querySelector('[data-at-bulk-shipping]');
+    if (shipping) shipping.dataset.pendingSubtotal = String(total);
     this.#label();
 
     // One piece filled in: offer its sizes for the others.
@@ -182,8 +199,21 @@ class AtTeamOrder extends HTMLElement {
     }
   }
 
+  /* The heart and the photos always mean the color on show. */
+  #follow(element, { productId, productUrl, colors }, colorName) {
+    const colorId = colors[colorName];
+    const favorite = element.querySelector('[data-favorite]');
+    if (favoritesReady && favorite.dataset.colorId !== colorId) {
+      Object.assign(favorite.dataset, { colorId, colorName });
+      favorite.refresh();
+    }
+    const photos = element.querySelector('[data-photos]');
+    const shown = photos.querySelector('[data-photo]:not([hidden]) img') ?? photos.querySelector('img');
+    photos.dataset.atBundlePhotos = JSON.stringify([{ productId, productUrl, colorId, colorName, fallback: shown?.src ?? '' }]);
+  }
+
   #label() {
-    this.#part('add').textContent = this.#adding ? 'Adding to cart'
+    this.#part('add-label').textContent = this.#adding ? 'Adding to cart'
       : this.#order.count ? `Add ${plural(this.#order.count, 'piece')} to cart` : 'Add to cart';
   }
 

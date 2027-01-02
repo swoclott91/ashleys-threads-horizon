@@ -11,6 +11,9 @@
   "Pick" blocks explain the choices under the form, under one Ashley's Choice badge, with photos in
   the chosen team color. Each piece's Details link jumps to the pick for the same product.
 
+  Stock notes, hearts, photos, the member seal and the shipping bar are the bulk grid's own parts
+  (docs/team-order.md lists them), so both read the same way.
+
   One "Piece" block per row. "Color" is either the team color or a fixed one (a white polo). Color and
   Size are the options named exactly that; other products are skipped. A product with a single size (a
   cap) gets one box. "Backup color" stands in where the product isn't made in the team color.
@@ -30,8 +33,24 @@
       break
     endif
   endfor
+  # Same member rule and wording as the bulk order page.
+  capture at_tier
+    render 'at-member-tier'
+  endcapture
+  assign at_tier = at_tier | strip
+  assign member_tier = nil
+  assign subtotal_key = 'at_bulk_order.dialog.subtotal'
+  assign savings_key = 'at_bulk_order.dialog.you_save'
+  if at_tier != 'guest' and customer.b2b? and customer.current_location != blank
+    assign member_tier = at_tier
+    assign subtotal_key = 'at_bulk_order.dialog.' | append: at_tier | append: '_subtotal'
+    assign savings_key = 'at_bulk_order.dialog.' | append: at_tier | append: '_savings'
+  endif
 -%}
+{{ 'at-bulk-grid.css' | asset_url | stylesheet_tag }}
+{{ 'at-bulk-gallery.css' | asset_url | stylesheet_tag }}
 {{ 'at-team-order.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'at-bundle-gallery.js' | asset_url }}" type="module"></script>
 <script src="{{ 'at-team-order.js' | asset_url }}" type="module"></script>
 
 <at-team-order id="{{ uid }}" class="at-team-order" style="--at-team-sizes: {{ sizes.size }}">
@@ -40,6 +59,7 @@
     {
       "currency": {{ cart.currency.iso_code | json }},
       "moneyFormat": {{ shop.money_format | json }},
+      "savings": {{ savings_key | t: amount: '[amount]' | json }},
       "sizes": [{% for size in sizes %}{{ size | strip | json }}{% unless forloop.last %},{% endunless %}{% endfor %}],
       "pieces": {
         {%- assign first_piece = true -%}
@@ -61,6 +81,30 @@
             "fixedColor": {% if fixed != blank %}{{ fixed | json }}{% else %}null{% endif %},
             "backupColor": {% if backup != blank %}{{ backup | json }}{% else %}null{% endif %},
             "oneSize": {% if product.options_by_name['Size'].values.size == 1 %}true{% else %}false{% endif %},
+            "productId": {{ product.id | append: '' | json }},
+            "productUrl": {{ product.url | json }},
+            "colors": {
+              {%- assign first_color_entry = true -%}
+              {%- for value in product.options_by_name['Color'].values -%}
+                {%- liquid
+                  assign wanted = false
+                  if value.name == fixed or value.name == backup
+                    assign wanted = true
+                  endif
+                  for color in team_colors
+                    assign color_name = color | strip
+                    if color_name == value.name
+                      assign wanted = true
+                      break
+                    endif
+                  endfor
+                -%}
+                {%- if wanted -%}
+                  {%- unless first_color_entry -%},{%- endunless -%}{%- assign first_color_entry = false -%}
+                  {{ value.name | json }}: {{ value.id | append: '' | json }}
+                {%- endif -%}
+              {%- endfor -%}
+            },
             "variants": [
               {%- assign first_variant = true -%}
               {%- for variant in product.variants -%}
@@ -88,7 +132,7 @@
                 -%}
                 {%- if wanted -%}
                   {%- unless first_variant -%},{%- endunless -%}{%- assign first_variant = false -%}
-                  {"id":{{ variant.id | append: '' | json }},"color":{{ variant.option1 | json }},"size":{{ variant.option2 | json }},"price":{{ variant.price }},"available":{{ variant.available }},"stock":{% if limited %}{{ variant.inventory_quantity }}{% else %}null{% endif %}}
+                  {"id":{{ variant.id | append: '' | json }},"color":{{ variant.option1 | json }},"size":{{ variant.option2 | json }},"price":{{ variant.price }},"compareAt":{{ variant.compare_at_price | default: 0 }},"available":{{ variant.available }},"stock":{% if limited %}{{ variant.inventory_quantity }}{% else %}null{% endif %}}
                 {%- endif -%}
               {%- endfor -%}
             ]
@@ -143,6 +187,7 @@
 
   <div class="at-team-order__bar">
     <p class="at-team-order__label" id="{{ uid }}-grid">{{ s.grid_label | escape }}</p>
+    <div class="at-team-order__legend" data-legend></div>
     <button
       type="button"
       class="at-team-order__link"
@@ -218,9 +263,16 @@
       -%}
       <div class="at-team-order__piece{% if product.type == 'Caps' %} at-team-order__piece--cap{% endif %}" role="group" aria-labelledby="{{ piece_id }}" data-piece="{{ block.id }}" data-product="{{ product.id }}" {{ block.shopify_attributes }}>
         <div class="at-team-order__about">
-          <div class="at-team-order__photo">
+          <button
+            type="button"
+            class="at-bulk-grid__preview-media at-team-order__photo at-bundle-photos"
+            aria-label="View {{ title | escape }} photos"
+            data-at-bundle-photos-title="{{ title | escape }}"
+            data-at-bundle-photos-no-preview
+            data-photos
+          >
             {%- if fixed != blank -%}
-              {% render 'at-bundle-component-image', component: nil, component_product: product, width: 120, sizes: '96px', prefer_garment: true, set_color: fixed, alt: '' %}
+              {% render 'at-bundle-component-image', component: nil, component_product: product, width: 240, sizes: '112px', set_color: fixed, alt: '' %}
             {%- else -%}
               {%- for color in team_colors -%}
                 {%- liquid
@@ -232,14 +284,18 @@
                   endunless
                 -%}
                 <span data-photo="{{ color_name | escape }}" {% unless forloop.first %}hidden{% endunless %}>
-                  {%- render 'at-bundle-component-image', component: nil, component_product: product, width: 120, sizes: '96px', prefer_garment: true, set_color: photo_color, alt: '' -%}
+                  {%- render 'at-bundle-component-image', component: nil, component_product: product, width: 240, sizes: '112px', set_color: photo_color, alt: '' -%}
                 </span>
               {%- endfor -%}
             {%- endif -%}
-          </div>
-          <div>
+            <span class="at-bulk-grid__preview-hint" aria-hidden="true">{{ 'at_bulk_order.dialog.view_all_photos' | t }}</span>
+          </button>
+          <div class="at-team-order__text">
+            {%- assign style_number = product.title | split: ' ' | first -%}
+            <p class="at-team-order__style">{{ product.vendor | escape }} · {{ style_number | escape }}</p>
             <p class="at-team-order__name" id="{{ piece_id }}">{{ title | escape }}</p>
-            <p class="at-team-order__meta"><span data-piece-color>{{ fixed | default: first_color | escape }}</span> <span data-piece-price></span></p>
+            <p class="at-team-order__meta"><span data-piece-color>{{ fixed | default: first_color | escape }}</span> <span><s class="at-bulk-grid__summary-compare" data-piece-compare hidden></s> <b data-piece-price></b></span></p>
+            <p class="at-bulk-grid__preview-stock is-deep" data-piece-stock></p>
             {%- liquid
               assign pick = nil
               for candidate in picks
@@ -258,6 +314,17 @@
               {% endif %}
             >Details<span class="visually-hidden"> for {{ title | escape }}</span></a>
           </div>
+          {%- comment -%} The page's own URL, so signing in to save a color comes back here. {%- endcomment -%}
+          <at-favorite-color
+            class="at-team-order__favorite"
+            data-product-id="{{ product.id }}"
+            data-product-url="{{ request.path | escape }}"
+            data-favorite
+            hidden
+          >
+            <button type="button" class="at-favorite-color__button">{% render 'at-favorite-color-heart' %}</button>
+            <span class="at-favorite-color__error" role="status" aria-atomic="true"></span>
+          </at-favorite-color>
         </div>
         {%- for size in piece_sizes -%}
           {%- liquid
@@ -293,11 +360,23 @@
 
   <div class="at-team-order__footer">
     <p role="status" class="at-team-order__status at-team-order__message" data-message></p>
-    <p role="status" class="at-team-order__summary">
-      <span data-count>0 pieces</span>
-      <strong data-total></strong>
-    </p>
-    <button type="button" class="button at-team-order__add" data-add>Add to cart</button>
+    <div class="at-bulk-grid__summary at-team-order__summary"{% if member_tier %} data-at-tier="{{ member_tier }}"{% endif %}>
+      {%- if member_tier -%}{% render 'at-bulk-tier-badge', tier: member_tier, footer: true %}{%- endif -%}
+      <span class="at-bulk-grid__summary-label">{{ subtotal_key | t }}</span>
+      <span class="at-bulk-grid__summary-values" role="status">
+        <span class="visually-hidden" data-count></span>
+        <s class="at-bulk-grid__summary-compare" data-regular hidden></s>
+        <span class="at-bulk-grid__summary-subtotal" data-total></span>
+        <span class="at-bulk-grid__savings-tag" data-savings hidden></span>
+      </span>
+    </div>
+    {%- if settings.at_discount_progress_enabled and at_tier != 'wholesale' -%}
+      {% render 'at-discount-progress', context: 'bulk-modal', layout: 'bulk_shipping' %}
+    {%- endif -%}
+    <button type="button" class="button at-team-order__add" data-add>
+      <span class="svg-wrapper" aria-hidden="true">{{ 'at-bulk-add-to-cart.svg' | inline_asset_content }}</span>
+      <span data-add-label>Add to cart</span>
+    </button>
   </div>
 
   {%- if picks.size > 0 -%}
