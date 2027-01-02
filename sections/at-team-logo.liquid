@@ -59,10 +59,20 @@
       <label class="at-team-logo__choice">
         <input type="radio" name="at-team-logo-choice" value="transfers" data-choice {% unless show_embroidery %}checked{% endunless %}>
         <span><strong>{{ s.dtf_choice | escape }}</strong><span>{{ s.dtf_choice_note | escape }}</span></span>
+        {%- if s.dtf_image != blank -%}
+          {{ s.dtf_image | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(min-width: 750px) 590px, 50vw', loading: 'lazy', alt: '' }}
+        {%- elsif s.dtf_asset != blank -%}
+          <img src="{{ s.dtf_asset | asset_url }}" alt="" width="1200" height="800" loading="lazy">
+        {%- endif -%}
       </label>
       <label class="at-team-logo__choice">
         <input type="radio" name="at-team-logo-choice" value="embroidery" data-choice {% if show_embroidery %}checked{% endif %}>
         <span><strong>{{ s.emb_choice | escape }}</strong><span>{{ s.emb_choice_note | escape }}</span></span>
+        {%- if s.emb_image != blank -%}
+          {{ s.emb_image | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(min-width: 750px) 590px, 50vw', loading: 'lazy', alt: '' }}
+        {%- elsif s.emb_asset != blank -%}
+          <img src="{{ s.emb_asset | asset_url }}" alt="" width="1200" height="800" loading="lazy">
+        {%- endif -%}
       </label>
     </div>
 
@@ -190,6 +200,8 @@
     { "type": "header", "content": "Transfers" },
     { "type": "text", "id": "dtf_choice", "label": "Choice", "default": "Press it yourself" },
     { "type": "text", "id": "dtf_choice_note", "label": "Choice note" },
+    { "type": "image_picker", "id": "dtf_image", "label": "Choice photo", "info": "3:2. Shown beside the other choice, so keep the two alike." },
+    { "type": "text", "id": "dtf_asset", "label": "Choice theme file", "info": "Used when no photo is chosen above." },
     { "type": "text", "id": "sizes_heading", "label": "Sizes heading", "default": "Which size to order" },
     { "type": "textarea", "id": "sizes_intro", "label": "Sizes intro" },
     { "type": "product", "id": "dtf_product", "label": "Transfer product" },
@@ -202,6 +214,8 @@
     { "type": "header", "content": "Embroidery" },
     { "type": "text", "id": "emb_choice", "label": "Choice", "default": "Have it embroidered" },
     { "type": "text", "id": "emb_choice_note", "label": "Choice note" },
+    { "type": "image_picker", "id": "emb_image", "label": "Choice photo", "info": "3:2. Shown beside the other choice, so keep the two alike." },
+    { "type": "text", "id": "emb_asset", "label": "Choice theme file", "info": "Used when no photo is chosen above." },
     { "type": "text", "id": "price_heading", "label": "Price heading", "default": "Embroidery, per piece" },
     { "type": "textarea", "id": "price_intro", "label": "Price intro" },
     { "type": "textarea", "id": "tiers", "label": "Prices", "info": "One per line: first quantity = dollars, such as 12=8.89" },

@@ -19,6 +19,7 @@ One page where a coach or team admin picks the team color once, types how many o
 
 `sections/at-team-logo.liquid` with `assets/at-team-logo.js` and `assets/at-team-logo.css`. Two choices, one shown at a time. All wording, sizes and prices are theme editor settings.
 
+- **Choice photos:** one 3:2 photo each, showing the result: `assets/at-team-logo-transfer.webp` and `assets/at-team-logo-embroidery.webp`, or a photo picked in the editor. They repeat the words beside them, so they have no description for screen readers.
 - **Order numbers:** `<at-team-order>` keeps `order` (pieces, colors, sizes, totals, never names) and fires `at-team-order:change`. The logo section reads it to count transfers and to fill in the request.
 - **Transfers:** widths are typed into the transfer tool on the Custom DTF Transfers page; nothing is passed to it. Left chest, sleeve and upper back follow our transfer supplier's placement guide. The 10 in back for XS and S and the cap size are our own judgment: press a sample before relying on them.
 - **Press settings:** 285 to 295°F, 13 seconds, medium. This is where the supplier's polyester (285 to 300) and spandex (285 to 295) settings overlap, since the quarter zip and cap have spandex.

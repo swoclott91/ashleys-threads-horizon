@@ -148,6 +148,7 @@
         "intro": "Press it yourself, or let us stitch it.",
         "dtf_choice": "Press it yourself",
         "dtf_choice_note": "Order DTF transfers by size. You'll need a heat press.",
+        "dtf_asset": "at-team-logo-transfer.webp",
         "sizes_heading": "Which size to order",
         "sizes_intro": "Upload your logo, then type the width for each spot. The height follows your artwork.",
         "dtf_product": "custom-dtf-transfers",
@@ -159,6 +160,7 @@
         "steps": "Press a test piece first. Strong colors like red and royal can tint light ink on polyester.\nPress for 13 seconds. Caps need a cap press and heat tape.\nWait 5 seconds, then peel.\nCover the design with parchment paper and press again, same heat and time.",
         "emb_choice": "Have it embroidered",
         "emb_choice_note": "We stitch it and ship the pieces finished.",
+        "emb_asset": "at-team-logo-embroidery.webp",
         "price_heading": "Embroidery, per piece",
         "price_intro": "Added to the garment price. The price drops as you order more of the same style.",
         "tiers": "1=13.00\n6=11.99\n12=8.89\n24=8.35\n48=7.89\n72=7.34\n144=6.80",
@@ -179,3 +181,4 @@
     "team_logo"
   ]
 }
+
