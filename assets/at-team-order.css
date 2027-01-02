@@ -1,0 +1,843 @@
+/* Team order page (sections/at-team-order.liquid). Boxes match the bulk form (at-bulk-grid.css). */
+.at-team-order {
+  --ink: #2c2c2c;
+  --accent: #243e34;
+  --error: #a32d2d;
+  --line: rgb(var(--at-bulk-gold-rgb, 187 152 124) / 0.5);
+  --line-strong: rgb(var(--at-bulk-gold-rgb, 187 152 124) / 0.65);
+  --at-bulk-line: var(--line);
+  /* The palette's foreground is gold; the bulk grid's shells remap it the same way. */
+  --color-foreground: #2c2c2c;
+  --color-foreground-rgb: 44 44 44;
+
+  display: grid;
+  gap: 1.25rem;
+  width: min(100% - 2 * var(--page-margin, 1rem), 76rem);
+  margin-inline: auto;
+  padding-block: 1.5rem 3rem;
+  color: var(--ink);
+}
+
+.at-team-order [hidden] {
+  display: none;
+}
+
+.at-team-order p {
+  margin: 0;
+}
+
+.at-team-order fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.at-team-order__title {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  line-height: 1.15;
+}
+
+.at-team-order .at-team-order__intro {
+  max-width: 42rem;
+  margin-block-start: 0.5rem;
+}
+
+.at-team-order__header--banner {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: #fff;
+}
+
+.at-team-order__header--banner .at-team-order__headline {
+  align-self: center;
+  padding: 1.5rem 2rem;
+}
+
+.at-team-order__banner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 2.1;
+  object-fit: cover;
+}
+
+.at-team-order__label {
+  padding: 0;
+  font-family: var(--font-heading--family);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.at-team-order__label [data-color-name] {
+  margin-inline-start: 0.375rem;
+  font-family: var(--font-body--family);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.at-team-order__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.625rem;
+}
+
+.at-team-order__swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.at-team-order__swatch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.at-team-order__swatch .swatch {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+}
+
+.at-team-order__swatch:has(:checked) {
+  border-color: var(--ink);
+}
+
+.at-team-order__swatch:has(:focus-visible),
+.at-team-order :is(input, textarea, select, button, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.at-team-order__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.at-team-order__link {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.at-team-order__copy {
+  justify-self: start;
+}
+
+/* Grid */
+.at-team-order__grid {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fff;
+  container: at-team-grid / inline-size;
+}
+
+.at-team-order__sizes,
+.at-team-order__piece {
+  display: grid;
+  grid-template-columns: minmax(19rem, 2fr) repeat(var(--at-team-sizes), minmax(2.75rem, 1fr)) minmax(4rem, 0.8fr);
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.75rem 1rem;
+}
+
+.at-team-order__sizes {
+  padding-block: 0.625rem;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: #f6f1e7;
+  font-weight: 600;
+  text-align: center;
+}
+
+.at-team-order__piece {
+  border-block-start: 1px solid var(--line);
+}
+
+.at-team-order__about {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/*
+ * Tall photo, as in the bulk grid's preview panel (.at-bulk-grid__preview-media). Two classes here
+ * and below where bulk grid rules are adjusted: that stylesheet can load again after this one.
+ */
+.at-team-order .at-team-order__photo {
+  flex: none;
+  inline-size: 7rem;
+}
+
+.at-team-order__photo > span:not(.at-bulk-grid__preview-hint, [hidden]) {
+  display: block;
+  height: 100%;
+}
+
+.at-team-order__photo .at-bulk-grid__preview-hint {
+  inset: auto 0.25rem 0.25rem;
+  padding-inline: 0.25rem;
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+@media (hover: none) {
+  .at-team-order__photo .at-bulk-grid__preview-hint {
+    opacity: 1;
+  }
+}
+
+.at-team-order__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.at-team-order__style {
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.at-team-order__favorite:not([hidden]) {
+  display: block;
+  flex: none;
+}
+
+/* Cap photos are tall with the cap in the top half: show just that part, centered. */
+.at-team-order__piece--cap .at-team-order__photo > span:not(.at-bulk-grid__preview-hint, [hidden]) {
+  display: grid;
+  align-items: center;
+}
+
+.at-team-order .at-team-order__piece--cap .at-team-order__photo img {
+  block-size: auto;
+  aspect-ratio: 7 / 6;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* One box, with its label in the empty size columns. */
+.at-team-order__one-size {
+  grid-column: span calc(var(--at-team-sizes) - 1);
+  font-size: 0.875rem;
+}
+
+.at-team-order__name {
+  font-weight: 600;
+}
+
+.at-team-order__meta,
+.at-team-order__details {
+  font-size: 0.875rem;
+}
+
+.at-team-order__meta > span {
+  display: block;
+}
+
+.at-team-order__meta b {
+  font-weight: inherit;
+}
+
+.at-team-order__details {
+  color: inherit;
+}
+
+.at-team-order__cell {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
+.at-team-order__cell label {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.at-team-order :is(.at-team-order__cell input, .at-team-order__each input, .at-team-order__list, select) {
+  border: var(--style-border-width-inputs, 1px) solid var(--line-strong);
+  border-radius: var(--style-border-radius-inputs, 0);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.at-team-order__cell input,
+.at-team-order__each input {
+  width: 100%;
+  max-width: 4rem;
+  min-height: 2.75rem;
+  padding: var(--padding-2xs, 0.25rem) var(--padding-xs, 0.5rem);
+  text-align: center;
+  touch-action: manipulation;
+}
+
+.at-team-order__cell input:disabled {
+  background: #f3f1ee;
+  cursor: not-allowed;
+}
+
+.at-team-order__cell--filled input {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.at-team-order__cell--wrong input {
+  border-color: var(--error);
+  box-shadow: 0 0 0 1px var(--error);
+  color: var(--error);
+}
+
+/* Under the box without taking space, so every box in a row lines up. */
+.at-team-order__note {
+  block-size: 0;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Deep stock: the bulk grid's green dot at the box's top corner. */
+.at-team-order__note .at-bulk-grid__stock-dot {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: calc(50% + min(2rem, 50%) + 2px) auto;
+}
+
+.at-team-order__note .at-bulk-grid__availability {
+  display: block;
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.at-team-order__cell--wrong .at-team-order__note,
+.at-team-order__cell--wrong .at-bulk-grid__availability {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.at-team-order__subtotal {
+  text-align: end;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Roster */
+.at-team-order__roster {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fffdf8;
+}
+
+.at-team-order .at-team-order__list {
+  width: 100%;
+  padding: 0.75rem;
+  line-height: 1.5;
+  tab-size: 12;
+  resize: vertical;
+}
+
+.at-team-order__list::placeholder {
+  color: #6b6b6b;
+}
+
+.at-team-order__unclear {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.at-team-order__unclear li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.at-team-order__unclear label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.at-team-order__unclear small {
+  display: block;
+  font-size: 0.875rem;
+}
+
+.at-team-order__unclear select {
+  flex: none;
+  min-height: 2.75rem;
+  padding-inline: 0.625rem;
+}
+
+.at-team-order__each {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.at-team-order__each legend {
+  margin-block-end: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.at-team-order__each label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.at-team-order__each input {
+  width: 3.5rem;
+}
+
+.at-team-order__roster-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.at-team-order__status {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.at-team-order .at-team-order__error {
+  font-weight: 600;
+  color: var(--error);
+}
+
+.at-team-order :is(.at-team-order__status, .at-team-order__error):empty {
+  display: none;
+}
+
+/* Footer: total and button stay in reach. */
+.at-team-order__footer {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.at-team-order__message {
+  flex: 0 0 100%;
+}
+
+.at-team-order__footer .at-bulk-grid__shipping {
+  flex-basis: 100%;
+}
+
+.at-team-order__footer .at-bulk-grid__shipping .at-dp__cart-status {
+  color: inherit;
+}
+
+.at-team-order__add {
+  display: inline-flex;
+  align-items: center;
+  flex-grow: 1;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: min(13rem, 50vw);
+  min-height: 3rem;
+}
+
+.at-team-order__add .svg-wrapper {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.at-team-order__add[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+@media screen and (min-width: 750px) {
+  .at-team-order__footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(9rem, 27%, 18rem) max-content;
+    column-gap: 1.5rem;
+  }
+
+  .at-team-order__footer .at-bulk-grid__shipping {
+    order: 0;
+  }
+
+  .at-team-order__message {
+    grid-column: 1 / -1;
+  }
+}
+
+@media screen and (max-width: 989px) {
+  .at-team-order__header--banner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .at-team-order__header--banner .at-team-order__headline {
+    order: 1;
+    padding: 1rem;
+  }
+}
+
+/* Narrow, or beside the open cart panel: each piece is a card with its own size labels. */
+@container at-team-grid (max-width: 56rem) {
+  .at-team-order__sizes {
+    display: none;
+  }
+
+  .at-team-order__piece {
+    grid-template-columns: repeat(var(--at-team-sizes), minmax(0, 1fr));
+    gap: 0.75rem 0.5rem;
+    padding: 0.875rem;
+  }
+
+  .at-team-order__piece:nth-child(2) {
+    border-block-start: 0;
+  }
+
+  .at-team-order__about,
+  .at-team-order__subtotal {
+    grid-column: 1 / -1;
+  }
+
+  .at-team-order__one-size {
+    display: none;
+  }
+
+  .at-team-order__cell {
+    align-self: start;
+    align-content: start;
+    gap: 0.125rem;
+  }
+
+  .at-team-order__cell label {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    font-weight: 600;
+  }
+
+  .at-team-order__cell input {
+    max-width: none;
+  }
+
+  .at-team-order__note {
+    block-size: auto;
+    min-height: 0.9rem;
+  }
+
+  .at-team-order__note .at-bulk-grid__stock-dot {
+    inset-block-start: 0.5rem;
+    inset-inline: calc(50% + 1.125rem) auto;
+  }
+
+  .at-team-order__subtotal:empty {
+    display: none;
+  }
+}
+
+@container at-team-grid (max-width: 36rem) {
+  .at-team-order__piece {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Why we chose these: the badge as an eyebrow, then one unit per garment. */
+.at-team-picks {
+  display: grid;
+  gap: 1.5rem;
+  margin-block-start: 2rem;
+}
+
+.at-team-picks__top {
+  display: grid;
+  justify-items: start;
+  gap: 0.625rem;
+}
+
+.at-team-picks__badge {
+  --badge-font-family: var(--font-body--family);
+  --badge-font-size: 0.875rem;
+}
+
+.at-team-picks__heading {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+  line-height: 1.2;
+}
+
+.at-team-picks__intro {
+  max-width: 42rem;
+  margin-block-start: -0.75rem !important;
+}
+
+/* Side by side with a hairline between, or stacked with one above each. */
+.at-team-picks__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  border-block-start: 1px solid var(--line);
+}
+
+/* Rows are shared, so names, lines and garments stay level across the picks. */
+.at-team-pick {
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 1.75rem 2rem 0.5rem;
+  text-align: center;
+  scroll-margin-block-start: 8rem;
+}
+
+.at-team-pick + .at-team-pick {
+  border-inline-start: 1px solid var(--line);
+}
+
+.at-team-pick__title { grid-row: 1; }
+.at-team-pick__specs { grid-row: 2; }
+.at-team-pick__why { grid-row: 3; }
+.at-team-pick__diagram { grid-row: 4; }
+.at-team-pick__link { grid-row: 5; }
+
+.at-team-pick:focus {
+  outline: none;
+}
+
+.at-team-pick__title {
+  margin: 0;
+  color: inherit;
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+.at-team-pick__specs {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.at-team-pick__why {
+  max-width: 26rem;
+  text-wrap: balance;
+}
+
+/* Real garment photo in the team color, with a line from each label to its spot. The supplier's
+   garment photos share one pose per style, so --x and --y (percent of the photo) fit every color. */
+.at-team-pick__diagram {
+  position: relative;
+  width: 100%;
+  max-width: 34rem;
+  margin-block: 0.75rem 0.25rem;
+  container-type: inline-size;
+}
+
+.at-team-pick__garment {
+  display: block;
+  width: 54%;
+  margin-inline: auto;
+}
+
+.at-team-pick__garment img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 10 / 13;
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+.at-team-pick--cap .at-team-pick__garment:not([hidden]) {
+  display: grid;
+  align-items: center;
+  aspect-ratio: 10 / 13;
+}
+
+.at-team-pick--cap .at-team-pick__garment img {
+  aspect-ratio: 7 / 6;
+  object-position: top;
+}
+
+.at-team-pick__features {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* From the outer edge (23% beside the photo) to the dot on it (54% wide). */
+.at-team-pick__feature {
+  position: absolute;
+  inset-block-start: calc(var(--y) * 1%);
+  inset-inline-start: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: calc(23% + var(--x) * 0.54%);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: start;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.at-team-pick__feature--right {
+  inset-inline: auto 0;
+  flex-direction: row-reverse;
+  width: calc(23% + (100 - var(--x)) * 0.54%);
+  text-align: end;
+}
+
+.at-team-pick__feature::after {
+  flex: 1;
+  height: 1.5px;
+  background: rgb(var(--at-bulk-gold-rgb, 187 152 124));
+  content: '';
+}
+
+.at-team-pick__feature::before {
+  position: absolute;
+  inset-inline-end: -0.3125rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 1.5px solid rgb(var(--at-bulk-gold-rgb, 187 152 124));
+  border-radius: 50%;
+  background: #fff;
+  content: '';
+}
+
+.at-team-pick__feature--right::before {
+  inset-inline: -0.3125rem auto;
+}
+
+@container (max-width: 30rem) {
+  .at-team-pick__feature {
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    white-space: normal;
+  }
+
+  .at-team-pick__feature > span {
+    max-width: 4.75rem;
+  }
+}
+
+.at-team-pick__link {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Three picks: three across when there's room, else the third gets its own row. */
+@media screen and (min-width: 1200px) {
+  .at-team-picks__list[data-count='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .at-team-picks__list[data-count='3'] .at-team-pick {
+    padding-inline: 1rem;
+  }
+}
+
+@media screen and (min-width: 990px) and (max-width: 1199px) {
+  .at-team-picks__list[data-count='3'] .at-team-pick:last-child {
+    grid-column: 1 / -1;
+    margin-block-start: 1.5rem;
+    border-block-start: 1px solid var(--line);
+    border-inline-start: 0;
+  }
+}
+
+@media screen and (max-width: 989px) {
+  .at-team-picks__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .at-team-pick {
+    padding-inline: 0;
+  }
+
+  .at-team-pick--cap .at-team-pick__diagram {
+    margin-block: -1.5rem -1rem;
+  }
+
+  .at-team-pick + .at-team-pick {
+    margin-block-start: 1rem;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--line);
+  }
+}
+
+/* Photo dialog (at-bundle-gallery.js); same as at-bundle-pdp.css, which only product pages load. */
+.at-bundle-gallery-dialog {
+  position: fixed;
+  inset: 0;
+  inline-size: 100vw;
+  max-inline-size: none;
+  block-size: 100dvh;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.at-bundle-gallery-dialog::backdrop {
+  background: transparent;
+}
+
+.at-bundle-gallery-dialog .at-bulk-grid__gallery {
+  align-items: center;
+  padding: 12px;
+}
+
+.at-bundle-gallery-dialog .at-bulk-grid__gallery-panel {
+  inline-size: min(640px, 100%);
+  max-block-size: calc(100dvh - 24px);
+}

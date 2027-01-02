@@ -1,0 +1,234 @@
+{
+  "sections": {
+    "team_order": {
+      "type": "at-team-order",
+      "blocks": {
+        "team_polo": {
+          "type": "piece",
+          "settings": {
+            "product": "sport-tek-st650-micropique-sport-wick-polo",
+            "title": "Team polo",
+            "fixed_color": "",
+            "per_player": 1
+          }
+        },
+        "white_polo": {
+          "type": "piece",
+          "settings": {
+            "product": "sport-tek-st650-micropique-sport-wick-polo",
+            "title": "White polo",
+            "fixed_color": "White",
+            "per_player": 1
+          }
+        },
+        "quarter_zip": {
+          "type": "piece",
+          "settings": {
+            "product": "sport-tek-st850-sport-wick-stretch-1-4-zip-pullover",
+            "title": "Quarter zip",
+            "fixed_color": "",
+            "per_player": 1,
+            "backup_color": "Black"
+          }
+        },
+        "pick_polo": {
+          "type": "pick",
+          "settings": {
+            "product": "sport-tek-st650-micropique-sport-wick-polo",
+            "title": "Sport-Tek Micropique Polo",
+            "specs": "3.8 oz, 100% polyester",
+            "why": "A light, collared shirt for warm rounds.",
+            "features": "Tag free neck @ left 46 16\nWicks moisture @ left 35 42\nResists snags @ right 62 60\nSide vents @ right 73 88"
+          }
+        },
+        "pick_zip": {
+          "type": "pick",
+          "settings": {
+            "product": "sport-tek-st850-sport-wick-stretch-1-4-zip-pullover",
+            "title": "Sport-Tek Stretch Quarter Zip",
+            "specs": "6.8 oz, 90% polyester, 10% spandex",
+            "why": "The layer for early tee times and breezy back nines.",
+            "features": "Chin guard @ left 47 9\nStretch knit @ left 42 60\nRaglan sleeves @ right 72 17\nSoft brushed inside @ right 62 74"
+          }
+        },
+        "cap": {
+          "type": "piece",
+          "settings": {
+            "product": "sport-tek-stc65-pro-cut-adjustable-cap",
+            "title": "Team cap",
+            "fixed_color": "",
+            "backup_color": "Black",
+            "per_player": 1
+          }
+        },
+        "pick_cap": {
+          "type": "pick",
+          "settings": {
+            "product": "sport-tek-stc65-pro-cut-adjustable-cap",
+            "title": "Sport-Tek Pro-Cut Cap",
+            "specs": "96% polyester, 4% spandex",
+            "why": "Shade and airflow for a full 18.",
+            "features": "Smooth front @ left 42 37\nStretch sweatband @ left 33 59\nLaser cut vents @ right 81 44\nSnapback fit @ right 90 62"
+          }
+        }
+      },
+      "block_order": [
+        "team_polo",
+        "white_polo",
+        "quarter_zip",
+        "cap",
+        "pick_polo",
+        "pick_zip",
+        "pick_cap"
+      ],
+      "settings": {
+        "heading": "Golf team order",
+        "intro": "Blank polos, quarter zips and caps for high school and adult teams, ready to decorate. Choose the pieces you need and add every size at once. Men's sizes.",
+        "colors": "Black,Iron Grey,True Navy,True Royal,Blue Lake,Tropic Blue,Forest Green,Kelly Green,Vegas Gold,Gold,Texas Orange,Deep Orange,True Red,Deep Red,Maroon,Purple",
+        "sizes": "XS,S,M,L,XL,2XL,3XL,4XL",
+        "color_label": "Team color",
+        "grid_label": "How many of each size?",
+        "roster_button": "Have a roster? Fill from a list",
+        "roster_heading": "Paste names and sizes",
+        "roster_help": "Copy both columns from your spreadsheet, or type one player per line. Names stay on this page.",
+        "each_label": "Each player gets",
+        "picks_heading": "Why we chose these",
+        "picks_intro": "",
+        "banner_asset": "at-golf-team-banner.webp",
+        "banner_alt": "Three golfers on a course in a green polo and cap, a green quarter zip, and a white polo with a green cap"
+      }
+    },
+    "team_logo": {
+      "type": "at-team-logo",
+      "blocks": {
+        "chest": {
+          "type": "spot",
+          "settings": {
+            "name": "Left chest",
+            "width": 3.5,
+            "height": 3.5,
+            "size_note": "",
+            "placement": "About 3 in below the collar",
+            "counts": "garments"
+          }
+        },
+        "sleeve": {
+          "type": "spot",
+          "settings": {
+            "name": "Polo sleeve",
+            "width": 2.5,
+            "height": 2.5,
+            "size_note": "",
+            "placement": "About 1 in above the hem",
+            "counts": "none"
+          }
+        },
+        "back": {
+          "type": "spot",
+          "settings": {
+            "name": "Upper back",
+            "width": 12,
+            "height": 4,
+            "size_note": "10 in wide for XS and S",
+            "placement": "About 4 in below the collar",
+            "counts": "none"
+          }
+        },
+        "cap": {
+          "type": "spot",
+          "settings": {
+            "name": "Cap front",
+            "width": 3.5,
+            "height": 2,
+            "size_note": "",
+            "placement": "Centered on the front panel",
+            "counts": "caps"
+          }
+        },
+        "embroidery": {
+          "type": "method",
+          "settings": {
+            "name": "Embroidery",
+            "best_for": "Left chests and caps. The classic golf look.",
+            "pricing": "embroidery",
+            "price": "$6.80 to $13.00",
+            "price_note": "By quantity, above"
+          }
+        },
+        "print": {
+          "type": "method",
+          "settings": {
+            "name": "Full color print",
+            "best_for": "Detailed logos, and backs up to 12 in wide.",
+            "pricing": "print",
+            "price": "",
+            "price_note": "Each spot, any quantity"
+          }
+        },
+        "screen": {
+          "type": "method",
+          "settings": {
+            "name": "Screen print",
+            "best_for": "Simple logos in a few colors, 24 pieces or more.",
+            "pricing": "quote",
+            "price": "We'll quote it",
+            "price_note": ""
+          }
+        }
+      },
+      "block_order": [
+        "chest",
+        "sleeve",
+        "back",
+        "cap",
+        "embroidery",
+        "print",
+        "screen"
+      ],
+      "settings": {
+        "heading": "Add your logo",
+        "intro": "Order transfers with your blanks and press them yourself, or send us your logo and get finished pieces.",
+        "dtf_choice": "Decorate it yourself",
+        "dtf_choice_note": "Add DTF transfers to your blanks order. You'll need a heat press.",
+        "dtf_asset": "at-team-logo-transfer.webp",
+        "dtf_product": "custom-dtf-transfers",
+        "dtf_button": "Order transfers",
+        "transfer_heading": "Left chest transfer, each",
+        "discounts": "1=0\n15=20\n50=30\n100=40\n250=50",
+        "transfer_note": "Discounts count every transfer in the order, in any size or design. Want them cut apart? Add $0.19 each.",
+        "sizes_heading": "Which size to order",
+        "sizes_note": "Upload your logo and type the width. Height follows your artwork, so your price may differ.",
+        "press_heading": "Pressing these fabrics",
+        "press_heat": "285 to 295°F",
+        "press_time": "13 seconds",
+        "press_pressure": "Medium",
+        "steps": "Press a test piece first. Strong colors like red and royal can tint light ink on polyester.\nPress for 13 seconds. Caps need a cap press and heat tape.\nWait 5 seconds, then peel.\nCover the design with parchment paper and press again, same heat and time.",
+        "emb_choice": "Have us decorate it",
+        "emb_choice_note": "We add your logo and ship the pieces finished.",
+        "emb_asset": "at-team-logo-embroidery.webp",
+        "price_heading": "Embroidery, each",
+        "tiers": "1=13.00\n6=11.99\n12=8.89\n24=8.35\n48=7.89\n72=7.34\n144=6.80",
+        "price_note": "Added to the garment price, by how many you order of one style. Covers one logo up to 8,000 stitches, which fits most left chests.",
+        "print_price": "10.00",
+        "methods_heading": "Ways we can decorate",
+        "methods_note": "Embroidered logos have a one time setup charge. We'll include it in your quote.",
+        "quote_heading": "How it works",
+        "quote_steps": "Fill in your sizes above.\nSend your logo and tell us where it goes.\nWe email one quote for the finished pieces.\nOnce you approve it, we decorate and ship.",
+        "form_heading": "Request a quote",
+        "empty": "Fill in your sizes above and they'll be included here.",
+        "logo_upload": true,
+        "upload_help": "PNG, JPG, PDF, SVG, AI, EPS or DST, up to 10 MB. Anything else, paste a link in the notes.",
+        "logo_help": "Google Drive, Dropbox or your website. No link? We'll ask for the file when we reply.",
+        "notes_help": "Where the logo goes, thread colors or other spots. No player names, please.",
+        "form_button": "Send request",
+        "form_note": "This isn't an order. Don't add these pieces to your cart. We'll email one quote for the finished pieces.",
+        "sent": "Thanks, we have your request. We'll email you a quote.",
+        "failed": "That didn't send. Check your email address and try again."
+      }
+    }
+  },
+  "order": [
+    "team_order",
+    "team_logo"
+  ]
+}
