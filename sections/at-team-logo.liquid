@@ -170,11 +170,21 @@
               <label for="{{ uid }}-date">Need it by <span>(optional)</span></label>
               <input id="{{ uid }}-date" type="date" name="contact[Need it by]">
             </p>
-            <p class="at-team-logo__wide">
-              <label for="{{ uid }}-logo">Link to your logo <span>(optional)</span></label>
-              <input id="{{ uid }}-logo" type="text" inputmode="url" autocapitalize="off" spellcheck="false" name="contact[Logo link]" aria-describedby="{{ uid }}-logo-help">
-              <small id="{{ uid }}-logo-help">{{ s.logo_help | escape }}</small>
-            </p>
+            {%- if s.logo_upload -%}
+              <div class="at-team-logo__wide" data-upload>
+                <label for="{{ uid }}-file">Your logo <span>(optional)</span></label>
+                <input id="{{ uid }}-file" type="file" accept=".png,.jpg,.jpeg,.pdf,.svg,.ai,.eps,.dst" aria-describedby="{{ uid }}-file-help">
+                <small id="{{ uid }}-file-help">{{ s.upload_help | escape }}</small>
+                <p class="at-team-logo__file" role="status"><span data-upload-status></span> <button type="button" data-upload-remove hidden>Remove</button></p>
+                <input type="hidden" name="contact[Logo file]" data-upload-field>
+              </div>
+            {%- else -%}
+              <p class="at-team-logo__wide">
+                <label for="{{ uid }}-logo">Link to your logo <span>(optional)</span></label>
+                <input id="{{ uid }}-logo" type="text" inputmode="url" autocapitalize="off" spellcheck="false" name="contact[Logo link]" aria-describedby="{{ uid }}-logo-help">
+                <small id="{{ uid }}-logo-help">{{ s.logo_help | escape }}</small>
+              </p>
+            {%- endif -%}
             <p class="at-team-logo__wide">
               <label for="{{ uid }}-notes">Notes <span>(optional)</span></label>
               <textarea id="{{ uid }}-notes" name="contact[body]" rows="4" aria-describedby="{{ uid }}-notes-help">{{ form.body | escape }}</textarea>
@@ -222,7 +232,9 @@
     { "type": "textarea", "id": "price_note", "label": "Price note" },
     { "type": "text", "id": "form_heading", "label": "Form heading", "default": "Request a quote" },
     { "type": "text", "id": "empty", "label": "Message before sizes are filled in" },
-    { "type": "text", "id": "logo_help", "label": "Logo help" },
+    { "type": "checkbox", "id": "logo_upload", "label": "Logo upload", "default": false, "info": "Needs Wagner's artwork upload turned on. Off: asks for a link." },
+    { "type": "text", "id": "upload_help", "label": "Upload help", "default": "PNG, JPG, PDF, SVG, AI, EPS or DST, up to 10 MB. Anything else, paste a link in the notes." },
+    { "type": "text", "id": "logo_help", "label": "Link help" },
     { "type": "text", "id": "notes_help", "label": "Notes help" },
     { "type": "text", "id": "form_button", "label": "Button", "default": "Request a quote" },
     { "type": "textarea", "id": "form_note", "label": "Form note" },

@@ -1,12 +1,20 @@
 import { formatMoney } from '@theme/money-formatting';
 
+const UPLOAD_URL = '/apps/wagner/artwork';
+const UPLOAD_TYPES = ['png', 'jpg', 'jpeg', 'pdf', 'svg', 'ai', 'eps', 'dst'];
+const UPLOAD_MAX = 10 * 1024 * 1024;
+
 /**
  * Logo section under the team order form (sections/at-team-logo.liquid).
  * Reads the sizes from <at-team-order> on the same page to say how many transfers to order, and to
  * put the order and an estimate in the embroidery request. Roster names are never read or sent.
+ *
+ * Logo upload: Wagner gives a signed link, the browser sends the file straight to private storage,
+ * and the request message carries a link only staff can open. A failed upload never blocks the request.
  */
 class TeamLogo extends HTMLElement {
   #controller;
+  #uploading = null;
 
   connectedCallback() {
     this.config = JSON.parse(this.querySelector('[data-config]').textContent);
@@ -19,6 +27,17 @@ class TeamLogo extends HTMLElement {
       input?.scrollIntoView({ block: 'center' });
       input?.focus({ preventScroll: true });
     }, { signal });
+    this.querySelector('[data-upload] input[type="file"]')?.addEventListener('change', (event) => {
+      this.#upload(event.target.files[0]);
+    }, { signal });
+    this.querySelector('[data-upload-remove]')?.addEventListener('click', () => {
+      const input = this.querySelector('[data-upload] input[type="file"]');
+      input.value = '';
+      this.#upload();
+      input.focus();
+    }, { signal });
+    // Captured first, so nothing else sends the form while the logo is still on its way.
+    this.addEventListener('submit', (event) => this.#submit(event), { signal, capture: true });
     this.querySelector('[data-result]')?.focus();
     this.#update();
   }
@@ -34,6 +53,68 @@ class TeamLogo extends HTMLElement {
   /* Price for this many of one style. Tiers are [first quantity, cents], lowest first. */
   #tier(quantity) {
     return this.config.tiers.findLast(([from]) => quantity >= from);
+  }
+
+  async #submit(event) {
+    if (!this.#uploading) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const button = this.querySelector('button[type="submit"]');
+    if (button.getAttribute('aria-busy') === 'true') return;
+    button.setAttribute('aria-busy', 'true');
+    while (this.#uploading) await this.#uploading;
+    button.removeAttribute('aria-busy');
+    event.target.requestSubmit(button);
+  }
+
+  /* Starts as soon as a file is picked. A newer pick replaces an older one still on its way. */
+  #upload(file) {
+    const field = this.querySelector('[data-upload-field]');
+    const remove = this.querySelector('[data-upload-remove]');
+    const say = (text) => { this.querySelector('[data-upload-status]').textContent = text; };
+    this.#uploading = null;
+    field.value = '';
+    remove.hidden = !file;
+    say('');
+    if (!file) return;
+
+    const type = file.name.split('.').pop().toLowerCase();
+    if (!UPLOAD_TYPES.includes(type) || !file.size) {
+      say("We can't take that file. Try PNG, JPG, PDF, SVG, AI, EPS or DST.");
+      return;
+    }
+    if (file.size > UPLOAD_MAX) {
+      say('That file is over 10 MB. Paste a link to it in the notes instead.');
+      return;
+    }
+    say('Uploading…');
+    const upload = this.#send(file).then(({ name, link }) => {
+      if (this.#uploading !== upload) return;
+      field.value = `${name} ${link}`;
+      say('Attached.');
+    }, () => {
+      if (this.#uploading !== upload) return;
+      field.value = `${file.name} did not upload. Ask for it.`;
+      say("That didn't upload. Try again, or send your request and we'll ask for the file.");
+    }).finally(() => {
+      if (this.#uploading === upload) this.#uploading = null;
+    });
+    this.#uploading = upload;
+  }
+
+  async #send(file) {
+    const answer = await fetch(UPLOAD_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: file.name, size: file.size }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!answer.ok) throw new Error(`Upload link: ${answer.status}`);
+    const { upload_url: url, headers, name, link } = await answer.json();
+    // A plain blob, so the browser doesn't add the file's own type to the signed one.
+    const sent = await fetch(url, { method: 'PUT', headers, body: file.slice(), signal: AbortSignal.timeout(120_000) });
+    if (!sent.ok) throw new Error(`Upload: ${sent.status}`);
+    return { name, link };
   }
 
   #update() {

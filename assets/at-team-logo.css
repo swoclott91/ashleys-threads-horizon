@@ -255,6 +255,31 @@
   font-size: 1rem;
 }
 
+.at-team-logo__fields input[type='file'] {
+  padding: 0.625rem 0.75rem;
+}
+
+.at-team-logo__file {
+  min-height: 1.5em;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.at-team-logo__file button {
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.at-team-logo [aria-busy='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
 .at-team-logo__fields textarea {
   resize: vertical;
 }

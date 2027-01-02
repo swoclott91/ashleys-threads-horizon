@@ -167,6 +167,8 @@
         "price_note": "One logo, up to 8,000 stitches. That covers most left chest logos. We'll quote bigger logos, extra spots and one time logo setup.",
         "form_heading": "Request a quote",
         "empty": "Fill in your sizes above and they'll be included here.",
+        "logo_upload": false,
+        "upload_help": "PNG, JPG, PDF, SVG, AI, EPS or DST, up to 10 MB. Anything else, paste a link in the notes.",
         "logo_help": "Google Drive, Dropbox or your website. No link? We'll ask for the file when we reply.",
         "notes_help": "Thread colors, logo size or other spots. No player names, please.",
         "form_button": "Request a quote",
@@ -181,4 +183,3 @@
     "team_logo"
   ]
 }
-
