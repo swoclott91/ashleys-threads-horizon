@@ -157,7 +157,7 @@
     {%- if s.banner_image != blank -%}
       {{ s.banner_image | image_url: width: 1400 | image_tag: widths: '500, 800, 1100, 1400', sizes: '(min-width: 990px) 720px, 100vw', loading: 'eager', fetchpriority: 'high', class: 'at-team-order__banner', alt: s.banner_alt }}
     {%- elsif s.banner_asset != blank -%}
-      <img class="at-team-order__banner" src="{{ s.banner_asset | asset_url }}" alt="{{ s.banner_alt | escape }}" width="1300" height="608" loading="eager" fetchpriority="high">
+      <img class="at-team-order__banner" src="{{ s.banner_asset | asset_url }}" alt="{{ s.banner_alt | escape }}" width="1536" height="731" loading="eager" fetchpriority="high">
     {%- endif -%}
   </header>
 
