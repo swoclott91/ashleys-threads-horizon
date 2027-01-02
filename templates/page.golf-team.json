@@ -27,7 +27,8 @@
             "product": "sport-tek-st850-sport-wick-stretch-1-4-zip-pullover",
             "title": "Quarter zip",
             "fixed_color": "",
-            "per_player": 1
+            "per_player": 1,
+            "backup_color": "Black"
           }
         },
         "pick_polo": {
@@ -56,7 +57,7 @@
             "product": "sport-tek-stc65-pro-cut-adjustable-cap",
             "title": "Team cap",
             "fixed_color": "",
-            "backup_color": "White",
+            "backup_color": "Black",
             "per_player": 1
           }
         },
@@ -83,7 +84,7 @@
       "settings": {
         "heading": "Golf team order",
         "intro": "Blank polos, quarter zips and caps for high school and adult teams, ready to decorate. Choose the pieces you need and add every size at once. Men's sizes.",
-        "colors": "Black,True Navy,True Royal,Forest Green,Deep Red,True Red,Purple",
+        "colors": "Black,Iron Grey,True Navy,True Royal,Blue Lake,Tropic Blue,Forest Green,Kelly Green,Vegas Gold,Gold,Texas Orange,Deep Orange,True Red,Deep Red,Maroon,Purple",
         "sizes": "XS,S,M,L,XL,2XL,3XL,4XL",
         "color_label": "Team color",
         "grid_label": "How many of each size?",
@@ -215,7 +216,7 @@
         "quote_steps": "Fill in your sizes above.\nSend your logo and tell us where it goes.\nWe email one quote for the finished pieces.\nOnce you approve it, we decorate and ship.",
         "form_heading": "Request a quote",
         "empty": "Fill in your sizes above and they'll be included here.",
-        "logo_upload": false,
+        "logo_upload": true,
         "upload_help": "PNG, JPG, PDF, SVG, AI, EPS or DST, up to 10 MB. Anything else, paste a link in the notes.",
         "logo_help": "Google Drive, Dropbox or your website. No link? We'll ask for the file when we reply.",
         "notes_help": "Where the logo goes, thread colors or other spots. No player names, please.",
