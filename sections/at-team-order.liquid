@@ -12,7 +12,8 @@
   the chosen team color. Each piece's Details link jumps to the pick for the same product.
 
   One "Piece" block per row. "Color" is either the team color or a fixed one (a white polo). Color and
-  Size are the options named exactly that; other products are skipped.
+  Size are the options named exactly that; other products are skipped. A product with a single size (a
+  cap) gets one box. "Backup color" stands in where the product isn't made in the team color.
 {%- endcomment -%}
 {%- liquid
   assign s = section.settings
@@ -49,6 +50,7 @@
               continue
             endif
             assign fixed = block.settings.fixed_color | strip
+            assign backup = block.settings.backup_color | strip
             unless product.options[0] == 'Color' and product.options[1] == 'Size' and product.options.size == 2
               continue
             endunless
@@ -57,6 +59,8 @@
           {{ block.id | json }}: {
             "title": {{ block.settings.title | default: product.title | json }},
             "fixedColor": {% if fixed != blank %}{{ fixed | json }}{% else %}null{% endif %},
+            "backupColor": {% if backup != blank %}{{ backup | json }}{% else %}null{% endif %},
+            "oneSize": {% if product.options_by_name['Size'].values.size == 1 %}true{% else %}false{% endif %},
             "variants": [
               {%- assign first_variant = true -%}
               {%- for variant in product.variants -%}
@@ -66,6 +70,8 @@
                     if variant.option1 == fixed
                       assign wanted = true
                     endif
+                  elsif backup != blank and variant.option1 == backup
+                    assign wanted = true
                   else
                     for color in team_colors
                       assign color_name = color | strip
@@ -200,19 +206,33 @@
           continue
         endunless
         assign fixed = block.settings.fixed_color | strip
+        assign backup = block.settings.backup_color | strip
+        assign made_in = product.options_by_name['Color'].values | join: '|' | prepend: '|' | append: '|'
+        assign product_sizes = product.options_by_name['Size'].values
+        assign piece_sizes = sizes
+        if product_sizes.size == 1
+          assign piece_sizes = product_sizes | join: '|' | split: '|'
+        endif
         assign title = block.settings.title | default: product.title
         assign piece_id = uid | append: '-' | append: block.id
       -%}
-      <div class="at-team-order__piece" role="group" aria-labelledby="{{ piece_id }}" data-piece="{{ block.id }}" data-product="{{ product.id }}" {{ block.shopify_attributes }}>
+      <div class="at-team-order__piece{% if product.type == 'Caps' %} at-team-order__piece--cap{% endif %}" role="group" aria-labelledby="{{ piece_id }}" data-piece="{{ block.id }}" data-product="{{ product.id }}" {{ block.shopify_attributes }}>
         <div class="at-team-order__about">
           <div class="at-team-order__photo">
             {%- if fixed != blank -%}
               {% render 'at-bundle-component-image', component: nil, component_product: product, width: 120, sizes: '96px', prefer_garment: true, set_color: fixed, alt: '' %}
             {%- else -%}
               {%- for color in team_colors -%}
-                {%- assign color_name = color | strip -%}
+                {%- liquid
+                  assign color_name = color | strip
+                  assign photo_color = color_name
+                  assign color_key = color_name | prepend: '|' | append: '|'
+                  unless made_in contains color_key
+                    assign photo_color = backup | default: color_name
+                  endunless
+                -%}
                 <span data-photo="{{ color_name | escape }}" {% unless forloop.first %}hidden{% endunless %}>
-                  {%- render 'at-bundle-component-image', component: nil, component_product: product, width: 120, sizes: '96px', prefer_garment: true, set_color: color_name, alt: '' -%}
+                  {%- render 'at-bundle-component-image', component: nil, component_product: product, width: 120, sizes: '96px', prefer_garment: true, set_color: photo_color, alt: '' -%}
                 </span>
               {%- endfor -%}
             {%- endif -%}
@@ -239,10 +259,16 @@
             >Details<span class="visually-hidden"> for {{ title | escape }}</span></a>
           </div>
         </div>
-        {%- for size in sizes -%}
-          {%- assign size_name = size | strip -%}
+        {%- for size in piece_sizes -%}
+          {%- liquid
+            assign size_name = size | strip
+            assign size_label = size_name
+            if product_sizes.size == 1
+              assign size_label = 'One size'
+            endif
+          -%}
           <div class="at-team-order__cell" data-cell="{{ size_name | escape }}">
-            <label for="{{ piece_id }}-{{ forloop.index }}"><span class="visually-hidden">{{ title | escape }}, size </span>{{ size_name | escape }}</label>
+            <label for="{{ piece_id }}-{{ forloop.index }}"><span class="visually-hidden">{{ title | escape }}, {% unless product_sizes.size == 1 %}size {% endunless %}</span>{{ size_label | escape }}</label>
             <input
               id="{{ piece_id }}-{{ forloop.index }}"
               type="number"
@@ -257,6 +283,7 @@
             <span class="at-team-order__note" id="{{ piece_id }}-{{ forloop.index }}-note" data-note></span>
           </div>
         {%- endfor -%}
+        {%- if product_sizes.size == 1 -%}<p class="at-team-order__one-size" aria-hidden="true">One size</p>{%- endif -%}
         <p class="at-team-order__subtotal" data-piece-total></p>
       </div>
     {%- endfor -%}
@@ -283,7 +310,7 @@
         <h2 class="at-team-picks__heading">{{ s.picks_heading | escape }}</h2>
       </div>
       {%- if s.picks_intro != blank -%}<p class="at-team-picks__intro">{{ s.picks_intro | escape }}</p>{%- endif -%}
-      <div class="at-team-picks__list">
+      <div class="at-team-picks__list" data-count="{{ picks.size }}">
       {%- for block in picks -%}
         {%- liquid
           assign product = block.settings.product
@@ -292,17 +319,32 @@
           endif
           assign title = block.settings.title | default: product.title
           assign features = block.settings.features | newline_to_br | split: '<br />'
+          assign made_in = product.options_by_name['Color'].values | join: '|' | prepend: '|' | append: '|'
+          assign backup = blank
+          for candidate in pieces
+            if candidate.settings.product.id == product.id and candidate.settings.backup_color != blank
+              assign backup = candidate.settings.backup_color | strip
+              break
+            endif
+          endfor
         -%}
-        <article class="at-team-pick" id="{{ uid }}-pick-{{ block.id }}" tabindex="-1" {{ block.shopify_attributes }}>
+        <article class="at-team-pick{% if product.type == 'Caps' %} at-team-pick--cap{% endif %}" id="{{ uid }}-pick-{{ block.id }}" tabindex="-1" {{ block.shopify_attributes }}>
           <h3 class="at-team-pick__title">{{ title | escape }}</h3>
           {%- if block.settings.specs != blank -%}<p class="at-team-pick__specs">{{ block.settings.specs | escape }}</p>{%- endif -%}
           {%- if block.settings.why != blank -%}<p class="at-team-pick__why">{{ block.settings.why | escape }}</p>{%- endif -%}
           <div class="at-team-pick__diagram">
             {%- for color in team_colors -%}
-              {%- assign color_name = color | strip -%}
+              {%- liquid
+                assign color_name = color | strip
+                assign photo_color = color_name
+                assign color_key = color_name | prepend: '|' | append: '|'
+                unless made_in contains color_key
+                  assign photo_color = backup | default: color_name
+                endunless
+              -%}
               <span class="at-team-pick__garment" data-photo="{{ color_name | escape }}" {% unless forloop.first %}hidden{% endunless %}>
-                {%- assign photo_alt = title | append: ' in ' | append: color_name -%}
-                {%- render 'at-bundle-component-image', component: nil, component_product: product, width: 400, sizes: '(min-width: 990px) 300px, 54vw', prefer_garment: true, set_color: color_name, alt: photo_alt -%}
+                {%- assign photo_alt = title | append: ' in ' | append: photo_color -%}
+                {%- render 'at-bundle-component-image', component: nil, component_product: product, width: 400, sizes: '(min-width: 990px) 300px, 54vw', prefer_garment: true, set_color: photo_color, alt: photo_alt -%}
               </span>
             {%- endfor -%}
             <ul class="at-team-pick__features" role="list">
@@ -318,7 +360,7 @@
               {%- endfor -%}
             </ul>
           </div>
-          <a class="at-team-order__link at-team-pick__link" href="{{ product.url }}" data-product-link="{{ product.id }}">Size chart and details<span class="visually-hidden"> for {{ title | escape }}</span></a>
+          <a class="at-team-order__link at-team-pick__link" href="{{ product.url }}" data-product-link="{{ product.id }}">{% if product.options_by_name['Size'].values.size == 1 %}See details{% else %}Size chart and details{% endif %}<span class="visually-hidden"> for {{ title | escape }}</span></a>
         </article>
       {%- endfor -%}
       </div>
@@ -357,6 +399,7 @@
         { "type": "product", "id": "product", "label": "Product" },
         { "type": "text", "id": "title", "label": "Name" },
         { "type": "text", "id": "fixed_color", "label": "Fixed color", "info": "Blank: the team color." },
+        { "type": "text", "id": "backup_color", "label": "Backup color", "info": "Used, and named, when the product isn't made in the team color." },
         { "type": "range", "id": "per_player", "label": "Suggested per player", "min": 0, "max": 5, "step": 1, "default": 1 }
       ]
     },

@@ -33,7 +33,7 @@ class AtTeamOrder extends HTMLElement {
       cell,
     }));
     for (const { input } of this.#cells) on(input, 'input', () => this.#changed());
-    for (const radio of this.#radios) on(radio, 'change', () => this.#changed());
+    for (const radio of this.#radios) on(radio, 'change', () => this.#recolor());
     on(this.#part('copy'), 'click', () => this.#copySizes());
     on(this.#part('add'), 'click', () => this.#submit());
     on(this.#part('roster-toggle'), 'click', () => this.#openRoster(this.#part('roster').hidden));
@@ -69,9 +69,16 @@ class AtTeamOrder extends HTMLElement {
     return formatMoney(cents, this.config.moneyFormat, this.config.currency);
   }
 
-  #variant(piece, size) {
-    const { fixedColor, variants } = this.config.pieces[piece];
+  /* The color this piece comes in: its fixed one, the team color, or the backup if it isn't made in that. */
+  #pieceColor(piece) {
+    const { fixedColor, backupColor, variants } = this.config.pieces[piece];
     const color = fixedColor ?? this.#color;
+    return backupColor && !variants.some((variant) => variant.color === color) ? backupColor : color;
+  }
+
+  #variant(piece, size) {
+    const { variants } = this.config.pieces[piece];
+    const color = this.#pieceColor(piece);
     return variants.find((variant) => variant.color === color && variant.size === size);
   }
 
@@ -79,6 +86,14 @@ class AtTeamOrder extends HTMLElement {
     this.#say('');
     this.#update();
     this.#save();
+  }
+
+  #recolor() {
+    this.#changed();
+    // Numbers already typed for a piece that just switched to its backup color: say so.
+    const swapped = Object.entries(this.config.pieces).filter(([id, { fixedColor }]) => !fixedColor
+      && this.#pieceColor(id) !== this.#color && this.#cells.some(({ piece, input }) => piece === id && whole(input)));
+    this.#say(swapped.map(([id, { title }]) => `${title} isn't made in ${this.#color}, so yours will be ${this.#pieceColor(id).toLowerCase()}.`).join(' '));
   }
 
   #update() {
@@ -95,7 +110,8 @@ class AtTeamOrder extends HTMLElement {
       const id = element.dataset.piece;
       const piece = this.config.pieces[id];
       const cells = this.#cells.filter((cell) => cell.piece === id);
-      const pieceColor = piece.fixedColor ?? color;
+      const pieceColor = this.#pieceColor(id);
+      const swapped = !piece.fixedColor && pieceColor !== color;
       const prices = cells.map(({ size }) => this.#variant(id, size)?.price).filter(Number.isFinite);
       const base = Math.min(...prices);
       let pieceCount = 0;
@@ -117,10 +133,11 @@ class AtTeamOrder extends HTMLElement {
         else if (variant.price !== base) text = this.#money(variant.price);
         if (wrong) {
           const name = piece.fixedColor ? piece.title : `${pieceColor} ${piece.title.toLowerCase()}`;
+          const inSize = piece.oneSize ? '' : ` in ${size}`;
           problems.push({
             input,
-            text: !variant ? `${name} isn't made in ${size}`
-              : sellable ? `${name} has only ${stock} left in ${size}` : `${name} is sold out in ${size}`,
+            text: !variant ? `${name} isn't made${inSize}`
+              : sellable ? `${name} has only ${stock} left${inSize}` : `${name} is sold out${inSize}`,
           });
         }
         // A box with a number in it stays open, so the coach can clear it.
@@ -136,7 +153,7 @@ class AtTeamOrder extends HTMLElement {
         pieceTotal += quantity * variant.price;
         items.set(variant.id, (items.get(variant.id) ?? 0) + quantity);
       }
-      element.querySelector('[data-piece-color]').textContent = pieceColor;
+      element.querySelector('[data-piece-color]').textContent = swapped ? `${pieceColor} (no ${color})` : pieceColor;
       element.querySelector('[data-piece-price]').textContent = Number.isFinite(base) ? `${this.#money(base)} each` : 'not available';
       element.querySelector('[data-piece-total]').textContent = pieceCount ? `${pieceCount} for ${this.#money(pieceTotal)}` : '';
       // Product page links open on the team color.
@@ -156,11 +173,12 @@ class AtTeamOrder extends HTMLElement {
 
     // One piece filled in: offer its sizes for the others.
     const copy = this.#part('copy');
-    const [only] = filled;
-    copy.hidden = filled.size !== 1 || Object.keys(this.config.pieces).length < 2;
+    const sized = Object.keys(this.config.pieces).filter((id) => !this.config.pieces[id].oneSize);
+    const [only, another] = sized.filter((id) => filled.has(id));
+    copy.hidden = !only || Boolean(another) || sized.length < 2;
     if (!copy.hidden) {
       copy.dataset.from = only;
-      copy.textContent = 'Use the same sizes for every piece';
+      copy.textContent = 'Use the same sizes for the other pieces';
     }
   }
 
@@ -178,12 +196,12 @@ class AtTeamOrder extends HTMLElement {
   #copySizes() {
     const { from } = this.#part('copy').dataset;
     const source = this.#cells.filter(({ piece }) => piece === from);
-    for (const { piece, size, input } of this.#cells) {
-      if (piece !== from) input.value = source.find((cell) => cell.size === size).input.value;
-    }
-    const last = this.#cells.find(({ piece }) => piece !== from).input;
+    const others = this.#cells.filter(({ piece }) => piece !== from && !this.config.pieces[piece].oneSize);
+    for (const { size, input } of others) input.value = source.find((cell) => cell.size === size).input.value;
+    const last = others[0].input;
     this.#changed();
-    this.#say('Sizes copied to every piece.');
+    const oneSize = Object.values(this.config.pieces).filter((piece) => piece.oneSize).map(({ title }) => title);
+    this.#say(`Sizes copied.${oneSize.length ? ` ${oneSize.join(' and ')}: one size, so enter that number too.` : ''}`);
     last.focus();
   }
 
@@ -274,7 +292,11 @@ class AtTeamOrder extends HTMLElement {
       this.querySelector('[data-each]').focus();
       return;
     }
-    for (const { piece, size, input } of this.#cells) input.value = counts[size] * (each.get(piece) ?? 0) || '';
+    const everyone = Object.values(counts).reduce((sum, count) => sum + count, 0);
+    for (const { piece, size, input } of this.#cells) {
+      const needed = this.config.pieces[piece].oneSize ? everyone : counts[size];
+      input.value = needed * (each.get(piece) ?? 0) || '';
+    }
     this.#openRoster(false);
     this.#changed();
     const players = rows.reduce((sum, { quantity }) => sum + quantity, 0);

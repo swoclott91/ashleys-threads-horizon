@@ -154,7 +154,7 @@
 .at-team-order__sizes,
 .at-team-order__piece {
   display: grid;
-  grid-template-columns: minmax(13rem, 1.6fr) repeat(var(--at-team-sizes), minmax(3.25rem, 1fr)) minmax(6.5rem, 0.8fr);
+  grid-template-columns: minmax(10.5rem, 1.6fr) repeat(var(--at-team-sizes), minmax(2.75rem, 1fr)) minmax(4rem, 0.8fr);
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1rem;
@@ -188,6 +188,20 @@
   width: 100%;
   height: 6rem;
   object-fit: contain;
+}
+
+/* Cap photos are tall with the cap in the top half: show just that part. */
+.at-team-order__piece--cap .at-team-order__photo img {
+  height: auto;
+  aspect-ratio: 7 / 6;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* One box, with its label in the empty size columns. */
+.at-team-order__one-size {
+  grid-column: span calc(var(--at-team-sizes) - 1);
+  font-size: 0.875rem;
 }
 
 .at-team-order__name {
@@ -451,6 +465,14 @@
     height: 5rem;
   }
 
+  .at-team-order__one-size {
+    display: none;
+  }
+
+  .at-team-order__piece--cap .at-team-order__photo img {
+    height: auto;
+  }
+
   .at-team-order__cell {
     align-content: start;
     gap: 0.125rem;
@@ -515,8 +537,11 @@
   border-block-start: 1px solid var(--line);
 }
 
+/* Rows are shared, so names, lines and garments stay level across the picks. */
 .at-team-pick {
   display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
   align-content: start;
   justify-items: center;
   gap: 0.25rem;
@@ -528,6 +553,12 @@
 .at-team-pick + .at-team-pick {
   border-inline-start: 1px solid var(--line);
 }
+
+.at-team-pick__title { grid-row: 1; }
+.at-team-pick__specs { grid-row: 2; }
+.at-team-pick__why { grid-row: 3; }
+.at-team-pick__diagram { grid-row: 4; }
+.at-team-pick__link { grid-row: 5; }
 
 .at-team-pick:focus {
   outline: none;
@@ -573,6 +604,17 @@
   aspect-ratio: 10 / 13;
   object-fit: cover;
   object-position: center 25%;
+}
+
+.at-team-pick--cap .at-team-pick__garment:not([hidden]) {
+  display: grid;
+  align-items: center;
+  aspect-ratio: 10 / 13;
+}
+
+.at-team-pick--cap .at-team-pick__garment img {
+  aspect-ratio: 7 / 6;
+  object-position: top;
 }
 
 .at-team-pick__features {
@@ -643,6 +685,26 @@
   align-items: center;
 }
 
+/* Three picks: three across when there's room, else the third gets its own row. */
+@media screen and (min-width: 1200px) {
+  .at-team-picks__list[data-count='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .at-team-picks__list[data-count='3'] .at-team-pick {
+    padding-inline: 1rem;
+  }
+}
+
+@media screen and (min-width: 990px) and (max-width: 1199px) {
+  .at-team-picks__list[data-count='3'] .at-team-pick:last-child {
+    grid-column: 1 / -1;
+    margin-block-start: 1.5rem;
+    border-block-start: 1px solid var(--line);
+    border-inline-start: 0;
+  }
+}
+
 @media screen and (max-width: 989px) {
   .at-team-picks__list {
     grid-template-columns: minmax(0, 1fr);
@@ -650,6 +712,10 @@
 
   .at-team-pick {
     padding-inline: 0;
+  }
+
+  .at-team-pick--cap .at-team-pick__diagram {
+    margin-block: -1.5rem -1rem;
   }
 
   .at-team-pick + .at-team-pick {

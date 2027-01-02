@@ -49,18 +49,40 @@
             "why": "The layer for early tee times and breezy back nines.",
             "features": "Chin guard @ left 47 9\nStretch knit @ left 42 60\nRaglan sleeves @ right 72 17\nSoft brushed inside @ right 62 74"
           }
+        },
+        "cap": {
+          "type": "piece",
+          "settings": {
+            "product": "sport-tek-stc65-pro-cut-adjustable-cap",
+            "title": "Team cap",
+            "fixed_color": "",
+            "backup_color": "White",
+            "per_player": 1
+          }
+        },
+        "pick_cap": {
+          "type": "pick",
+          "settings": {
+            "product": "sport-tek-stc65-pro-cut-adjustable-cap",
+            "title": "Sport-Tek Pro-Cut Cap",
+            "specs": "96% polyester, 4% spandex",
+            "why": "Shade and airflow for a full 18.",
+            "features": "Smooth front @ left 42 37\nStretch sweatband @ left 33 59\nLaser cut vents @ right 81 44\nSnapback fit @ right 90 62"
+          }
         }
       },
       "block_order": [
         "team_polo",
         "white_polo",
         "quarter_zip",
+        "cap",
         "pick_polo",
-        "pick_zip"
+        "pick_zip",
+        "pick_cap"
       ],
       "settings": {
         "heading": "Golf team order",
-        "intro": "Blank polos and quarter zips for high school and adult teams, ready to decorate. Choose the pieces you need and add every size at once. Men's sizes.",
+        "intro": "Blank polos, quarter zips and caps for high school and adult teams, ready to decorate. Choose the pieces you need and add every size at once. Men's sizes.",
         "colors": "Black,True Navy,True Royal,Forest Green,Deep Red,True Red,Purple",
         "sizes": "XS,S,M,L,XL,2XL,3XL,4XL",
         "color_label": "Team color",
