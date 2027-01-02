@@ -17,12 +17,14 @@ One page where a coach or team admin picks the team color once, types how many o
 
 ## Logo options under the form
 
-`sections/at-team-logo.liquid` with `assets/at-team-logo.js` and `assets/at-team-logo.css`. Two choices, one shown at a time. All wording, sizes and prices are theme editor settings.
+`sections/at-team-logo.liquid` with `assets/at-team-logo.js` and `assets/at-team-logo.css`. Two columns, both in full: **Decorate it yourself** (transfers) and **Have us decorate it** (embroidery, print or screen print, by quote). The request form opens under them from **Request a quote**. All wording, sizes and prices are theme editor settings.
 
-- **Choice photos:** one 3:2 photo each, showing the result: `assets/at-team-logo-transfer.webp` and `assets/at-team-logo-embroidery.webp`, or a photo picked in the editor. They repeat the words beside them, so they have no description for screen readers.
+- **Column photos:** one 3:2 photo each, showing the result: `assets/at-team-logo-transfer.webp` and `assets/at-team-logo-embroidery.webp`, or a photo picked in the editor. They repeat the words beside them, so they have no description for screen readers.
 - **Order numbers:** `<at-team-order>` keeps `order` (pieces, colors, sizes, totals, never names) and fires `at-team-order:change`. The logo section reads it to count transfers and to fill in the request.
+- **Transfer prices:** read live from the Custom DTF Transfers product, by square inch (width x height, rounded up). The bulk discounts (20, 30, 40 and 50% off at 15, 50, 100 and 250) are a setting copied from the transfer app on 2027-01-01, as is the $0.19 cutting charge: change them here when they change there. The heights are our own example sizes; a customer's price follows their artwork.
 - **Transfers:** widths are typed into the transfer tool on the Custom DTF Transfers page; nothing is passed to it. Left chest, sleeve and upper back follow our transfer supplier's placement guide. The 10 in back for XS and S and the cap size are our own judgment: press a sample before relying on them.
 - **Press settings:** 285 to 295°F, 13 seconds, medium. This is where the supplier's polyester (285 to 300) and spandex (285 to 295) settings overlap, since the quarter zip and cap have spandex.
 - **Embroidery prices:** the decoration profile's price for one 8,000 stitch logo, less the blank, on 2027-01-01. Same for the polo, quarter zip and cap. Colors of one style count together toward a price break; styles don't. Prices don't update by themselves: recheck the profile before changing or relying on them.
+- **Print price:** $10.00 for each printed spot, the decoration profile's price less the blank on 2027-01-01. Same on the polo, quarter zip and cap, at 1 to 144 polos, and for a 12 in back on the quarter zip. Screen print needs 24 pieces or more and isn't priced here.
 - **Request:** a Shopify contact message to the store email, which can't carry files. Nothing is added to the cart.
 - **Logo upload** (theme setting, off until Wagner's side is on): the browser asks Wagner (`/apps/wagner/artwork`) for a signed link, sends the file straight to private storage, and the message carries a link only staff can open. A failed upload never blocks the request. Off, the form asks for a link. Setup and limits: Wagner's `docs/ARTWORK_UPLOAD.md`.

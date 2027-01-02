@@ -104,36 +104,74 @@
           "type": "spot",
           "settings": {
             "name": "Left chest",
-            "width": "3.5 in",
-            "width_note": "Polos and quarter zips",
-            "placement": "About 3 in below the collar"
+            "width": 3.5,
+            "height": 3.5,
+            "size_note": "",
+            "placement": "About 3 in below the collar",
+            "counts": "garments"
           }
         },
         "sleeve": {
           "type": "spot",
           "settings": {
             "name": "Polo sleeve",
-            "width": "2.5 in",
-            "width_note": "",
-            "placement": "Centered, about 1 in above the hem"
+            "width": 2.5,
+            "height": 2.5,
+            "size_note": "",
+            "placement": "About 1 in above the hem",
+            "counts": "none"
           }
         },
         "back": {
           "type": "spot",
           "settings": {
             "name": "Upper back",
-            "width": "12 in",
-            "width_note": "10 in for XS and S",
-            "placement": "Centered, about 4 in below the collar"
+            "width": 12,
+            "height": 4,
+            "size_note": "10 in wide for XS and S",
+            "placement": "About 4 in below the collar",
+            "counts": "none"
           }
         },
         "cap": {
           "type": "spot",
           "settings": {
             "name": "Cap front",
-            "width": "3.5 in",
-            "width_note": "2 in tall at most",
-            "placement": "Centered on the front panel"
+            "width": 3.5,
+            "height": 2,
+            "size_note": "",
+            "placement": "Centered on the front panel",
+            "counts": "caps"
+          }
+        },
+        "embroidery": {
+          "type": "method",
+          "settings": {
+            "name": "Embroidery",
+            "best_for": "Left chests and caps. The classic golf look.",
+            "pricing": "embroidery",
+            "price": "$6.80 to $13.00",
+            "price_note": "By quantity, above"
+          }
+        },
+        "print": {
+          "type": "method",
+          "settings": {
+            "name": "Full color print",
+            "best_for": "Detailed logos, and backs up to 12 in wide.",
+            "pricing": "print",
+            "price": "",
+            "price_note": "Each spot, any quantity"
+          }
+        },
+        "screen": {
+          "type": "method",
+          "settings": {
+            "name": "Screen print",
+            "best_for": "Simple logos in a few colors, 24 pieces or more.",
+            "pricing": "quote",
+            "price": "We'll quote it",
+            "price_note": ""
           }
         }
       },
@@ -141,37 +179,47 @@
         "chest",
         "sleeve",
         "back",
-        "cap"
+        "cap",
+        "embroidery",
+        "print",
+        "screen"
       ],
       "settings": {
         "heading": "Add your logo",
-        "intro": "Press it yourself, or let us stitch it.",
-        "dtf_choice": "Press it yourself",
-        "dtf_choice_note": "Order DTF transfers by size. You'll need a heat press.",
+        "intro": "Order transfers with your blanks and press them yourself, or send us your logo and get finished pieces.",
+        "dtf_choice": "Decorate it yourself",
+        "dtf_choice_note": "Add DTF transfers to your blanks order. You'll need a heat press.",
         "dtf_asset": "at-team-logo-transfer.webp",
-        "sizes_heading": "Which size to order",
-        "sizes_intro": "Upload your logo, then type the width for each spot. The height follows your artwork.",
         "dtf_product": "custom-dtf-transfers",
         "dtf_button": "Order transfers",
+        "transfer_heading": "Left chest transfer, each",
+        "discounts": "1=0\n15=20\n50=30\n100=40\n250=50",
+        "transfer_note": "Discounts count every transfer in the order, in any size or design. Want them cut apart? Add $0.19 each.",
+        "sizes_heading": "Which size to order",
+        "sizes_note": "Upload your logo and type the width. Height follows your artwork, so your price may differ.",
         "press_heading": "Pressing these fabrics",
         "press_heat": "285 to 295°F",
         "press_time": "13 seconds",
         "press_pressure": "Medium",
         "steps": "Press a test piece first. Strong colors like red and royal can tint light ink on polyester.\nPress for 13 seconds. Caps need a cap press and heat tape.\nWait 5 seconds, then peel.\nCover the design with parchment paper and press again, same heat and time.",
-        "emb_choice": "Have it embroidered",
-        "emb_choice_note": "We stitch it and ship the pieces finished.",
+        "emb_choice": "Have us decorate it",
+        "emb_choice_note": "We add your logo and ship the pieces finished.",
         "emb_asset": "at-team-logo-embroidery.webp",
-        "price_heading": "Embroidery, per piece",
-        "price_intro": "Added to the garment price. The price drops as you order more of the same style.",
+        "price_heading": "Embroidery, each",
         "tiers": "1=13.00\n6=11.99\n12=8.89\n24=8.35\n48=7.89\n72=7.34\n144=6.80",
-        "price_note": "One logo, up to 8,000 stitches. That covers most left chest logos. We'll quote bigger logos, extra spots and one time logo setup.",
+        "price_note": "Added to the garment price, by how many you order of one style. Covers one logo up to 8,000 stitches, which fits most left chests.",
+        "print_price": "10.00",
+        "methods_heading": "Ways we can decorate",
+        "methods_note": "Embroidered logos have a one time setup charge. We'll include it in your quote.",
+        "quote_heading": "How it works",
+        "quote_steps": "Fill in your sizes above.\nSend your logo and tell us where it goes.\nWe email one quote for the finished pieces.\nOnce you approve it, we decorate and ship.",
         "form_heading": "Request a quote",
         "empty": "Fill in your sizes above and they'll be included here.",
         "logo_upload": false,
         "upload_help": "PNG, JPG, PDF, SVG, AI, EPS or DST, up to 10 MB. Anything else, paste a link in the notes.",
         "logo_help": "Google Drive, Dropbox or your website. No link? We'll ask for the file when we reply.",
-        "notes_help": "Thread colors, logo size or other spots. No player names, please.",
-        "form_button": "Request a quote",
+        "notes_help": "Where the logo goes, thread colors or other spots. No player names, please.",
+        "form_button": "Send request",
         "form_note": "This isn't an order. Don't add these pieces to your cart. We'll email one quote for the finished pieces.",
         "sent": "Thanks, we have your request. We'll email you a quote.",
         "failed": "That didn't send. Check your email address and try again."
