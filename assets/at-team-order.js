@@ -110,6 +110,7 @@ class AtTeamOrder extends HTMLElement {
     let count = 0;
     let total = 0;
     let regular = 0;
+    const rows = [];
     for (const element of this.querySelectorAll('[data-piece]')) {
       const id = element.dataset.piece;
       const piece = this.config.pieces[id];
@@ -121,6 +122,7 @@ class AtTeamOrder extends HTMLElement {
       let pieceCount = 0;
       let pieceTotal = 0;
       const stockBySize = [];
+      const sizes = [];
       for (const { size, input, note, cell } of cells) {
         const variant = this.#variant(id, size);
         const quantity = whole(input);
@@ -152,6 +154,7 @@ class AtTeamOrder extends HTMLElement {
         filled.add(id);
         if (!sellable) continue;
         pieceCount += quantity;
+        sizes.push(piece.oneSize ? String(quantity) : `${size} ${quantity}`);
         pieceTotal += quantity * variant.price;
         regular += quantity * Math.max(variant.price, variant.compareAt);
         items.set(variant.id, (items.get(variant.id) ?? 0) + quantity);
@@ -173,6 +176,7 @@ class AtTeamOrder extends HTMLElement {
           link.search = `?variant=${first.id}`;
         }
       }
+      if (pieceCount) rows.push({ title: piece.title, color: pieceColor, productId: piece.productId, oneSize: piece.oneSize, sizes, count: pieceCount, total: pieceTotal });
       count += pieceCount;
       total += pieceTotal;
     }
@@ -197,6 +201,10 @@ class AtTeamOrder extends HTMLElement {
       copy.dataset.from = only;
       copy.textContent = 'Use the same sizes for the other pieces';
     }
+
+    // For the logo section below the form (at-team-logo.js). Never holds names.
+    this.order = { rows, count, total };
+    this.dispatchEvent(new CustomEvent('at-team-order:change', { bubbles: true }));
   }
 
   /* The heart and the photos always mean the color on show. */

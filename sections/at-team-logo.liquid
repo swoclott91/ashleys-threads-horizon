@@ -1,0 +1,232 @@
+{%- comment -%}
+  Under the team order form: two ways to add a logo, one shown at a time.
+  1. DTF transfers: which width to order for each spot, and how to press these fabrics.
+  2. Embroidery: price per piece and a quote request. It goes out as a normal Shopify contact
+     message with the sizes and an estimate from the order form on this page (assets/at-team-logo.js).
+  Where the sizes, press settings and prices come from: docs/team-order.md.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign uid = section.id
+  assign form_id = 'TeamEmbroidery-' | append: section.id
+  assign spots = section.blocks | where: 'type', 'spot'
+  assign steps = s.steps | newline_to_br | split: '<br />'
+  assign tiers = s.tiers | newline_to_br | split: '<br />'
+-%}
+{{ 'at-team-logo.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'at-team-logo.js' | asset_url }}" type="module"></script>
+
+<at-team-logo class="at-team-logo">
+  <script type="application/json" data-config>
+    {
+      "moneyFormat": {{ shop.money_format | json }},
+      "currency": {{ cart.currency.iso_code | json }},
+      "tiers": [
+        {%- for tier in tiers -%}
+          {%- assign pair = tier | strip | split: '=' -%}
+          {%- assign cents = pair[1] | times: 100 | round -%}
+          {%- unless forloop.first -%},{%- endunless -%}[{{ pair[0] | times: 1 }},{{ cents }}]
+        {%- endfor -%}
+      ]
+    }
+  </script>
+
+  {%- form 'contact', id: form_id, class: 'at-team-logo__inner' -%}
+    {%- liquid
+      assign mine = false
+      if form.id == form_id or form.id == blank
+        assign mine = true
+      endif
+      assign sent = false
+      assign failed = false
+      if mine and form.posted_successfully?
+        assign sent = true
+      endif
+      if mine and form.errors
+        assign failed = true
+      endif
+      assign show_embroidery = false
+      if sent or failed
+        assign show_embroidery = true
+      endif
+    -%}
+    <div>
+      <h2 class="at-team-logo__heading" id="{{ uid }}-heading">{{ s.heading | escape }}</h2>
+      {%- if s.intro != blank -%}<p>{{ s.intro | escape }}</p>{%- endif -%}
+    </div>
+
+    <div class="at-team-logo__choices" role="radiogroup" aria-labelledby="{{ uid }}-heading">
+      <label class="at-team-logo__choice">
+        <input type="radio" name="at-team-logo-choice" value="transfers" data-choice {% unless show_embroidery %}checked{% endunless %}>
+        <span><strong>{{ s.dtf_choice | escape }}</strong><span>{{ s.dtf_choice_note | escape }}</span></span>
+      </label>
+      <label class="at-team-logo__choice">
+        <input type="radio" name="at-team-logo-choice" value="embroidery" data-choice {% if show_embroidery %}checked{% endif %}>
+        <span><strong>{{ s.emb_choice | escape }}</strong><span>{{ s.emb_choice_note | escape }}</span></span>
+      </label>
+    </div>
+
+    <div class="at-team-logo__panel at-team-logo__panel--transfers">
+      <div>
+        <h3 class="at-team-logo__title">{{ s.sizes_heading | escape }}</h3>
+        {%- if s.sizes_intro != blank -%}<p>{{ s.sizes_intro | escape }}</p>{%- endif -%}
+      </div>
+      <table class="at-team-logo__sizes">
+        <thead>
+          <tr><th scope="col">Where</th><th scope="col">Width to order</th><th scope="col">Where to place it</th></tr>
+        </thead>
+        <tbody>
+          {%- for block in spots -%}
+            <tr {{ block.shopify_attributes }}>
+              <th scope="row">{{ block.settings.name | escape }}</th>
+              <td><strong>{{ block.settings.width | escape }}</strong>{% if block.settings.width_note != blank %}<span>{{ block.settings.width_note | escape }}</span>{% endif %}</td>
+              <td>{{ block.settings.placement | escape }}</td>
+            </tr>
+          {%- endfor -%}
+        </tbody>
+      </table>
+      <p class="at-team-logo__need" data-need hidden></p>
+      {%- if s.dtf_product != blank -%}
+        <a class="button at-team-logo__button" href="{{ s.dtf_product.url }}">{{ s.dtf_button | escape }}</a>
+      {%- endif -%}
+
+      <div class="at-team-logo__press">
+        <h3 class="at-team-logo__title">{{ s.press_heading | escape }}</h3>
+        <dl class="at-team-logo__settings">
+          <div><dt>Heat</dt><dd>{{ s.press_heat | escape }}</dd></div>
+          <div><dt>Time</dt><dd>{{ s.press_time | escape }}</dd></div>
+          <div><dt>Pressure</dt><dd>{{ s.press_pressure | escape }}</dd></div>
+        </dl>
+        <ol class="at-team-logo__steps">
+          {%- for step in steps -%}<li>{{ step | strip | escape }}</li>{%- endfor -%}
+        </ol>
+      </div>
+    </div>
+
+    <div class="at-team-logo__panel at-team-logo__panel--embroidery">
+      {%- if sent -%}
+        <p class="at-team-logo__sent" role="status" tabindex="-1" data-result>{{ s.sent | escape }}</p>
+      {%- else -%}
+        <div>
+          <h3 class="at-team-logo__title">{{ s.price_heading | escape }}</h3>
+          {%- if s.price_intro != blank -%}<p>{{ s.price_intro | escape }}</p>{%- endif -%}
+        </div>
+        <dl class="at-team-logo__tiers">
+          {%- for tier in tiers -%}
+            {%- liquid
+              assign pair = tier | strip | split: '='
+              assign from = pair[0] | times: 1
+              assign label = from | append: '+'
+              unless forloop.last
+                assign next_pair = tiers[forloop.index] | strip | split: '='
+                assign to = next_pair[0] | minus: 1
+                assign label = from | append: ' to ' | append: to
+              endunless
+            -%}
+            <div data-tier="{{ from }}"><dt>{{ label }}</dt><dd>{{ pair[1] | times: 100 | round | money }}</dd></div>
+          {%- endfor -%}
+        </dl>
+        {%- if s.price_note != blank -%}<p class="at-team-logo__small">{{ s.price_note | escape }}</p>{%- endif -%}
+
+        <div class="at-team-logo__request">
+          <h3 class="at-team-logo__title">{{ s.form_heading | escape }}</h3>
+          {%- if failed -%}
+            <p class="at-team-logo__error" role="alert" tabindex="-1" data-result>{{ s.failed | escape }}</p>
+          {%- endif -%}
+          <div class="at-team-logo__order">
+            <p data-empty>{{ s.empty | escape }} <a href="#" data-to-sizes>Go to sizes</a></p>
+            <div data-filled hidden>
+              <ul role="list" data-lines></ul>
+              <p role="status"><strong data-estimate></strong> <span data-breakdown></span></p>
+            </div>
+          </div>
+          <textarea name="contact[Order]" data-order-field hidden></textarea>
+          <input type="hidden" name="contact[Request]" value="Embroidery quote, {{ page.title | default: s.heading | escape }}">
+
+          <div class="at-team-logo__fields">
+            <p>
+              <label for="{{ uid }}-name">Your name</label>
+              <input id="{{ uid }}-name" type="text" name="contact[name]" autocomplete="name" required value="{{ form.name | default: customer.name | escape }}">
+            </p>
+            <p>
+              <label for="{{ uid }}-email">Email</label>
+              <input id="{{ uid }}-email" type="email" name="contact[email]" autocomplete="email" autocapitalize="off" spellcheck="false" required value="{{ form.email | default: customer.email | escape }}">
+            </p>
+            <p>
+              <label for="{{ uid }}-team">Team or school <span>(optional)</span></label>
+              <input id="{{ uid }}-team" type="text" name="contact[Team or school]" autocomplete="organization">
+            </p>
+            <p>
+              <label for="{{ uid }}-date">Need it by <span>(optional)</span></label>
+              <input id="{{ uid }}-date" type="date" name="contact[Need it by]">
+            </p>
+            <p class="at-team-logo__wide">
+              <label for="{{ uid }}-logo">Link to your logo <span>(optional)</span></label>
+              <input id="{{ uid }}-logo" type="text" inputmode="url" autocapitalize="off" spellcheck="false" name="contact[Logo link]" aria-describedby="{{ uid }}-logo-help">
+              <small id="{{ uid }}-logo-help">{{ s.logo_help | escape }}</small>
+            </p>
+            <p class="at-team-logo__wide">
+              <label for="{{ uid }}-notes">Notes <span>(optional)</span></label>
+              <textarea id="{{ uid }}-notes" name="contact[body]" rows="4" aria-describedby="{{ uid }}-notes-help">{{ form.body | escape }}</textarea>
+              <small id="{{ uid }}-notes-help">{{ s.notes_help | escape }}</small>
+            </p>
+          </div>
+          <button type="submit" class="button at-team-logo__button">{{ s.form_button | escape }}</button>
+          {%- if s.form_note != blank -%}<p class="at-team-logo__small">{{ s.form_note | escape }}</p>{%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  {%- endform -%}
+</at-team-logo>
+
+{% schema %}
+{
+  "name": "Team logo options",
+  "tag": "section",
+  "enabled_on": { "templates": ["page"] },
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Add your logo" },
+    { "type": "textarea", "id": "intro", "label": "Intro" },
+    { "type": "header", "content": "Transfers" },
+    { "type": "text", "id": "dtf_choice", "label": "Choice", "default": "Press it yourself" },
+    { "type": "text", "id": "dtf_choice_note", "label": "Choice note" },
+    { "type": "text", "id": "sizes_heading", "label": "Sizes heading", "default": "Which size to order" },
+    { "type": "textarea", "id": "sizes_intro", "label": "Sizes intro" },
+    { "type": "product", "id": "dtf_product", "label": "Transfer product" },
+    { "type": "text", "id": "dtf_button", "label": "Button", "default": "Order transfers" },
+    { "type": "text", "id": "press_heading", "label": "Press heading", "default": "How to press it" },
+    { "type": "text", "id": "press_heat", "label": "Heat" },
+    { "type": "text", "id": "press_time", "label": "Time" },
+    { "type": "text", "id": "press_pressure", "label": "Pressure" },
+    { "type": "textarea", "id": "steps", "label": "Steps", "info": "One per line." },
+    { "type": "header", "content": "Embroidery" },
+    { "type": "text", "id": "emb_choice", "label": "Choice", "default": "Have it embroidered" },
+    { "type": "text", "id": "emb_choice_note", "label": "Choice note" },
+    { "type": "text", "id": "price_heading", "label": "Price heading", "default": "Embroidery, per piece" },
+    { "type": "textarea", "id": "price_intro", "label": "Price intro" },
+    { "type": "textarea", "id": "tiers", "label": "Prices", "info": "One per line: first quantity = dollars, such as 12=8.89" },
+    { "type": "textarea", "id": "price_note", "label": "Price note" },
+    { "type": "text", "id": "form_heading", "label": "Form heading", "default": "Request a quote" },
+    { "type": "text", "id": "empty", "label": "Message before sizes are filled in" },
+    { "type": "text", "id": "logo_help", "label": "Logo help" },
+    { "type": "text", "id": "notes_help", "label": "Notes help" },
+    { "type": "text", "id": "form_button", "label": "Button", "default": "Request a quote" },
+    { "type": "textarea", "id": "form_note", "label": "Form note" },
+    { "type": "text", "id": "sent", "label": "Message after sending" },
+    { "type": "text", "id": "failed", "label": "Message when sending fails" }
+  ],
+  "blocks": [
+    {
+      "type": "spot",
+      "name": "Logo spot",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Where" },
+        { "type": "text", "id": "width", "label": "Width" },
+        { "type": "text", "id": "width_note", "label": "Width note" },
+        { "type": "text", "id": "placement", "label": "Placement" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Team logo options" }]
+}
+{% endschema %}

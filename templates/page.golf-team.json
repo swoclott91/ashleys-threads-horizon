@@ -96,9 +96,86 @@
         "banner_asset": "at-golf-team-banner.webp",
         "banner_alt": "Three golfers on a course in a green polo and cap, a green quarter zip, and a white polo with a green cap"
       }
+    },
+    "team_logo": {
+      "type": "at-team-logo",
+      "blocks": {
+        "chest": {
+          "type": "spot",
+          "settings": {
+            "name": "Left chest",
+            "width": "3.5 in",
+            "width_note": "Polos and quarter zips",
+            "placement": "About 3 in below the collar"
+          }
+        },
+        "sleeve": {
+          "type": "spot",
+          "settings": {
+            "name": "Polo sleeve",
+            "width": "2.5 in",
+            "width_note": "",
+            "placement": "Centered, about 1 in above the hem"
+          }
+        },
+        "back": {
+          "type": "spot",
+          "settings": {
+            "name": "Upper back",
+            "width": "12 in",
+            "width_note": "10 in for XS and S",
+            "placement": "Centered, about 4 in below the collar"
+          }
+        },
+        "cap": {
+          "type": "spot",
+          "settings": {
+            "name": "Cap front",
+            "width": "3.5 in",
+            "width_note": "2 in tall at most",
+            "placement": "Centered on the front panel"
+          }
+        }
+      },
+      "block_order": [
+        "chest",
+        "sleeve",
+        "back",
+        "cap"
+      ],
+      "settings": {
+        "heading": "Add your logo",
+        "intro": "Press it yourself, or let us stitch it.",
+        "dtf_choice": "Press it yourself",
+        "dtf_choice_note": "Order DTF transfers by size. You'll need a heat press.",
+        "sizes_heading": "Which size to order",
+        "sizes_intro": "Upload your logo, then type the width for each spot. The height follows your artwork.",
+        "dtf_product": "custom-dtf-transfers",
+        "dtf_button": "Order transfers",
+        "press_heading": "Pressing these fabrics",
+        "press_heat": "285 to 295°F",
+        "press_time": "13 seconds",
+        "press_pressure": "Medium",
+        "steps": "Press a test piece first. Strong colors like red and royal can tint light ink on polyester.\nPress for 13 seconds. Caps need a cap press and heat tape.\nWait 5 seconds, then peel.\nCover the design with parchment paper and press again, same heat and time.",
+        "emb_choice": "Have it embroidered",
+        "emb_choice_note": "We stitch it and ship the pieces finished.",
+        "price_heading": "Embroidery, per piece",
+        "price_intro": "Added to the garment price. The price drops as you order more of the same style.",
+        "tiers": "1=13.00\n6=11.99\n12=8.89\n24=8.35\n48=7.89\n72=7.34\n144=6.80",
+        "price_note": "One logo, up to 8,000 stitches. That covers most left chest logos. We'll quote bigger logos, extra spots and one time logo setup.",
+        "form_heading": "Request a quote",
+        "empty": "Fill in your sizes above and they'll be included here.",
+        "logo_help": "Google Drive, Dropbox or your website. No link? We'll ask for the file when we reply.",
+        "notes_help": "Thread colors, logo size or other spots. No player names, please.",
+        "form_button": "Request a quote",
+        "form_note": "This isn't an order. Don't add these pieces to your cart. We'll email one quote for the finished pieces.",
+        "sent": "Thanks, we have your request. We'll email you a quote.",
+        "failed": "That didn't send. Check your email address and try again."
+      }
     }
   },
   "order": [
-    "team_order"
+    "team_order",
+    "team_logo"
   ]
 }

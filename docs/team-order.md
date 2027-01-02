@@ -14,3 +14,13 @@ One page where a coach or team admin picks the team color once, types how many o
 - **Preview without a page:** add `?view=golf-team` to any page URL.
 - **First upload:** a template can reach the theme before its section and be refused; save the template again.
 - **Tests:** `node --test scripts/test-at-team-roster.cjs`.
+
+## Logo options under the form
+
+`sections/at-team-logo.liquid` with `assets/at-team-logo.js` and `assets/at-team-logo.css`. Two choices, one shown at a time. All wording, sizes and prices are theme editor settings.
+
+- **Order numbers:** `<at-team-order>` keeps `order` (pieces, colors, sizes, totals, never names) and fires `at-team-order:change`. The logo section reads it to count transfers and to fill in the request.
+- **Transfers:** widths are typed into the transfer tool on the Custom DTF Transfers page; nothing is passed to it. Left chest, sleeve and upper back follow our transfer supplier's placement guide. The 10 in back for XS and S and the cap size are our own judgment: press a sample before relying on them.
+- **Press settings:** 285 to 295°F, 13 seconds, medium. This is where the supplier's polyester (285 to 300) and spandex (285 to 295) settings overlap, since the quarter zip and cap have spandex.
+- **Embroidery prices:** the decoration profile's price for one 8,000 stitch logo, less the blank, on 2027-01-01. Same for the polo, quarter zip and cap. Colors of one style count together toward a price break; styles don't. Prices don't update by themselves: recheck the profile before changing or relying on them.
+- **Request:** a Shopify contact message to the store email. It can't take files, so it asks for a link. Nothing is added to the cart.
